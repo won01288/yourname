@@ -15,7 +15,10 @@ export default function LandingHero() {
         <>
           이름을,
           <br />
-          <span className="text-transparent" style={{ WebkitTextStroke: "2.5px var(--text-primary)" }}>
+          <span
+            className="font-bold text-transparent"
+            style={{ WebkitTextStroke: "1.8px var(--text-primary)" }}
+          >
             추측
           </span>
           <span className="text-brand-600">하지 않습니다.</span>

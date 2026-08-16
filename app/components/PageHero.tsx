@@ -70,7 +70,7 @@ export default function PageHero({ eyebrow, title, description, variant = "page"
           {eyebrow}
         </p>
         <h1
-          className={`${kinetic} mt-4 font-extrabold leading-[0.98] tracking-tight text-text-primary ${
+          className={`${kinetic} mt-4 font-extrabold leading-[1.08] tracking-tight text-text-primary ${
             isLanding ? "text-[clamp(48px,9.5vw,124px)] tracking-[-0.03em]" : "text-[28px]"
           }`}
           style={isLanding ? { animationDelay: "80ms" } : undefined}
