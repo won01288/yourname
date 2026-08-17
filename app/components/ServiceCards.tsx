@@ -178,6 +178,8 @@ export default function ServiceCards() {
           title="가족 조화 프리미엄 작명"
           description="자녀뿐 아니라 아빠·엄마의 사주까지 함께 분석해, 가족 전체의 오행 균형이 조화를 이루는 이름을 추천해 드립니다."
           cta="가족 조화 프리미엄 작명 시작하기"
+          secondaryHref="/family-naming/about"
+          secondaryCta="상품 안내"
           fullWidth
         />
       </div>

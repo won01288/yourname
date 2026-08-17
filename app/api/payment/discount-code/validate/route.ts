@@ -6,10 +6,12 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { resolveNamingSessionRootId } from "@/lib/db-auth";
+import { resolveFamilySessionRootId, getFamilyPriceForCandidateCount } from "@/lib/db-family";
 import { getActiveDiscountCodeByCode, getPriceForCandidateCount } from "@/lib/db-payment";
 import { CANDIDATE_COUNT_OPTIONS, type CandidateCount } from "@/lib/naming/config";
 import {
   computeDiscountedAmount,
+  computeFamilyMorePrice,
   computeMorePrice,
   MORE_CANDIDATE_COUNT_MAX,
   MORE_CANDIDATE_COUNT_MIN,
@@ -20,8 +22,15 @@ interface ValidateRequestBody {
   candidateCount?: number;
   /** "같은 사주로 더 추천받기"(CLAUDE.md 0.6, Phase 20) — 있으면 미리보기 가격도 체크아웃과 동일하게
    * 1~10개 자유 선택 + 정액(1,100원/개) 기준으로 계산한다. app/api/payment/checkout/route.ts와
-   * 동일하게 서버가 소유권을 다시 확인한다. */
+   * 동일하게 서버가 소유권을 다시 확인한다. parentFamilyNamingResultId와 동시에 줄 수 없다. */
   parentNamingResultId?: number;
+  /** 가족 조화 작명의 "같은 사주로 더 추천받기"(Phase 22) 버전 — 이름당 정액
+   * (FAMILY_MORE_CANDIDATE_PRICE_PER_NAME) 기준으로 계산한다. */
+  parentFamilyNamingResultId?: number;
+  /** 최초 결제(위 두 parent 필드가 모두 없을 때)의 상품 구분 — price_tier(naming)와
+   * family_price_tier(family_naming) 중 어느 것을 조회할지 결정한다. 생략 시 기존과 동일하게
+   * 'naming'으로 취급한다(하위호환). */
+  productType?: "naming" | "family_naming";
 }
 
 export async function POST(request: Request) {
@@ -43,7 +52,7 @@ export async function POST(request: Request) {
   let candidateCount: CandidateCount;
   let originalAmount: number;
 
-  if (typeof body.parentNamingResultId === "number") {
+  if (typeof body.parentNamingResultId === "number" || typeof body.parentFamilyNamingResultId === "number") {
     if (
       typeof body.candidateCount !== "number" ||
       !Number.isInteger(body.candidateCount) ||
@@ -57,12 +66,19 @@ export async function POST(request: Request) {
     }
     candidateCount = body.candidateCount as CandidateCount;
 
-    const sessionRootId = await resolveNamingSessionRootId(body.parentNamingResultId, currentUser.id);
-    if (sessionRootId === null) {
-      return NextResponse.json({ error: "더 추천받기 대상 결과를 찾을 수 없습니다." }, { status: 404 });
+    if (typeof body.parentFamilyNamingResultId === "number") {
+      const sessionRootId = await resolveFamilySessionRootId(body.parentFamilyNamingResultId, currentUser.id);
+      if (sessionRootId === null) {
+        return NextResponse.json({ error: "더 추천받기 대상 결과를 찾을 수 없습니다." }, { status: 404 });
+      }
+      originalAmount = computeFamilyMorePrice(candidateCount);
+    } else {
+      const sessionRootId = await resolveNamingSessionRootId(body.parentNamingResultId as number, currentUser.id);
+      if (sessionRootId === null) {
+        return NextResponse.json({ error: "더 추천받기 대상 결과를 찾을 수 없습니다." }, { status: 404 });
+      }
+      originalAmount = computeMorePrice(candidateCount);
     }
-
-    originalAmount = computeMorePrice(candidateCount);
   } else {
     if (
       typeof body.candidateCount !== "number" ||
@@ -75,7 +91,10 @@ export async function POST(request: Request) {
     }
     candidateCount = body.candidateCount as CandidateCount;
 
-    const tierPrice = await getPriceForCandidateCount(candidateCount);
+    const tierPrice =
+      body.productType === "family_naming"
+        ? await getFamilyPriceForCandidateCount(candidateCount)
+        : await getPriceForCandidateCount(candidateCount);
     if (tierPrice === null) {
       return NextResponse.json({ error: "가격 정보를 찾을 수 없습니다." }, { status: 500 });
     }

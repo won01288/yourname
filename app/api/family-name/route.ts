@@ -15,9 +15,13 @@ import { explainFamilyCandidates, type FamilyMemberFacts } from "@/lib/llm/expla
 import { shuffleArray } from "@/app/lib/shuffle";
 import type { Gender } from "@/lib/naming/types";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
-import { saveFamilyNamingResult } from "@/lib/db-family";
+import { saveFamilyNamingResult, resolveFamilySessionRootId, getFamilySessionResults } from "@/lib/db-family";
 import { claimPaymentOrder, linkPaymentOrderToResult, revertPaymentOrderToPaid } from "@/lib/db-payment";
-import { ADMIN_FREE_TIER_CANDIDATE_COUNT } from "@/lib/payment/config";
+import {
+  ADMIN_FREE_TIER_CANDIDATE_COUNT,
+  MORE_CANDIDATE_COUNT_MAX,
+  MORE_CANDIDATE_COUNT_MIN,
+} from "@/lib/payment/config";
 import type { FamilyNameApiResult, FamilyMemberResult } from "@/app/lib/family-name-client";
 
 interface FamilyNameRequestBody {
@@ -30,10 +34,27 @@ interface FamilyNameRequestBody {
   /** 자녀 성별 — given_name 후보 풀 선택에만 쓰인다. 부모 성별은 입력받지 않는다(사주 계산에
    * 성별을 쓰지 않는다는 기존 원칙, CLAUDE.md 3.7). */
   gender: Gender;
-  /** v1은 "더 추천받기"가 없어 3/5/10 세트만 허용한다(CLAUDE.md 0.7). */
+  /** 최초 결제면 3/5/10 세트만, "같은 사주로 더 추천받기"(parentFamilyNamingResultId 존재, Phase 22)면
+   * 1~10 사이 아무 정수나 허용한다 — app/api/name/route.ts의 isValidCandidateCount와 동일한 원칙. */
   candidateCount?: number;
   /** 결제 — candidateCount만큼 생성할 권리를 산 payment_order.id(product_type='family_naming'). */
   orderId?: number;
+  /** "같은 사주로 더 추천받기"(Phase 22). 이 값을 그대로 신뢰하지 않고 소유권·세션 루트를
+   * 서버가 재계산한다(resolveFamilySessionRootId). 생략하면 새 세션(최초 생성)으로 취급한다. */
+  parentFamilyNamingResultId?: number;
+}
+
+// app/api/name/route.ts의 isValidCandidateCount와 동일한 원칙(Phase 22) — 더 추천받기면 1~10,
+// 최초 결제면 3/5/10만 허용한다.
+function isValidCandidateCount(candidateCount: number, isMoreMode: boolean): boolean {
+  if (isMoreMode) {
+    return (
+      Number.isInteger(candidateCount) &&
+      candidateCount >= MORE_CANDIDATE_COUNT_MIN &&
+      candidateCount <= MORE_CANDIDATE_COUNT_MAX
+    );
+  }
+  return (CANDIDATE_COUNT_OPTIONS as readonly number[]).includes(candidateCount);
 }
 
 function isValidBirthInputObject(value: unknown): value is BirthInput {
@@ -57,8 +78,10 @@ function isValidBirthInput(body: Partial<FamilyNameRequestBody>): body is Family
     typeof body.surnameHangul === "string" &&
     body.surnameHangul.length > 0 &&
     (body.gender === "M" || body.gender === "F") &&
-    (body.candidateCount === undefined || (CANDIDATE_COUNT_OPTIONS as readonly number[]).includes(body.candidateCount)) &&
-    (body.orderId === undefined || typeof body.orderId === "number")
+    (body.candidateCount === undefined ||
+      isValidCandidateCount(body.candidateCount, body.parentFamilyNamingResultId !== undefined)) &&
+    (body.orderId === undefined || typeof body.orderId === "number") &&
+    (body.parentFamilyNamingResultId === undefined || typeof body.parentFamilyNamingResultId === "number")
   );
 }
 
@@ -82,8 +105,9 @@ export async function POST(request: Request) {
       {
         error:
           "필수 필드가 누락되었습니다. child/father/mother 각각에 year/month/day/hour/minute/isLunar를, " +
-          `surnameHangul/gender(M 또는 F)를 확인하고, candidateCount를 지정했다면 ` +
-          `${CANDIDATE_COUNT_OPTIONS.join("/")} 중 하나인지, orderId를 지정했다면 숫자인지 확인하세요.`,
+          `surnameHangul/gender(M 또는 F)를 확인하고, candidateCount를 지정했다면 parentFamilyNamingResultId 없이는 ` +
+          `${CANDIDATE_COUNT_OPTIONS.join("/")} 중 하나인지, parentFamilyNamingResultId와 함께라면 ` +
+          `${MORE_CANDIDATE_COUNT_MIN}~${MORE_CANDIDATE_COUNT_MAX} 사이 정수인지, orderId를 지정했다면 숫자인지 확인하세요.`,
       },
       { status: 400 }
     );
@@ -113,6 +137,51 @@ export async function POST(request: Request) {
         options: surnameOptions.map((s) => s.hanja),
       },
       { status: 400 }
+    );
+  }
+
+  // "같은 사주로 더 추천받기"(Phase 22) — 무료로 재시도 가능한 검증(DB 읽기만 함)이라 결제 소비
+  // (claimPaymentOrder) 이전에 끝낸다. app/api/name/route.ts와 동일한 원칙 — parentFamilyNamingResultId를
+  // 그대로 신뢰하지 않고 소유권·만료·세션 루트를 서버가 재계산한다.
+  let sessionRootId: number | null = null;
+  let excludeHangul: Set<string> | undefined;
+
+  if (body.parentFamilyNamingResultId !== undefined) {
+    sessionRootId = await resolveFamilySessionRootId(body.parentFamilyNamingResultId, currentUser.id);
+    if (sessionRootId === null) {
+      return NextResponse.json({ error: "더 추천받기 대상 결과를 찾을 수 없습니다." }, { status: 404 });
+    }
+
+    const sessionRows = await getFamilySessionResults(sessionRootId, currentUser.id);
+    const rootRow = sessionRows.find((row) => row.id === sessionRootId);
+    if (!rootRow) {
+      // 루트 행이 30일 만료로 먼저 사라진 드문 경우 — 세션을 이어갈 근거(원본 입력값)가 없다.
+      return NextResponse.json({ error: "더 추천받기 대상 결과를 찾을 수 없습니다." }, { status: 404 });
+    }
+
+    // 같은 사주 세션인지 정합성 확인 — 위저드에서 뒤로 가 입력을 바꾼 뒤 제출하는 드문 경우 방지.
+    // 세 사람(자녀·아빠·엄마) 전부 원본과 동일해야 같은 세션으로 인정한다.
+    const rootPayload = JSON.parse(rootRow.requestPayload) as FamilyNameRequestBody;
+    const sameBirthInput = (a: BirthInput, b: BirthInput) =>
+      a.year === b.year &&
+      a.month === b.month &&
+      a.day === b.day &&
+      a.hour === b.hour &&
+      a.minute === b.minute &&
+      a.isLunar === b.isLunar &&
+      (a.isLeapMonth ?? false) === (b.isLeapMonth ?? false);
+    const sameSaju =
+      sameBirthInput(rootPayload.child, body.child) &&
+      sameBirthInput(rootPayload.father, body.father) &&
+      sameBirthInput(rootPayload.mother, body.mother) &&
+      rootPayload.surnameHangul === body.surnameHangul &&
+      rootPayload.gender === body.gender;
+    if (!sameSaju) {
+      return NextResponse.json({ error: "같은 사주로만 추가 추천을 받을 수 있습니다." }, { status: 400 });
+    }
+
+    excludeHangul = new Set(
+      sessionRows.flatMap((row) => (JSON.parse(row.result) as FamilyNameApiResult).candidates.map((c) => c.hangul))
     );
   }
 
@@ -172,7 +241,7 @@ export async function POST(request: Request) {
   ]);
   const oppositeGenderFrequency = new Map(oppositeGenderGivenNames.map((n) => [n.hangul, n.frequency]));
 
-  const { candidates: builtCandidates } = buildCandidatesDetailed({
+  const { candidates: builtCandidates, poolSize } = buildCandidatesDetailed({
     surnameStroke: surname.strokeOriginal,
     surnameElement: surname.initialElement,
     yongsin: familyYongsin.yongsin,
@@ -182,10 +251,16 @@ export async function POST(request: Request) {
     curatedGivenNames,
     candidateCount,
     oppositeGenderFrequency,
+    excludeHangul,
   });
 
   // Phase 8 원칙(CLAUDE.md 3.6)과 동일 — 순위를 매기지 않으므로 화면에 보여줄 순서만 무작위화한다.
   const candidates = shuffleArray(builtCandidates);
+
+  // "같은 사주로 더 추천받기"(Phase 22) — 추가 라운드면 familySummary·familyStory·motherChildStory·
+  // fatherChildStory를 다시 생성하지 않는다(explain.ts의 isAdditionalRound와 동일한 LLM 비용 최소화
+  // 원칙, lib/llm/explainFamily.ts).
+  const isAdditionalRound = body.parentFamilyNamingResultId !== undefined;
 
   let report = null;
   if (candidates.length > 0) {
@@ -208,6 +283,7 @@ export async function POST(request: Request) {
         fatherChildRelation,
         surname,
         candidates,
+        isAdditionalRound,
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -229,6 +305,12 @@ export async function POST(request: Request) {
     yongsin: typeof childYongsin
   ): FamilyMemberResult => ({ saju, manseryeok, elementDistribution: distribution, yongsin });
 
+  // "같은 사주로 더 추천받기"(Phase 22) — 이번 라운드가 끝난 뒤에도 아직 받을 수 있는 이름이 몇 개
+  // 남았는지를 생성 시점 스냅샷으로 저장한다. poolSize는 exclude(이미 이 세션에서 나온 이름 제외) +
+  // 게이트(총점 90) 적용 후 전체 통과 풀 크기이므로, 이번에 실제로 뽑힌 candidates 개수를 빼면
+  // "다음 라운드에 뽑을 수 있는 잔여 개수"가 된다(app/api/name/route.ts와 동일한 계산).
+  const moreAvailableCount = poolSize - candidates.length;
+
   const responseBody: FamilyNameApiResult = {
     child: toMemberResult(childSaju, childManseryeok, childDistribution, childYongsin),
     father: toMemberResult(fatherSaju, fatherManseryeok, fatherDistribution, fatherYongsin),
@@ -237,13 +319,15 @@ export async function POST(request: Request) {
     surname,
     candidates,
     report,
+    moreAvailableCount,
+    isAdditionalRound,
   };
 
   // best-effort 저장 — 이미 비용을 지불해 생성된 LLM 결과를 저장 실패 때문에 사용자가 못 받는
   // 일이 없도록, 저장이 실패해도 정상 응답은 그대로 반환한다(30일 재조회, CLAUDE.md 0.7).
   let familyNamingResultId: number | null = null;
   try {
-    familyNamingResultId = await saveFamilyNamingResult(currentUser.id, body, responseBody);
+    familyNamingResultId = await saveFamilyNamingResult(currentUser.id, body, responseBody, sessionRootId);
     if (!isFreeAdminTier && typeof body.orderId === "number") {
       await linkPaymentOrderToResult(body.orderId, familyNamingResultId, "family_naming").catch((err) => {
         console.error("payment_order ↔ family_naming_result 연결 실패:", err);

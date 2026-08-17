@@ -113,16 +113,16 @@ async function main() {
   console.log(report.familySummary);
   console.log();
   console.log("=== familyStory ===");
-  console.log(report.familyStory.title);
-  console.log(report.familyStory.body);
+  console.log(report.familyStory?.title);
+  console.log(report.familyStory?.body);
   console.log();
   console.log("=== motherChildStory ===");
-  console.log(report.motherChildStory.title);
-  console.log(report.motherChildStory.body);
+  console.log(report.motherChildStory?.title);
+  console.log(report.motherChildStory?.body);
   console.log();
   console.log("=== fatherChildStory ===");
-  console.log(report.fatherChildStory.title);
-  console.log(report.fatherChildStory.body);
+  console.log(report.fatherChildStory?.title);
+  console.log(report.fatherChildStory?.body);
   console.log();
   console.log(`=== candidates 해설 (${report.candidates.length}개) ===`);
   for (const c of report.candidates) {

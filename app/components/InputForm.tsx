@@ -473,27 +473,31 @@ export default function InputForm({
 }
 
 // "같은 사주로 더 추천받기"(CLAUDE.md 0.6, Phase 20 2026.8.7) 전용 개수 선택기 — 최초 결제(3/5/10
-// 고정 세트)와 달리 이름 1개당 정액(MORE_CANDIDATE_PRICE_PER_NAME, 1,100원)이라 1~10개 중 원하는
-// 만큼만 스테퍼로 고른다. maxSelectable은 호출부(InputForm)가 MORE_CANDIDATE_COUNT_MAX와 이번
-// 세션의 실제 잔여 개수(moreAvailableCount) 중 작은 값으로 이미 계산해 넘겨준다.
-function MoreCandidateCountPicker({
+// 고정 세트)와 달리 이름 1개당 정액이라 1~10개 중 원하는 만큼만 스테퍼로 고른다. maxSelectable은
+// 호출부가 MORE_CANDIDATE_COUNT_MAX와 이번 세션의 실제 잔여 개수(moreAvailableCount) 중 작은
+// 값으로 이미 계산해 넘겨준다. pricePerName은 서비스별 정액(프리미엄 작명 1,100원, 가족 조화
+// 작명 1,900원 — 3인분 계산이 들어가는 원가 구조 반영)이 달라 호출부가 넘긴다(Phase 22,
+// FamilyInputForm.tsx가 이 컴포넌트를 그대로 재사용한다).
+export function MoreCandidateCountPicker({
   candidateCount,
   onChange,
   maxSelectable,
   isAdmin,
+  pricePerName = MORE_CANDIDATE_PRICE_PER_NAME,
 }: {
   candidateCount: CandidateCount;
   onChange: (count: CandidateCount) => void;
   maxSelectable: number;
   isAdmin: boolean;
+  pricePerName?: number;
 }) {
-  const price = candidateCount * MORE_CANDIDATE_PRICE_PER_NAME;
+  const price = candidateCount * pricePerName;
   const isFreeAdminTier = isAdmin && candidateCount === ADMIN_FREE_TIER_CANDIDATE_COUNT;
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13px] leading-6 text-text-secondary">
-        이미 추천된 이름은 제외하고, 이름 1개당 {MORE_CANDIDATE_PRICE_PER_NAME.toLocaleString("ko-KR")}원으로 최대{" "}
+        이미 추천된 이름은 제외하고, 이름 1개당 {pricePerName.toLocaleString("ko-KR")}원으로 최대{" "}
         {maxSelectable}개까지 더 받을 수 있어요.
       </p>
 
@@ -525,7 +529,7 @@ function MoreCandidateCountPicker({
         <p className="text-center text-[16px] font-semibold text-text-primary">
           {price.toLocaleString("ko-KR")}원
           <span className="ml-1.5 text-[12px] font-normal text-text-secondary">
-            (이름당 {MORE_CANDIDATE_PRICE_PER_NAME.toLocaleString("ko-KR")}원)
+            (이름당 {pricePerName.toLocaleString("ko-KR")}원)
           </span>
         </p>
       )}

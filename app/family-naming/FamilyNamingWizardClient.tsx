@@ -9,12 +9,12 @@ import AuthRequiredModal from "@/app/components/AuthRequiredModal";
 import PaymentRequiredModal from "@/app/components/PaymentRequiredModal";
 import { submitFamilyNaming, type FamilyNameApiResult, type FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import type { CandidateCount } from "@/lib/naming/config";
+import { computeFamilyMorePrice } from "@/lib/payment/config";
 
 // CLAUDE.md 0.7 — NamingWizardClient.tsx(프리미엄 작명)와 같은 상태 머신(form→loading→result,
-// 로그인/결제 모달, 모바일 풀리다이렉트 복귀, bfcache 재확인 폴링)을 그대로 이식한다. 다만 v1은
-// "같은 사주로 더 추천받기"(moreMode) 개념이 없어 그 분기는 가져오지 않는다 — 결제 실패 시
-// 원인 폭을 좁히는 만큼, 프리미엄 작명에서 실전 검증된 이 인프라를 재구현하지 않고 그대로
-// 재사용하는 것이 결제 신뢰성 측면에서 가장 안전하다.
+// 로그인/결제 모달, 모바일 풀리다이렉트 복귀, bfcache 재확인 폴링)을 그대로 이식했다. "같은 사주로
+// 더 추천받기"(0.6)도 Phase 22(2026.8.17)부터 지원한다 — moreMode 분기는 NamingWizardClient.tsx의
+// 것을 그대로 옮겼다.
 
 type Stage = "form" | "loading" | "result";
 
@@ -36,13 +36,29 @@ interface InProgressOrder {
   candidateCount: CandidateCount;
 }
 
+// "같은 사주로 더 추천받기"(Phase 22) — app/family-naming/page.tsx가 이미 세션 루트를 확인하고
+// 남은 개수(0 초과)까지 검증해 내려주는 값(NamingWizardClient.tsx의 MoreModeInfo와 동일한 패턴).
+export interface FamilyMoreModeInfo {
+  parentFamilyNamingResultId: number;
+  moreAvailableCount: number;
+  prefillPayload: FamilyNameRequestPayload;
+}
+
 interface FamilyNamingWizardClientProps {
   isLoggedIn: boolean;
   isAdmin: boolean;
   inProgressOrder: InProgressOrder | null;
+  /** "같은 사주로 더 추천받기"(Phase 22) — /family-naming?more=1&parentId=N으로 진입했을 때만 값이
+   * 있다. 있으면 위저드를 처음부터 채우지 않고 추천 개수 선택 단계(마지막 단계)부터 시작한다. */
+  moreMode: FamilyMoreModeInfo | null;
 }
 
-export default function FamilyNamingWizardClient({ isLoggedIn, isAdmin, inProgressOrder }: FamilyNamingWizardClientProps) {
+export default function FamilyNamingWizardClient({
+  isLoggedIn,
+  isAdmin,
+  inProgressOrder,
+  moreMode,
+}: FamilyNamingWizardClientProps) {
   const [stage, setStage] = useState<Stage>(inProgressOrder ? "loading" : "form");
   const [activeInProgressOrder, setActiveInProgressOrder] = useState<InProgressOrder | null>(inProgressOrder);
   const [submitting, setSubmitting] = useState(false);
@@ -65,6 +81,16 @@ export default function FamilyNamingWizardClient({ isLoggedIn, isAdmin, inProgre
     setLastPayload(payload);
     setResumeToLastStep(true);
   }, []);
+
+  // "같은 사주로 더 추천받기"(Phase 22) — 서버가 이미 세션을 검증해 내려준 moreMode가 있으면,
+  // 원본 자녀·아빠·엄마 생년월일시·성별·성씨를 그대로 채우고 추천 개수 선택 단계로 바로 이동한다
+  // (NamingWizardClient.tsx의 동일한 effect와 같은 스타일).
+  useEffect(() => {
+    if (!moreMode) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLastPayload({ ...moreMode.prefillPayload, parentFamilyNamingResultId: moreMode.parentFamilyNamingResultId });
+    setResumeToLastStep(true);
+  }, [moreMode]);
 
   const [surnameOptions, setSurnameOptions] = useState<string[] | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -322,6 +348,7 @@ export default function FamilyNamingWizardClient({ isLoggedIn, isAdmin, inProgre
             paidOrder={paidOrder}
             initialStep={resumeToLastStep ? FAMILY_WIZARD_LAST_STEP : undefined}
             priceByCount={priceByCount}
+            moreAvailableCount={moreMode?.moreAvailableCount}
           />
         </>
       )}
@@ -350,10 +377,23 @@ export default function FamilyNamingWizardClient({ isLoggedIn, isAdmin, inProgre
       {showPaymentModal && lastPayload && (
         <PaymentRequiredModal
           candidateCount={lastPayload.candidateCount}
-          amount={priceByCount[lastPayload.candidateCount] ?? null}
+          // "같은 사주로 더 추천받기"(Phase 22) — parentFamilyNamingResultId가 있는 요청은
+          // family_price_tier(3/5/10 세트)가 아니라 이름당 정액이라 priceByCount 조회 대상이 아니다.
+          // 서버(app/api/payment/family-checkout)가 최종 금액을 다시 계산하므로 여기서는 표시용으로만 쓴다.
+          amount={
+            lastPayload.parentFamilyNamingResultId !== undefined
+              ? computeFamilyMorePrice(lastPayload.candidateCount)
+              : (priceByCount[lastPayload.candidateCount] ?? null)
+          }
           payload={lastPayload}
-          descriptionText={`${lastPayload.candidateCount}개 추천 결과를 생성하려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`}
+          descriptionText={
+            lastPayload.parentFamilyNamingResultId !== undefined
+              ? `이름 1개당 1,900원, 총 ${lastPayload.candidateCount}개를 더 추천받으려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`
+              : `${lastPayload.candidateCount}개 추천 결과를 생성하려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`
+          }
           checkoutEndpoint="/api/payment/family-checkout"
+          parentFamilyNamingResultId={lastPayload.parentFamilyNamingResultId}
+          productType="family_naming"
           onClose={() => setShowPaymentModal(false)}
           onPaid={handlePaymentPaid}
         />

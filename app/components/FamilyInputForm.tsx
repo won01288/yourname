@@ -4,13 +4,18 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import type { FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import type { Gender } from "@/lib/naming/types";
 import { CANDIDATE_COUNT_OPTIONS, DEFAULT_CANDIDATE_COUNT, type CandidateCount } from "@/lib/naming/config";
-import { ADMIN_FREE_TIER_CANDIDATE_COUNT } from "@/lib/payment/config";
+import {
+  ADMIN_FREE_TIER_CANDIDATE_COUNT,
+  FAMILY_MORE_CANDIDATE_PRICE_PER_NAME,
+  MORE_CANDIDATE_COUNT_MAX,
+} from "@/lib/payment/config";
 import { BirthDateFields, BirthTimeFields, useBirthInputState } from "./BirthDateTimeFields";
+import { MoreCandidateCountPicker } from "./InputForm";
 
 // CLAUDE.md 0.7 — InputForm.tsx(프리미엄 작명)와 같은 위저드 골격(번호형 단계 인디케이터, 모바일
 // 하단 고정 CTA, 성씨 사전 확인)을 따르되, 4단계로 구성한다: ① 자녀 정보(성별·성씨·생년월일시)
-// ② 아빠 생년월일시 ③ 엄마 생년월일시 ④ 확인+추천 개수. v1은 "더 추천받기" 개념이 없어
-// InputForm의 MoreCandidateCountPicker/moreAvailableCount 분기는 가져오지 않는다.
+// ② 아빠 생년월일시 ③ 엄마 생년월일시 ④ 확인+추천 개수. "같은 사주로 더 추천받기"(Phase 22)는
+// InputForm.tsx가 export하는 MoreCandidateCountPicker를 그대로 재사용한다.
 
 interface FamilyInputFormProps {
   onSubmit: (payload: FamilyNameRequestPayload) => void;
@@ -25,6 +30,9 @@ interface FamilyInputFormProps {
   paidOrder: { id: number; candidateCount: CandidateCount } | null;
   initialStep?: number;
   priceByCount?: Partial<Record<CandidateCount, number>>;
+  /** "같은 사주로 더 추천받기"(Phase 22) — 더 추천받기 모드일 때만 값이 있다. 이 개수를 넘는
+   * 티어는 결제해도 그만큼 못 받으므로 선택지에서 비활성화한다(InputForm.tsx와 동일한 원칙). */
+  moreAvailableCount?: number;
 }
 
 const STEP_LABELS = ["자녀 정보", "아빠 생년월일시", "엄마 생년월일시", "확인 및 추천 개수"];
@@ -49,6 +57,7 @@ export default function FamilyInputForm({
   paidOrder,
   initialStep,
   priceByCount,
+  moreAvailableCount,
 }: FamilyInputFormProps) {
   const [step, setStep] = useState(initialStep ?? 0);
 
@@ -84,7 +93,15 @@ export default function FamilyInputForm({
     return () => clearTimeout(timer);
   }, [surnameHangul]);
 
-  const [candidateCount, setCandidateCount] = useState<CandidateCount>(initialValues?.candidateCount ?? DEFAULT_CANDIDATE_COUNT);
+  // "같은 사주로 더 추천받기"(Phase 22) — InputForm.tsx와 동일한 클램프 원칙: 더 추천받기 모드는
+  // 1~10개 자유 선택이라 initialValues(원본 세션의 candidateCount, 3/5/10 중 하나)가 이번에 남은
+  // 개수보다 크면 남은 개수 이하로 클램프한다.
+  const [candidateCount, setCandidateCount] = useState<CandidateCount>(() => {
+    const preferred = initialValues?.candidateCount ?? DEFAULT_CANDIDATE_COUNT;
+    if (moreAvailableCount === undefined) return preferred;
+    const maxSelectable = Math.min(MORE_CANDIDATE_COUNT_MAX, moreAvailableCount);
+    return Math.min(preferred, maxSelectable) as CandidateCount;
+  });
 
   const child = useBirthInputState(initialValues?.child);
   const father = useBirthInputState(initialValues?.father);
@@ -129,6 +146,11 @@ export default function FamilyInputForm({
       child: child.toBirthInput(),
       father: father.toBirthInput(),
       mother: mother.toBirthInput(),
+      // "같은 사주로 더 추천받기"(Phase 22) — initialValues를 통해 그대로 흘러가는 제어 값이라
+      // 별도 로컬 state 없이 여기서 직접 읽는다(InputForm.tsx와 동일한 패턴).
+      ...(initialValues?.parentFamilyNamingResultId
+        ? { parentFamilyNamingResultId: initialValues.parentFamilyNamingResultId }
+        : {}),
     };
     if (!isLoggedIn) {
       onLoginRequired(payload);
@@ -329,6 +351,16 @@ export default function FamilyInputForm({
 
         {step === 3 && (
           <div className="flex flex-col gap-2">
+            {moreAvailableCount !== undefined ? (
+              <MoreCandidateCountPicker
+                candidateCount={candidateCount}
+                onChange={setCandidateCount}
+                maxSelectable={Math.min(MORE_CANDIDATE_COUNT_MAX, moreAvailableCount)}
+                isAdmin={isAdmin}
+                pricePerName={FAMILY_MORE_CANDIDATE_PRICE_PER_NAME}
+              />
+            ) : (
+              <>
             <p className="mb-1 text-[13px] leading-6 text-text-secondary">
               순위 없이 모든 후보를 각자의 강점과 함께 보여드립니다. 원하는 개수를 선택해 주세요.
             </p>
@@ -369,6 +401,8 @@ export default function FamilyInputForm({
                 )}
               </button>
             ))}
+              </>
+            )}
           </div>
         )}
 

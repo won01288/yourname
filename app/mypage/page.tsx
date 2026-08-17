@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserById, listNamingResultsByUser, listScoreResultsByUser, type NamingResultRow } from "@/lib/db-auth";
-import { listFamilyNamingResultsByUser } from "@/lib/db-family";
+import { listFamilyNamingResultsByUser, type FamilyNamingResultRow } from "@/lib/db-family";
 import type { ScoreApiResult, ScoreRequestPayload } from "@/app/lib/score-client";
 import type { NameApiResult, NameRequestPayload } from "@/app/lib/name-client";
 import type { FamilyNameApiResult } from "@/app/lib/family-name-client";
@@ -51,6 +51,32 @@ function computeNamingDisplayGroups(
     if (parentId == null || !byId.has(parentId)) {
       // 진짜 루트이거나, 가리키는 루트가 30일 만료(또는 삭제)로 이미 사라진 고아 라운드다.
       // 고아는 세션이 끊긴 것이므로 이 행 자체를 표시용 루트로 승격한다(드문 엣지케이스).
+      displayRoots.push(row);
+    } else {
+      const group = childrenByRootId.get(parentId);
+      if (group) group.push(row);
+      else childrenByRootId.set(parentId, [row]);
+    }
+  }
+
+  return displayRoots.map((root) => ({
+    root,
+    additionalRounds: (childrenByRootId.get(root.id) ?? []).slice().reverse(),
+  }));
+}
+
+// 가족 조화 작명 버전(Phase 22) — computeNamingDisplayGroups와 완전히 동일한 원리를
+// FamilyNamingResultRow.parentFamilyNamingResultId에 적용한다.
+function computeFamilyNamingDisplayGroups(
+  rows: FamilyNamingResultRow[]
+): Array<{ root: FamilyNamingResultRow; additionalRounds: FamilyNamingResultRow[] }> {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const childrenByRootId = new Map<number, FamilyNamingResultRow[]>();
+  const displayRoots: FamilyNamingResultRow[] = [];
+
+  for (const row of rows) {
+    const parentId = row.parentFamilyNamingResultId;
+    if (parentId == null || !byId.has(parentId)) {
       displayRoots.push(row);
     } else {
       const group = childrenByRootId.get(parentId);
@@ -125,18 +151,35 @@ export default async function MyPage() {
     };
   });
 
-  const familyNamingItems: SavedFamilyNamingItem[] = familyNamingRows.map((row) => {
-    const result = JSON.parse(row.result) as FamilyNameApiResult;
-    const payload = JSON.parse(row.requestPayload) as { child: Parameters<typeof formatBirthLabel>[0] };
-    return {
-      id: row.id,
-      createdAt: row.createdAt,
-      surnameLabel: `${result.surname.hangul}(${result.surname.hanja})`,
-      candidateCount: result.candidates.length,
-      candidateNames: result.candidates.map((c) => c.hangul),
-      childBirthLabel: formatBirthLabel(payload.child),
-    };
-  });
+  const familyNamingItems: SavedFamilyNamingItem[] = computeFamilyNamingDisplayGroups(familyNamingRows).map(
+    ({ root, additionalRounds }) => {
+      const result = JSON.parse(root.result) as FamilyNameApiResult;
+      const payload = JSON.parse(root.requestPayload) as { child: Parameters<typeof formatBirthLabel>[0] };
+      // "지금 시점" 잔여 개수는 세션의 가장 최근 라운드 기준이다 — SavedNamingList와 동일한 원리.
+      const latestResult =
+        additionalRounds.length > 0
+          ? (JSON.parse(additionalRounds[additionalRounds.length - 1].result) as FamilyNameApiResult)
+          : result;
+      return {
+        id: root.id,
+        createdAt: root.createdAt,
+        surnameLabel: `${result.surname.hangul}(${result.surname.hanja})`,
+        candidateCount: result.candidates.length,
+        candidateNames: result.candidates.map((c) => c.hangul),
+        childBirthLabel: formatBirthLabel(payload.child),
+        moreAvailableCount: latestResult.moreAvailableCount ?? 0,
+        additionalRounds: additionalRounds.map((row) => {
+          const roundResult = JSON.parse(row.result) as FamilyNameApiResult;
+          return {
+            id: row.id,
+            candidateCount: roundResult.candidates.length,
+            candidateNames: roundResult.candidates.map((c) => c.hangul),
+            createdAt: row.createdAt,
+          };
+        }),
+      };
+    }
+  );
 
   return (
     <main className="flex flex-1 flex-col">

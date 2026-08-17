@@ -49,7 +49,9 @@ export const SAMPLE_SURNAME: Surname = {
   initialElement: "木",
 };
 
-function pillar(
+// export: family-about/family-sample-data.ts(가족 조화 작명 상품 안내, Phase 22)가 같은 헬퍼로
+// 3인분 샘플 만세력·한자를 만든다(8.3 — 같은 형식을 새로 만들지 않고 재사용).
+export function pillar(
   label: ManseryeokPillar["label"],
   stem: ManseryeokPillar["stem"],
   branch: ManseryeokPillar["branch"],
@@ -97,7 +99,8 @@ export const SAMPLE_MANSERYEOK: Manseryeok = {
   voidBranches: ["申", "酉"],
 };
 
-function hanja(
+// export 이유는 pillar()와 동일 — family-sample-data.ts가 재사용한다.
+export function hanja(
   char: string,
   reading: string,
   strokeOriginal: number,

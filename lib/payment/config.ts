@@ -40,3 +40,13 @@ export const MORE_CANDIDATE_COUNT_MAX = 10;
 export function computeMorePrice(candidateCount: number): number {
   return candidateCount * MORE_CANDIDATE_PRICE_PER_NAME;
 }
+
+// 가족 조화 작명의 "같은 사주로 더 추천받기"(Phase 22, 2026.8.17) 전용 정액 — 프리미엄 작명의
+// 위 정책을 그대로 확장한다. 2,000원은 사용자가 직접 지정한 고정값(2026.8.17 가격 재조정) — 최초
+// 결제 티어(아래 family_price_tier 시딩값)의 최저 개당가(10개 티어, 이름당 2,000원)와 맞췄다.
+// 1~10개 자유 선택 범위는 최초 결제와 동일하게 MORE_CANDIDATE_COUNT_MIN/MAX를 그대로 공유한다.
+export const FAMILY_MORE_CANDIDATE_PRICE_PER_NAME = 2000;
+
+export function computeFamilyMorePrice(candidateCount: number): number {
+  return candidateCount * FAMILY_MORE_CANDIDATE_PRICE_PER_NAME;
+}

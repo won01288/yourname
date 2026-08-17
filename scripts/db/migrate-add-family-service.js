@@ -10,13 +10,14 @@ const { loadEnv } = require("./env");
 
 loadEnv();
 
-// 가족 조화 작명은 3인분 계산(사주 3회·LLM 사실 블록 3배)이 들어가는 만큼, 기존 price_tier
-// 기본가(3/5/10 = 5900/8900/14900원)보다 높게 잡았다. 최종 금액은 관리자가 /admin/pricing에서
-// 조정한다 — 이 값은 어디까지나 시딩용 초기값이다.
+// 가족 조화 작명은 3인분 계산(사주 3회·LLM 사실 블록 3배)이 들어가는 만큼, 기존 price_tier보다
+// 높게 잡았다. 2026.8.17 가격 재조정 — 이름당 단가를 3개=2,400원·5개=2,200원·10개=2,000원으로
+// 사용자가 직접 지정했다(개수가 많을수록 이름당 단가가 낮아지는 구조). 최종 금액은 관리자가
+// /admin/pricing에서 조정한다 — 이 값은 어디까지나 시딩용 초기값이다.
 const DEFAULT_FAMILY_PRICES = [
-  { candidateCount: 3, price: 9900 },
-  { candidateCount: 5, price: 14900 },
-  { candidateCount: 10, price: 24900 },
+  { candidateCount: 3, price: 7200 }, // 이름당 2,400원
+  { candidateCount: 5, price: 11000 }, // 이름당 2,200원
+  { candidateCount: 10, price: 20000 }, // 이름당 2,000원
 ];
 
 async function addColumnIfMissing(client, table, columnDef, columnName) {
@@ -75,7 +76,7 @@ async function main() {
     });
   }
   console.log(
-    "family_price_tier 기본 가격을 시딩했습니다(이미 있으면 건너뜀): 3개=9900원, 5개=14900원, 10개=24900원."
+    "family_price_tier 기본 가격을 시딩했습니다(이미 있으면 건너뜀): 3개=7200원, 5개=11000원, 10개=20000원."
   );
 
   client.close();

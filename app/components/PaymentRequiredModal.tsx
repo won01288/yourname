@@ -18,9 +18,14 @@ interface PaymentRequiredModalProps {
   descriptionText: string;
   /** 체크아웃 API 엔드포인트. PaymentCheckoutButton에 그대로 전달(기본값은 그쪽과 동일). */
   checkoutEndpoint?: string;
-  /** 할인코드 검증 API 호출 시 함께 보낼 "더 추천받기" 세션 루트 id. 프리미엄 작명(0.6)에서만
-   * 쓰이며, 가족 조화 작명은 v1에 이 개념이 없어 항상 undefined다. */
+  /** 할인코드 검증 API 호출 시 함께 보낼 "더 추천받기" 세션 루트 id — 프리미엄 작명(0.6)용. */
   parentNamingResultId?: number;
+  /** 위와 동일한 목적의 가족 조화 작명 버전(Phase 22). 두 필드는 동시에 값을 갖지 않는다. */
+  parentFamilyNamingResultId?: number;
+  /** 최초 결제(위 두 parent 필드가 모두 없을 때) 할인코드 미리보기가 조회할 가격표를 구분한다 —
+   * price_tier(naming)와 family_price_tier(family_naming) 중 어느 쪽이 원가인지 서버에 알려준다.
+   * 생략 시 기존과 동일하게 'naming'. */
+  productType?: "naming" | "family_naming";
   onClose: () => void;
   onPaid: (orderId: number) => void;
 }
@@ -57,6 +62,8 @@ export default function PaymentRequiredModal({
   descriptionText,
   checkoutEndpoint,
   parentNamingResultId,
+  parentFamilyNamingResultId,
+  productType,
   onClose,
   onPaid,
 }: PaymentRequiredModalProps) {
@@ -75,7 +82,7 @@ export default function PaymentRequiredModal({
       const res = await fetch("/api/payment/discount-code/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: trimmed, candidateCount, parentNamingResultId }),
+        body: JSON.stringify({ code: trimmed, candidateCount, parentNamingResultId, parentFamilyNamingResultId, productType }),
       });
       const data = (await res.json().catch(() => ({}))) as Partial<ValidateResponse>;
       if (!res.ok || !data.valid || data.discountPercent === undefined || data.discountedAmount === undefined) {
@@ -94,7 +101,7 @@ export default function PaymentRequiredModal({
     } finally {
       setChecking(false);
     }
-  }, [codeInput, candidateCount, parentNamingResultId]);
+  }, [codeInput, candidateCount, parentNamingResultId, parentFamilyNamingResultId, productType]);
 
   const handleRemoveApplied = useCallback(() => {
     setApplied(null);

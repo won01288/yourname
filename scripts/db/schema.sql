@@ -191,18 +191,22 @@ CREATE TABLE IF NOT EXISTS family_price_tier (
 );
 
 -- 가족 조화 작명 결과(CLAUDE.md 0.7). naming_result와 동일한 패턴 — result에 LLM report까지 포함해
--- verbatim 저장하고, 30일간만 재조회 가능(조회 시점 expires_at 필터). v1은 parent_naming_result_id
--- 같은 "더 추천받기" 세션 개념이 없다 — 필요해지면 나중에 컬럼을 추가한다.
+-- verbatim 저장하고, 30일간만 재조회 가능(조회 시점 expires_at 필터). "같은 사주로 더 추천받기"
+-- (Phase 22, 2026.8.17)를 프리미엄 작명(0.6)과 동일한 star topology로 지원한다.
 CREATE TABLE IF NOT EXISTS family_naming_result (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,
   request_payload TEXT NOT NULL,     -- FamilyNameRequestBody JSON 원본
   result TEXT NOT NULL,              -- FamilyNameApiResult JSON 원본 (LLM report 포함)
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  expires_at TEXT NOT NULL           -- INSERT 시 datetime('now','+30 days')로 계산
+  expires_at TEXT NOT NULL,          -- INSERT 시 datetime('now','+30 days')로 계산
+  parent_family_naming_result_id INTEGER -- "같은 사주로 더 추천받기" 세션의 루트 family_naming_result.id.
+                                      -- NULL이면 이 행 자체가 루트. naming_result.parent_naming_result_id와
+                                      -- 동일한 star topology(체인 아님) — 서버가 매 요청마다 재계산해 강제한다.
 );
 
 CREATE INDEX IF NOT EXISTS idx_family_naming_result_user_id ON family_naming_result(user_id);
+CREATE INDEX IF NOT EXISTS idx_family_naming_result_parent ON family_naming_result(parent_family_naming_result_id);
 
 -- 할인코드(CLAUDE.md 0.4 연장, 2026.8.7) — 마케팅 채널로 배포하는 코드(예: "XXLX2026")를 결제
 -- 모달에서 입력하면 candidate_count 가격에 할인율을 적용한다. 사용 횟수 제한은 두지 않는다 —

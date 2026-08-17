@@ -16,10 +16,13 @@ export interface FamilyNameRequestPayload {
   /** 자녀 성별 — given_name 후보 풀 선택에만 쓰인다. 부모 성별은 애초에 입력받지 않는다
    * (사주 계산에는 성별이 쓰이지 않는다는 기존 원칙과 동일, CLAUDE.md 3.7). */
   gender: Gender;
-  /** 추천받을 이름 개수(3/5/10). CLAUDE.md 0.7 — v1은 "더 추천받기" 없이 3/5/10 세트만 지원한다. */
+  /** 추천받을 이름 개수. 최초 결제면 3/5/10, "같은 사주로 더 추천받기"(Phase 22)면 1~10 자유 선택. */
   candidateCount: CandidateCount;
   /** 결제 — candidateCount만큼 생성할 권리를 산 payment_order.id(product_type='family_naming'). */
   orderId?: number;
+  /** "같은 사주로 더 추천받기"(Phase 22). 이 결과가 속한 세션의 family_naming_result.id(루트든
+   * 자식이든 무관 — 서버가 매번 세션 루트를 재계산한다). 최초 생성이면 없다. */
+  parentFamilyNamingResultId?: number;
 }
 
 export interface FamilyMemberResult {
@@ -41,6 +44,13 @@ export interface FamilyNameApiResult {
   /** 이 결과가 저장된 family_naming_result.id. 저장 시점엔 자기 id를 모르는 닭-달걀 문제 때문에
    * DB에 저장되는 JSON 자체에는 없다 — 응답에는 저장 직후 채워 보낸다. */
   familyNamingResultId?: number | null;
+  /** Phase 22 — 이 결과 생성 시점 기준 "같은 사주로 더 추천받기" 잔여 개수 스냅샷. 레거시 데이터
+   * (이 필드 신설 이전에 저장된 결과)는 undefined — 0으로 취급한다. */
+  moreAvailableCount?: number;
+  /** Phase 22 — "같은 사주로 더 추천받기" 추가 라운드로 생성된 결과인지. true면 report에
+   * familySummary·familyStory·motherChildStory·fatherChildStory가 없다(LLM 비용 최소화를 위해
+   * 생성 자체를 생략했다). */
+  isAdditionalRound?: boolean;
 }
 
 export interface FamilyNameApiError {

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { FamilyMemberResult, FamilyNameApiResult, FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import { matchReportEntry } from "@/app/lib/match-report";
 import { formatBirthLine } from "@/app/lib/search-summary";
+import { MORE_CANDIDATE_COUNT_MIN } from "@/lib/payment/config";
 import ManseryeokTable from "./ManseryeokTable";
 import SajuReportCard from "./SajuReportCard";
 import FamilyManseryeokCompare from "./FamilyManseryeokCompare";
@@ -46,9 +48,18 @@ export default function FamilyResultsDashboard({ data, onRestart, restartLabel, 
         <AmbientBackdrop />
         <div className="relative flex items-start justify-between gap-4">
           <div>
-            <span className="mb-2 inline-flex items-center gap-1 rounded-pill bg-brand-50 px-2.5 py-1 text-[12px] font-medium text-brand-800">
-              가족 조화 프리미엄 작명
-            </span>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-pill bg-brand-50 px-2.5 py-1 text-[12px] font-medium text-brand-800">
+                가족 조화 프리미엄 작명
+              </span>
+              {/* "같은 사주로 더 추천받기"(Phase 22) 추가 라운드에는 familyStory·궁합 스토리 자체가
+                  없다(LLM 비용 최소화를 위해 애초에 생성하지 않음) — ResultsDashboard.tsx와 동일한 배지. */}
+              {data.isAdditionalRound && (
+                <span className="inline-flex items-center gap-1 rounded-pill bg-brand-50 px-2.5 py-1 text-[12px] font-medium text-brand-800">
+                  추가 추천 결과입니다
+                </span>
+              )}
+            </div>
             <h1 className="text-[22px] font-bold text-text-primary">
               {surname.hangul}(<span className="text-brand-600">{surname.hanja}</span>)씨 가족 조화 프리미엄 작명 리포트
             </h1>
@@ -178,9 +189,47 @@ export default function FamilyResultsDashboard({ data, onRestart, restartLabel, 
         </>
       )}
 
+      {data.familyNamingResultId != null && (
+        <MoreCandidatesSection
+          familyNamingResultId={data.familyNamingResultId}
+          moreAvailableCount={data.moreAvailableCount ?? 0}
+        />
+      )}
+
       <div className="-mx-6 mt-8">
         <LegalNotice />
       </div>
     </div>
+  );
+}
+
+// "같은 사주로 더 추천받기"(Phase 22) — ResultsDashboard.tsx의 MoreCandidatesSection과 동일한
+// 원칙. 이름당 정액(1,900원, 1~10개 자유 선택)이라 최소 구매 단위는 1개뿐이므로, 잔여 개수가
+// MORE_CANDIDATE_COUNT_MIN(1) 미만(=0)일 때만 버튼 대신 "모두 받았다" 안내로 대체한다.
+function MoreCandidatesSection({
+  familyNamingResultId,
+  moreAvailableCount,
+}: {
+  familyNamingResultId: number;
+  moreAvailableCount: number;
+}) {
+  return (
+    <section className="mt-8 rounded-card border border-border bg-surface-muted p-5 text-center">
+      {moreAvailableCount >= MORE_CANDIDATE_COUNT_MIN ? (
+        <>
+          <p className="mb-3 text-[13px] leading-6 text-text-secondary">
+            이미 추천된 이름은 제외하고, 같은 사주로 최대 {moreAvailableCount}개 더 추천받을 수 있어요.
+          </p>
+          <Link
+            href={`/family-naming?more=1&parentId=${familyNamingResultId}`}
+            className="inline-flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-[14px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+          >
+            같은 사주로 이름 더 추천받기
+          </Link>
+        </>
+      ) : (
+        <p className="text-[13px] text-text-secondary">이 사주로 추천 가능한 이름을 모두 받으셨어요.</p>
+      )}
+    </section>
   );
 }

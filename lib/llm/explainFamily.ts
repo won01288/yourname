@@ -50,15 +50,21 @@ export interface ExplainFamilyCandidatesInput {
   fatherChildRelation: ParentChildRelation;
   surname: Surname;
   candidates: Candidate[];
+  /** "같은 사주로 더 추천받기"(Phase 22, explain.ts의 isAdditionalRound와 동일한 원칙) — true면
+   * familySummary·familyStory·motherChildStory·fatherChildStory를 생성하지 않는다(이미 최초
+   * 라운드에서 한 번 보여준 가족 이야기를 매 라운드 반복 생성하는 LLM 비용을 없앤다). 생략(기본
+   * false)이면 기존과 동일하게 전부 생성한다. */
+  isAdditionalRound?: boolean;
 }
 
 export interface FamilyNamingReport {
-  familySummary: string;
-  familyStory: { title: string; body: string };
-  /** 엄마-아기 사주 궁합 풀이. */
-  motherChildStory: { title: string; body: string };
-  /** 아빠-아기 사주 궁합 풀이. */
-  fatherChildStory: { title: string; body: string };
+  /** "같은 사주로 더 추천받기" 추가 라운드에는 없다(explain.ts의 summary와 동일한 원칙). */
+  familySummary?: string;
+  familyStory?: { title: string; body: string };
+  /** 엄마-아기 사주 궁합 풀이. 위와 같은 이유로 추가 라운드에는 없다. */
+  motherChildStory?: { title: string; body: string };
+  /** 아빠-아기 사주 궁합 풀이. 위와 같은 이유로 추가 라운드에는 없다. */
+  fatherChildStory?: { title: string; body: string };
   candidates: Array<{
     hangul: string;
     explanation: string;
@@ -181,22 +187,31 @@ function buildFamilyStorySchema() {
 
 // explain.ts의 buildExplanationDescription과 구조가 같되, ①단계 앞에 "가족 오행 지도" 단계가
 // 추가된다 — 세 사람의 개인 분포(이미 계산된 사실)를 비교해 "무엇이 부족한가"를 서술하는 것이라
-// 새 판정이 아니다(2.3).
-function buildFamilyExplanationDescription(): string {
+// 새 판정이 아니다(2.3). hasStory(=isAdditionalRound가 아님)에 따라 ⓪/④ 단계의 familyStory 참조
+// 문구만 달라진다(explain.ts의 hasStory 분기와 동일한 원칙, Phase 22).
+function buildFamilyExplanationDescription(hasStory: boolean): string {
+  const step0 = hasStory
+    ? "⓪ 가족 오행 지도 — 위 [자녀]·[아빠]·[엄마] 오행 분포를 비교해, 누가 어떤 오행이 풍부하고 누가 " +
+      "부족한지, 그래서 가족 전체로 보면 무엇이 가장 부족한지(=가족 공통 용신)를 그림처럼 요약해 이 " +
+      "후보로 넘어가는 도입부를 놓는다(familyStory의 반복이 아니라, 이 후보로 이어지는 다리 역할)."
+    : "⓪ 가족 오행 지도 — 위 [자녀]·[아빠]·[엄마] 오행 분포를 비교해, 누가 어떤 오행이 풍부하고 누가 " +
+      "부족한지, 그래서 가족 전체로 보면 무엇이 가장 부족한지(=가족 공통 용신)를 그림처럼 요약해 이 " +
+      "후보로 넘어가는 도입부를 놓는다.";
+  const step4 = hasStory
+    ? "④ 종합 마무리 — 위 세 가지(오행·소리·글자·숫자)가 어떻게 하나의 방향으로 수렴하는지 정리하고, " +
+      "familyStory에서 쓴 것과 같은 비유 세계관을 다시 불러와 연결지어 맺는다."
+    : "④ 종합 마무리 — 위 세 가지(오행·소리·글자·숫자)가 어떻게 하나의 방향으로 수렴하는지 정리하며 맺는다.";
+
   return (
     "이 후보를 추천하는 이유를 다음 6단계 구조로, 촘촘하게(단계마다 최소 한 문단 이상) 풀어 쓴다. 각 " +
     "단계는 '**소제목**' 형태로 단독 줄에 쓴 소제목으로 시작하며(빈 줄로 앞뒤 문단과 구분), 번호를 붙여도 " +
-    "된다(예: '⓪ 가족의 오행 지도'). " +
-    "⓪ 가족 오행 지도 — 위 [자녀]·[아빠]·[엄마] 오행 분포를 비교해, 누가 어떤 오행이 풍부하고 누가 " +
-    "부족한지, 그래서 가족 전체로 보면 무엇이 가장 부족한지(=가족 공통 용신)를 그림처럼 요약해 이 " +
-    "후보로 넘어가는 도입부를 놓는다(familyStory의 반복이 아니라, 이 후보로 이어지는 다리 역할). " +
+    `된다(예: '⓪ 가족의 오행 지도'). ${step0} ` +
     "① 발음오행의 흐름 — 이름 소리를 오행으로 바꿨을 때 왜 좋은 흐름인지 상생(相生) 원리를 비유로 " +
     "풀어 설명한다. ② 자원오행 — 이름을 이루는 한자 각각에 대해 오행 속성과 가족 공통 용신 일치 여부, " +
     "글자가 원래 가진 뜻과 이미지, 그 이미지가 왜 이 가족에게 어울리는지를 따로따로 설명하고, 두 글자가 " +
     "서로 어떤 역할을 분담하는지까지 짚는다. ③ 수리사격 — 원형이정 네 숫자를 각각이 인생의 어느 " +
-    "시기를 뜻하는지 설명한 뒤, 그 네 시기가 고르게 좋다는 것이 실질적으로 어떤 의미인지 비유로 " +
-    "풀어 쓴다. ④ 종합 마무리 — 위 세 가지(오행·소리·글자·숫자)가 어떻게 하나의 방향으로 수렴하는지 " +
-    "정리하고, familyStory에서 쓴 것과 같은 비유 세계관을 다시 불러와 연결지어 맺는다. 인명용 한자·" +
+    `시기를 뜻하는지 설명한 뒤, 그 네 시기가 고르게 좋다는 것이 실질적으로 어떤 의미인지 비유로 ` +
+    `풀어 쓴다. ${step4} 인명용 한자·` +
     "불용문자 필터를 통과했다는 사실은 ② 안에서 자연스럽게 한 번 언급한다. 전문 용어는 그대로 쓰되 " +
     "매번 쉬운 풀이나 비유를 곁들인다. 위에 주어진 근거만 언급하고 새 판정을 만들지 않는다."
   );
@@ -228,14 +243,14 @@ function buildRelationStorySchema(otherLabel: "엄마" | "아빠") {
   } as const;
 }
 
-function buildFamilyCandidatesArraySchema() {
+function buildFamilyCandidatesArraySchema(hasStory: boolean) {
   return {
     type: "array",
     items: {
       type: "object",
       properties: {
         hangul: { type: "string" },
-        explanation: { type: "string", description: buildFamilyExplanationDescription() },
+        explanation: { type: "string", description: buildFamilyExplanationDescription(hasStory) },
         hanjaGlosses: HANJA_GLOSSES_SCHEMA,
         strengths: STRENGTHS_SCHEMA,
       },
@@ -245,7 +260,21 @@ function buildFamilyCandidatesArraySchema() {
   } as const;
 }
 
-function buildFamilyResponseSchema() {
+// hasStory가 false면(추가 라운드, Phase 22) familySummary·familyStory·motherChildStory·
+// fatherChildStory 속성 자체를 스키마에서 뺀다 — explain.ts의 buildResponseSchema와 동일한 이유로,
+// 속성이 스키마에 없으면 모델이 그 내용을 아예 생성하지 않아 실제 출력 토큰(=비용)이 줄어든다.
+function buildFamilyResponseSchema(hasStory: boolean) {
+  const candidates = buildFamilyCandidatesArraySchema(hasStory);
+
+  if (!hasStory) {
+    return {
+      type: "object",
+      properties: { candidates },
+      required: ["candidates"],
+      additionalProperties: false,
+    } as const;
+  }
+
   return {
     type: "object",
     properties: {
@@ -253,7 +282,7 @@ function buildFamilyResponseSchema() {
       familyStory: buildFamilyStorySchema(),
       motherChildStory: buildRelationStorySchema("엄마"),
       fatherChildStory: buildRelationStorySchema("아빠"),
-      candidates: buildFamilyCandidatesArraySchema(),
+      candidates,
     },
     required: ["familySummary", "familyStory", "motherChildStory", "fatherChildStory", "candidates"],
     additionalProperties: false,
@@ -282,13 +311,22 @@ familyStory·각 후보 explanation과는 다른 글이므로 반복하지 말�
 "좋다/나쁘다" 점수를 매기지 말고, 서로 다른 기질이 어떻게 어우러지는지에 집중해라.`;
 }
 
-function buildFamilyExplanationInstructions(): string {
+function buildFamilyExplanationInstructions(hasStory: boolean): string {
+  const step0 = hasStory
+    ? `⓪ 가족 오행 지도: 위 [자녀]·[아빠]·[엄마] 오행 분포를 비교해 누가 무엇이 풍부하고 부족한지, 가족
+   전체로 보면 무엇이 가장 부족한지(=가족 공통 용신)를 요약해 이 후보로 넘어가는 도입부를 놓아라
+   (familyStory의 단순 반복이 아니라 도입부 역할).`
+    : `⓪ 가족 오행 지도: 위 [자녀]·[아빠]·[엄마] 오행 분포를 비교해 누가 무엇이 풍부하고 부족한지, 가족
+   전체로 보면 무엇이 가장 부족한지(=가족 공통 용신)를 요약해 이 후보로 넘어가는 도입부를 놓아라.`;
+  const step4 = hasStory
+    ? `④ 종합 마무리: 위 세 가지가 어떻게 하나의 방향으로 수렴하는지 한 문단으로 정리하고, familyStory에서
+   쓴 것과 같은 비유 세계관을 다시 불러와 연결지어 맺어라.`
+    : `④ 종합 마무리: 위 세 가지가 어떻게 하나의 방향으로 수렴하는지 한 문단으로 정리하며 맺어라.`;
+
   return `각 후보 explanation 작성 지침: 이 이름이 선택되기까지 실제로 거친 판단 과정을 딱딱한 나열이 아니라
 하나의 이야기처럼 감성적으로, 위 소제목 표기 규칙에 따라 소제목을 달아가며 다음 순서로 풀어써라(번호를
 붙여도 된다, 예: "⓪ 가족의 오행 지도") —
-⓪ 가족 오행 지도: 위 [자녀]·[아빠]·[엄마] 오행 분포를 비교해 누가 무엇이 풍부하고 부족한지, 가족
-   전체로 보면 무엇이 가장 부족한지(=가족 공통 용신)를 요약해 이 후보로 넘어가는 도입부를 놓아라
-   (familyStory의 단순 반복이 아니라 도입부 역할).
+${step0}
 ① 발음오행의 흐름: 이 이름의 발음오행 흐름(성→이름1→이름2)이 왜 좋은지 상생(相生) 원리를 비유로
    풀어 설명해라.
 ② 자원오행 — 글자별 역할: 이 이름 한자 각각에 대해 오행 속성과 가족 공통 용신 일치 여부, 글자가
@@ -296,39 +334,44 @@ function buildFamilyExplanationInstructions(): string {
    역할을 분담하는지까지 설명해라. 인명용 한자·불용문자 기준을 통과했다는 점도 자연스럽게 언급해라.
 ③ 수리사격: 원형이정 4격이 81수리 기준 전부 길(吉)하다는 사실을, 각 격이 인생의 어느 시기를
    뜻하는지 설명하고 "이 시기들이 고르게 좋다"는 것의 실질적 의미를 비유로 풀어라.
-④ 종합 마무리: 위 세 가지가 어떻게 하나의 방향으로 수렴하는지 한 문단으로 정리하고, familyStory에서
-   쓴 것과 같은 비유 세계관을 다시 불러와 연결지어 맺어라.
+${step4}
 위에 주어진 근거만 언급하고 새 판정을 만들지 마라. 실사용 빈도·인기·몇 명이 쓰는 이름인지는
 familySummary·familyStory·explanation·strengths 어디에서도 언급하지 마라.
 각 후보 줄 끝의 "강점 태그"는 이미 코드가 계산한 이 후보만의 두드러진 장점이다 — 없는 태그를
 지어내거나 있는 태그를 부정하지 말고, ⓪~④ 서술 안에 자연스럽게 녹여 언급해라.`;
 }
 
-function buildFamilyUserPrompt(input: ExplainFamilyCandidatesInput): string {
+function buildFamilyUserPrompt(input: ExplainFamilyCandidatesInput, hasStory: boolean): string {
   const sections = [
     buildFamilyFactsBlock(input),
     buildCommonInstructions(),
-    buildFamilyStoryInstructions(),
-    buildRelationStoryInstructions(),
-    buildFamilyExplanationInstructions(),
+    ...(hasStory ? [buildFamilyStoryInstructions(), buildRelationStoryInstructions()] : []),
+    buildFamilyExplanationInstructions(hasStory),
     buildHanjaGlossesInstructions(),
     buildStrengthsInstructions(),
   ];
   return sections.join("\n\n");
 }
 
-function buildFamilySystemPrompt(): string {
+function buildFamilySystemPrompt(hasStory: boolean): string {
+  const storyClause = hasStory
+    ? "세 사람의 사주를 하나의 가족 이야기로 풀어내는 familyStory와, 엄마-자녀·아빠-자녀 각각의 사주 " +
+      "궁합을 짧게 풀어내는 motherChildStory·fatherChildStory를 작성한다(둘은 서로 다른 두 사람 조합을 " +
+      "다루므로 내용이 겹치면 안 된다). familyStory와 각 후보 explanation은 리포트 나열이 아니라 짧은 " +
+      "에세이처럼 읽혀야 하며, 하나의 비유 세계관을 처음부터 끝까지 유지하고 서로 연결되어야 한다 — " +
+      "explanation의 마무리는 familyStory에서 쓴 비유를 다시 불러온다."
+    : "이 가족의 감성적 해설(familySummary·familyStory·motherChildStory·fatherChildStory)은 같은 " +
+      "사주로 이전에 이미 한 번 보여줬으므로 이번엔 만들지 않는다 — candidates만 응답한다. 각 후보 " +
+      "explanation은 리포트 나열이 아니라 짧은 에세이처럼 읽혀야 한다.";
+
   return (
     "너는 한국 전통 작명 서비스의 해설 작성자다. 이번 서비스는 자녀 1명의 이름을, 부모(아빠·엄마) " +
     "사주까지 함께 반영해 '가족 전체의 조화'가 최선이 되도록 추천한다. 사주 계산, 오행 판정, 개인 " +
     "용신·가족 공통 용신 도출, 십신·공망 산출, 획수 계산은 이미 코드가 끝냈다. 너는 그 결과만 받아 " +
     "사용자가 이해하기 쉬운 자연어로 설명하고, 각 후보의 강점이 고르게 부각되도록 서술하며(순위를 " +
-    "매기거나 우열을 비교하지 않는다), 세 사람의 사주를 하나의 가족 이야기로 풀어내는 familyStory와, " +
-    "엄마-자녀·아빠-자녀 각각의 사주 궁합을 짧게 풀어내는 motherChildStory·fatherChildStory를 " +
-    "작성한다(둘은 서로 다른 두 사람 조합을 다루므로 내용이 겹치면 안 된다). familyStory와 각 후보 " +
-    "explanation은 리포트 나열이 아니라 짧은 에세이처럼 읽혀야 하며, " +
-    "하나의 비유 세계관을 처음부터 끝까지 유지하고 서로 연결되어야 한다 — explanation의 마무리는 " +
-    "familyStory에서 쓴 비유를 다시 불러온다. 각 후보의 strengths는 그 후보 한자의 고유한 뜻에 " +
+    "매기거나 우열을 비교하지 않는다), " +
+    storyClause +
+    " 각 후보의 strengths는 그 후보 한자의 고유한 뜻에 " +
     "뿌리를 두어 다른 후보와 소재·표현이 겹치지 않게 쓴다(실사용 빈도·인기는 언급하지 않는다). " +
     "신강/신약·용신·발음오행 상생·자원오행·수리사격 같은 전문 용어는 그대로 쓰되, 처음 나올 때마다 " +
     "짧은 쉬운 풀이나 비유를 곁들여 전문성과 이해하기 쉬움을 함께 잡는다. 제공되지 않은 수치나 판정을 " +
@@ -340,6 +383,7 @@ function buildFamilySystemPrompt(): string {
 // lib/naming/(familyYongsin.ts 포함)이 계산했고 여기서는 서술만 한다(CLAUDE.md 2.3).
 export async function explainFamilyCandidates(input: ExplainFamilyCandidatesInput): Promise<FamilyNamingReport> {
   const anthropic = getClient();
+  const hasStory = !input.isAdditionalRound;
 
   // max_tokens: explain.ts와 동일한 상한(SDK non-streaming 상한을 넘으면 즉시 에러 — 스트리밍 필수).
   // 사실 블록이 3인분이라 explain.ts보다 크지만, 응답 스키마 자체(요약+스토리+후보별 해설)는
@@ -348,12 +392,12 @@ export async function explainFamilyCandidates(input: ExplainFamilyCandidatesInpu
     .stream({
       model: "claude-opus-4-8",
       max_tokens: 25000,
-      system: buildFamilySystemPrompt(),
-      messages: [{ role: "user", content: buildFamilyUserPrompt(input) }],
+      system: buildFamilySystemPrompt(hasStory),
+      messages: [{ role: "user", content: buildFamilyUserPrompt(input, hasStory) }],
       output_config: {
         format: {
           type: "json_schema",
-          schema: buildFamilyResponseSchema(),
+          schema: buildFamilyResponseSchema(hasStory),
         },
       },
     })
