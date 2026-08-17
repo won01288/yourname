@@ -45,5 +45,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     // 에서 여전히 생성 중이라는 뜻이다. NamingWizardClient가 이 값으로 완료 시점의 결과 페이지로
     // 이동한다.
     namingResultId: order.namingResultId,
+    // CLAUDE.md 0.7(가족 조화 작명) — product_type='family_naming' 주문이면 이 값이 채워진다.
+    // FamilyNamingWizardClient가 namingResultId 대신 이 필드로 완료 여부를 판단한다.
+    familyNamingResultId: order.familyNamingResultId,
   });
 }

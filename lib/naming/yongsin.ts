@@ -16,30 +16,35 @@ function elementIndex(element: Element): number {
 }
 
 // 리포트 텍스트에서 오행 한자를 "한자(음)" 형태(예: 火(화))로 표기한다. 한자만 단독으로 쓰지 않는다.
-function withReading(element: Element): string {
+// export 이유는 resourceOf와 동일(CLAUDE.md 3.9 표기 규칙을 familyYongsin.ts도 그대로 따르게 함).
+export function withReading(element: Element): string {
   return `${element}(${ELEMENT_READING[element]})`;
 }
 
-function withReadingList(elements: Element[]): string {
+export function withReadingList(elements: Element[]): string {
   return elements.map(withReading).join("·");
 }
 
 // 인성(印星): 일간을 생하는 오행.
-function resourceOf(element: Element): Element {
+// export: CLAUDE.md 3.11(가족 공통 용신 합성, lib/naming/familyYongsin.ts)이 억부 공식을 재구현하지
+// 않고 재사용한다 — 같은 이론 로직을 두 파일이 각자 구현하면 나중에 divergence 버그 위험이 있다(8.3).
+export function resourceOf(element: Element): Element {
   return SANGSAENG_ORDER[(elementIndex(element) + 4) % 5];
 }
 
-// 식상(食傷): 일간이 생하는 오행.
-function outputOf(element: Element): Element {
+// 식상(食傷): 일간이 생하는 오행. export 이유는 resourceOf와 동일.
+export function outputOf(element: Element): Element {
   return SANGSAENG_ORDER[(elementIndex(element) + 1) % 5];
 }
 
-// 관성(官星): 일간을 극하는 오행.
-function officerOf(element: Element): Element {
+// 관성(官星): 일간을 극하는 오행. export 이유는 resourceOf와 동일.
+export function officerOf(element: Element): Element {
   return SANGSAENG_ORDER[(elementIndex(element) + 3) % 5];
 }
 
-interface StrengthScore {
+// export: familyYongsin.ts가 가족 합성 분포에 대한 세력 비율(ratio 등)을 reason 문구에 그대로
+// 인용하기 위해 재사용한다(이 계산 자체를 다시 구현하면 divergence 위험, 8.3).
+export interface StrengthScore {
   dayMasterElement: Element;
   supportiveElement: Element; // 비겁: 일간과 같은 오행
   resourceElement: Element; // 인성: 일간을 생하는 오행
@@ -50,7 +55,8 @@ interface StrengthScore {
 }
 
 // 월지 가중 점수제: 비겁+인성 세력 비율에 월지 득령 여부를 가중치로 반영한다 (CLAUDE.md 3.3).
-function calculateStrengthScore(saju: Saju, distribution: ElementDistribution): StrengthScore {
+// export 이유는 StrengthScore와 동일.
+export function calculateStrengthScore(saju: Saju, distribution: ElementDistribution): StrengthScore {
   const dayMasterElement = STEM_ELEMENT[saju.day.stem];
   if (!dayMasterElement) throw new Error(`알 수 없는 일간: ${saju.day.stem}`);
 

@@ -45,7 +45,7 @@ export default function SavedScoreList({ items: initialItems }: SavedScoreListPr
   if (items.length === 0) {
     return (
       <p className="rounded-control border border-border bg-surface-muted p-4 text-[13px] text-text-secondary">
-        저장된 이름 점수 확인 결과가 없습니다.
+        저장된 무료 이름 점수 확인 결과가 없습니다.
       </p>
     );
   }

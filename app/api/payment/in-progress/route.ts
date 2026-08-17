@@ -7,13 +7,21 @@
 
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getInProgressNamingOrder } from "@/lib/db-payment";
+import { getInProgressOrder } from "@/lib/db-payment";
+import type { ProductType } from "@/lib/payment/types";
 
-export async function GET() {
+// CLAUDE.md 0.7 — 가족 조화 작명(FamilyNamingWizardClient)도 같은 재확인 메커니즘이 필요해,
+// ?productType=family_naming 쿼리로 상품을 구분한다. 생략 시 기존과 동일하게 'naming'.
+function parseProductType(request: Request): ProductType {
+  const url = new URL(request.url);
+  return url.searchParams.get("productType") === "family_naming" ? "family_naming" : "naming";
+}
+
+export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
-  const order = await getInProgressNamingOrder(user.id);
+  const order = await getInProgressOrder(user.id, parseProductType(request));
   return NextResponse.json(order);
 }

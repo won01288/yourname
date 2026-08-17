@@ -3,6 +3,9 @@ import { elementTintStyle } from "@/app/lib/element-style";
 
 interface ManseryeokTableProps {
   manseryeok: Manseryeok;
+  /** CLAUDE.md 0.7(가족 조화 작명) — 자녀/아빠/엄마 등 "누구의 만세력인지" 구분이 필요할 때만
+   * 넘긴다. 생략 시(기존 /naming·/score 호출부) 기존과 동일하게 "만세력"만 표시한다. */
+  label?: string;
 }
 
 // 전통 만세력 표는 시주→일주→월주→연주 순(오른쪽에서 왼쪽으로 읽는 전통 배열을 좌→우로 뒤집은 순서)으로 본다.
@@ -58,12 +61,12 @@ function PillarColumn({ pillar }: { pillar: ManseryeokPillar }) {
 // lib/naming/manseryeok.ts가 결정적으로 계산한 값을 그대로 표시만 한다 (CLAUDE.md 2.1).
 // design.md 4장(2026.8.7) — 좁은 화면에서 가로 스크롤(드래그) 대신 2×2 그리드로 재배열해,
 // 4기둥이 항상 한 화면 안에 다 보이게 한다(시주·일주 위 행 / 월주·연주 아래 행).
-export default function ManseryeokTable({ manseryeok }: ManseryeokTableProps) {
+export default function ManseryeokTable({ manseryeok, label }: ManseryeokTableProps) {
   return (
     <section className="relative mb-8 rounded-card border border-border bg-surface p-4 shadow-[var(--shadow-elevated)] sm:p-8">
       {/* design.md 4장 — 핵심 카드 상단 액센트 바 */}
       <div className="-mx-4 -mt-4 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-      <h2 className="mb-5 text-[16px] font-semibold text-text-primary">만세력</h2>
+      <h2 className="mb-5 text-[16px] font-semibold text-text-primary">{label ? `${label} 만세력` : "만세력"}</h2>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-2">
         {PILLAR_KEYS.map((key) => (
           <PillarColumn key={key} pillar={manseryeok[key]} />

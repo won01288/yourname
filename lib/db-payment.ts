@@ -4,7 +4,7 @@
 
 import { getDbClient } from "./db";
 import type { CandidateCount } from "./naming/config";
-import type { DiscountCode, PaymentOrder, PaymentStatus, PriceTier } from "./payment/types";
+import type { DiscountCode, PaymentOrder, PaymentStatus, PriceTier, ProductType } from "./payment/types";
 
 // CandidateCount는 1~10 정수 전체를 아우른다(Phase 20, "더 추천받기"가 1~10 자유 선택을 도입하며
 // 3/5/10로 좁았던 범위를 넓혔다 — lib/naming/config.ts 참고). price_tier 행은 여전히 3/5/10만
@@ -12,6 +12,12 @@ import type { DiscountCode, PaymentOrder, PaymentStatus, PriceTier } from "./pay
 // 이 가드도 함께 넓혀야 한다.
 function isCandidateCount(value: number): value is CandidateCount {
   return Number.isInteger(value) && value >= 1 && value <= 10;
+}
+
+// CLAUDE.md 0.7 — payment_order.product_type은 ALTER TABLE로 추가된 컬럼이라(기존 migrate-add-*
+// 관례와 동일) DB에는 CHECK 제약을 걸지 않고 애플리케이션 코드가 검증한다.
+function isProductType(value: unknown): value is ProductType {
+  return value === "naming" || value === "family_naming";
 }
 
 function rowToPriceTier(row: Record<string, unknown>): PriceTier {
@@ -27,10 +33,15 @@ function rowToPaymentOrder(row: Record<string, unknown>): PaymentOrder {
   if (!isCandidateCount(candidateCount)) {
     throw new Error(`payment_order에 알 수 없는 candidate_count가 있습니다: ${candidateCount}`);
   }
+  // product_type 컬럼은 마이그레이션 전 기존 행에도 DEFAULT 'naming'으로 채워지지만, 방어적으로
+  // 값이 없거나 알 수 없으면 'naming'으로 취급한다(하위호환).
+  const productTypeRaw = row.product_type;
+  const productType: ProductType = isProductType(productTypeRaw) ? productTypeRaw : "naming";
   return {
     id: row.id as number,
     userId: row.user_id as number,
     candidateCount,
+    productType,
     amount: row.amount as number,
     status: row.status as PaymentStatus,
     provider: row.provider as string,
@@ -41,6 +52,7 @@ function rowToPaymentOrder(row: Record<string, unknown>): PaymentOrder {
     discountPercent: (row.discount_percent as number | null) ?? null,
     originalAmount: (row.original_amount as number | null) ?? null,
     namingResultId: (row.naming_result_id as number | null) ?? null,
+    familyNamingResultId: (row.family_naming_result_id as number | null) ?? null,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
@@ -99,12 +111,15 @@ export async function createPaymentOrder(
   pendingPayload: string | null = null,
   // 할인코드가 적용된 주문이면 코드/할인율/할인 전 원가 스냅샷을 함께 남긴다(2026.8.7).
   // app/api/payment/checkout/route.ts가 서버에서 재검증·재계산한 값만 여기로 넘긴다.
-  discount: { code: string; percent: number; originalAmount: number } | null = null
+  discount: { code: string; percent: number; originalAmount: number } | null = null,
+  // CLAUDE.md 0.7 — 가족 조화 작명(family_naming)은 이 컬럼으로 프리미엄 작명(naming)과 구분된다.
+  // 기본값 'naming'이라 기존 호출부(app/api/payment/checkout/route.ts)는 무수정으로 동작한다.
+  productType: ProductType = "naming"
 ): Promise<PaymentOrder> {
   const client = getDbClient();
   const inserted = await client.execute({
-    sql: `INSERT INTO payment_order (user_id, candidate_count, amount, pending_payload, discount_code, discount_percent, original_amount)
-          VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    sql: `INSERT INTO payment_order (user_id, candidate_count, amount, pending_payload, discount_code, discount_percent, original_amount, product_type)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       userId,
       candidateCount,
@@ -113,6 +128,7 @@ export async function createPaymentOrder(
       discount?.code ?? null,
       discount?.percent ?? null,
       discount?.originalAmount ?? null,
+      productType,
     ],
   });
   const id = Number(inserted.lastInsertRowid);
@@ -130,14 +146,14 @@ export async function getPaymentOrderById(id: number, userId?: number): Promise<
       ? await client.execute({
           sql: `SELECT id, user_id, candidate_count, amount, status, provider, provider_order_id,
                        pay_type, pending_payload, discount_code, discount_percent, original_amount,
-                       naming_result_id, created_at, updated_at
+                       naming_result_id, product_type, family_naming_result_id, created_at, updated_at
                 FROM payment_order WHERE id = ?`,
           args: [id],
         })
       : await client.execute({
           sql: `SELECT id, user_id, candidate_count, amount, status, provider, provider_order_id,
                        pay_type, pending_payload, discount_code, discount_percent, original_amount,
-                       naming_result_id, created_at, updated_at
+                       naming_result_id, product_type, family_naming_result_id, created_at, updated_at
                 FROM payment_order WHERE id = ? AND user_id = ?`,
           args: [id, userId],
         });
@@ -150,21 +166,33 @@ export async function getPaymentOrderById(id: number, userId?: number): Promise<
 // 결제 후 카카오페이/네이버페이 앱 전환처럼 브라우저 컨텍스트가 바뀌며 클라이언트 상태(로딩 화면)가
 // 유실돼도, 서버 쪽 진행 상태만으로 새로고침 후에도 로딩 화면을 그대로 복원할 수 있게 한다 —
 // sessionStorage나 URL 쿼리에 의존하지 않는다.
-export async function getInProgressNamingOrder(
-  userId: number
+// CLAUDE.md 0.7 — productType별로 "결제는 소비됐지만 아직 결과가 없는" 진행 중 주문을 찾는다.
+// naming은 naming_result_id, family_naming은 family_naming_result_id 컬럼을 본다 — 두 상품이
+// payment_order 테이블을 공유하지만 결과 연결 컬럼은 분리돼 있어(5장 참고) 컬럼명을 분기해야 한다.
+export async function getInProgressOrder(
+  userId: number,
+  productType: ProductType
 ): Promise<{ orderId: number; candidateCount: CandidateCount } | null> {
   const client = getDbClient();
+  const resultColumn = productType === "naming" ? "naming_result_id" : "family_naming_result_id";
   const result = await client.execute({
     sql: `SELECT id, candidate_count FROM payment_order
-          WHERE user_id = ? AND status = 'consumed' AND naming_result_id IS NULL
+          WHERE user_id = ? AND product_type = ? AND status = 'consumed' AND ${resultColumn} IS NULL
           ORDER BY created_at DESC LIMIT 1`,
-    args: [userId],
+    args: [userId, productType],
   });
   if (result.rows.length === 0) return null;
   const row = result.rows[0] as unknown as Record<string, unknown>;
   const candidateCount = row.candidate_count as number;
   if (!isCandidateCount(candidateCount)) return null;
   return { orderId: row.id as number, candidateCount };
+}
+
+// app/naming/page.tsx 등 기존 호출부를 위한 얇은 wrapper — productType='naming' 고정.
+export async function getInProgressNamingOrder(
+  userId: number
+): Promise<{ orderId: number; candidateCount: CandidateCount } | null> {
+  return getInProgressOrder(userId, "naming");
 }
 
 // 웹훅 전용 — 페이앱의 "최초 결제요청" 통보(pay_state=1)로 mul_no를 결제 완료 전에 미리 확보한다.
@@ -207,14 +235,17 @@ export async function markOrderStatus(
 export async function claimPaymentOrder(
   orderId: number,
   userId: number,
-  candidateCount: CandidateCount
+  candidateCount: CandidateCount,
+  // CLAUDE.md 0.7 — 기본값 'naming'이라 기존 app/api/name/route.ts 호출부는 무수정으로 동작한다.
+  // family_naming 주문을 naming으로(또는 그 반대로) claim하는 것을 막기 위해 WHERE에 추가한다.
+  productType: ProductType = "naming"
 ): Promise<boolean> {
   const client = getDbClient();
   const result = await client.execute({
     sql: `UPDATE payment_order
           SET status = 'consumed', updated_at = CURRENT_TIMESTAMP
-          WHERE id = ? AND user_id = ? AND candidate_count = ? AND status = 'paid'`,
-    args: [orderId, userId, candidateCount],
+          WHERE id = ? AND user_id = ? AND candidate_count = ? AND product_type = ? AND status = 'paid'`,
+    args: [orderId, userId, candidateCount, productType],
   });
   return result.rowsAffected > 0;
 }
@@ -231,13 +262,24 @@ export async function revertPaymentOrderToPaid(orderId: number): Promise<void> {
 }
 
 // 생성 성공 후 best-effort로 호출 — 실패해도 이미 생성된 결과 응답에는 영향 주지 않는다
-// (app/api/name/route.ts의 saveNamingResult와 동일한 패턴).
-export async function linkPaymentOrderToNamingResult(orderId: number, namingResultId: number): Promise<void> {
+// (app/api/name/route.ts, app/api/family-name/route.ts의 saveNamingResult/saveFamilyNamingResult와
+// 동일한 패턴). productType에 따라 갱신할 컬럼(naming_result_id/family_naming_result_id)이 다르다.
+export async function linkPaymentOrderToResult(
+  orderId: number,
+  resultId: number,
+  productType: ProductType
+): Promise<void> {
   const client = getDbClient();
+  const resultColumn = productType === "naming" ? "naming_result_id" : "family_naming_result_id";
   await client.execute({
-    sql: `UPDATE payment_order SET naming_result_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-    args: [namingResultId, orderId],
+    sql: `UPDATE payment_order SET ${resultColumn} = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+    args: [resultId, orderId],
   });
+}
+
+// app/api/name/route.ts 등 기존 호출부를 위한 얇은 wrapper — productType='naming' 고정.
+export async function linkPaymentOrderToNamingResult(orderId: number, namingResultId: number): Promise<void> {
+  return linkPaymentOrderToResult(orderId, namingResultId, "naming");
 }
 
 // 관리자 회원관리(app/admin/users) 전용 — 전 회원의 결제 내역을 한 번에 조회한다. 호출부가
@@ -248,7 +290,7 @@ export async function listAllPaymentOrdersForAdmin(): Promise<PaymentOrder[]> {
   const result = await client.execute(
     `SELECT id, user_id, candidate_count, amount, status, provider, provider_order_id,
             pay_type, pending_payload, discount_code, discount_percent, original_amount,
-            naming_result_id, created_at, updated_at
+            naming_result_id, product_type, family_naming_result_id, created_at, updated_at
      FROM payment_order ORDER BY created_at DESC`
   );
   return result.rows.map((row) => rowToPaymentOrder(row as unknown as Record<string, unknown>));

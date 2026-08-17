@@ -241,7 +241,7 @@ export default async function AdminUsersPage() {
                 {scores.length > 0 && (
                   <div className="mt-3 border-t border-border pt-3">
                     <p className="mb-1.5 text-[12px] font-medium text-text-secondary">
-                      이름 점수 확인 결과 ({scores.length}건)
+                      무료 이름 점수 확인 결과 ({scores.length}건)
                     </p>
                     <ul className="flex flex-col gap-1">
                       {scores.map((row) => {
@@ -279,7 +279,7 @@ export default async function AdminUsersPage() {
                 {namings.length > 0 && (
                   <div className="mt-3 border-t border-border pt-3">
                     <p className="mb-1.5 text-[12px] font-medium text-text-secondary">
-                      프리미엄 작명 결과 ({namings.length}건)
+                      AI 사주풀이 작명 결과 ({namings.length}건)
                     </p>
                     <ul className="flex flex-col gap-1">
                       {namings.map((row) => {

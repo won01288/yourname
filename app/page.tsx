@@ -5,8 +5,10 @@ import HowItWorksSection from "./components/HowItWorksSection";
 import ServiceCards from "./components/ServiceCards";
 import { getCurrentUser } from "@/lib/auth";
 
-// CLAUDE.md 0장 — 두 서비스(무료 이름 점수 확인 / 프리미엄 작명)로 진입을 나누는 랜딩.
-// 계산 로직 없음 — 카드 클릭으로 각 라우트(/score, /naming)에 진입한다.
+// CLAUDE.md 0장/0.7 — 세 서비스(무료 이름 점수 확인 / AI 사주풀이 작명 / 가족 조화 프리미엄 작명)로
+// 진입을 나누는 랜딩. 계산 로직 없음 — 헤더에는 더 이상 서비스별 직행 링크가 없고(2026.8.16),
+// 히어로의 서비스별 CTA 3개와 ServiceCards(#services) 섹션의 카드 클릭 양쪽으로 각 라우트
+// (/score, /naming, /family-naming)에 진입한다.
 // 회원 문의하기(0.5)는 로그인한 회원만 쓸 수 있는 기능이라, 비로그인 방문자에게는 노출하지 않고
 // 로그인 상태일 때만 메인화면 하단에 진입 버튼을 보여준다.
 export default async function Home() {

@@ -4,6 +4,9 @@
 // 필요해 즉시 중복이 생기므로 공유 컴포넌트로 추출한다(CLAUDE.md 8.3 — 나중이 아니라 지금 당장
 // 두 곳에서 쓰이는 경우). 상태는 각 폼이 소유하고, 이 컴포넌트는 값+setter만 props로 받는다.
 
+import { useMemo, useState } from "react";
+import type { BirthInput } from "@/lib/saju";
+
 const CURRENT_YEAR = new Date().getFullYear();
 export const YEAR_OPTIONS = Array.from({ length: CURRENT_YEAR - 1950 + 1 }, (_, i) => CURRENT_YEAR - i);
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -189,4 +192,53 @@ export function BirthTimeFields({
       )}
     </div>
   );
+}
+
+// CLAUDE.md 0.7(가족 조화 작명, 신규) — FamilyInputForm은 자녀·아빠·엄마 3벌의 생년월일시 상태를
+// 관리해야 한다. 기존 InputForm/NameScoreForm처럼 필드마다 개별 useState를 그대로 3배 반복하면
+// 진짜 중복이 생기므로(8.3), 한 사람분 상태를 묶는 훅으로 뺀다. 기존 InputForm/NameScoreForm은
+// 이미 동작 중인 코드라 굳이 이 훅으로 옮기지 않고 그대로 둔다 — FamilyInputForm만 사용한다.
+export function useBirthInputState(initial?: Partial<BirthInput>) {
+  const [isLunar, setIsLunar] = useState(initial?.isLunar ?? false);
+  const [isLeapMonth, setIsLeapMonth] = useState(initial?.isLeapMonth ?? false);
+  const [year, setYear] = useState(initial?.year ?? CURRENT_YEAR - 1);
+  const [month, setMonth] = useState(initial?.month ?? 1);
+  const [day, setDay] = useState(initial?.day ?? 1);
+  const [timeUnknown, setTimeUnknown] = useState(false);
+  const [hour, setHour] = useState(initial?.hour ?? 12);
+  const [minute, setMinute] = useState(initial?.minute ?? 0);
+
+  const dayOptions = useMemo(() => Array.from({ length: daysInMonth(year, month) }, (_, i) => i + 1), [year, month]);
+  // 월/년이 바뀌어 그 달의 일수가 줄어들면(예: 31일 선택 후 2월로 변경) day를 그대로 두지 않고
+  // 매 렌더마다 유효 범위로 클램프한다(InputForm과 동일한 패턴).
+  const effectiveDay = Math.min(day, dayOptions.length);
+
+  return {
+    isLunar,
+    setIsLunar,
+    isLeapMonth,
+    setIsLeapMonth,
+    year,
+    setYear,
+    month,
+    setMonth,
+    day: effectiveDay,
+    setDay,
+    dayOptions,
+    timeUnknown,
+    setTimeUnknown,
+    hour,
+    setHour,
+    minute,
+    setMinute,
+    toBirthInput: (): BirthInput => ({
+      isLunar,
+      isLeapMonth: isLunar ? isLeapMonth : undefined,
+      year,
+      month,
+      day: effectiveDay,
+      hour: timeUnknown ? 12 : hour,
+      minute: timeUnknown ? 0 : minute,
+    }),
+  };
 }

@@ -25,8 +25,8 @@ import {
 } from "@/app/components/premium-about/sample-data";
 
 export const metadata: Metadata = {
-  title: "프리미엄 작명 상품 안내 | 유어네임",
-  description: "실제 리포트 샘플로 확인하는 프리미엄 작명 — 사주 분석부터 이름 후보, 상세 해설까지.",
+  title: "AI 사주풀이 작명 상품 안내 | 유어네임",
+  description: "실제 리포트 샘플로 확인하는 AI 사주풀이 작명 — 사주 분석부터 이름 후보, 상세 해설까지.",
 };
 
 // 프리미엄 작명 소개 페이지 — 계산 로직 없이 실제 서비스가 만들어내는 리포트 한 건(김(金)씨 샘플,
@@ -43,7 +43,7 @@ export default async function PremiumAboutPage() {
   return (
     <main className="flex flex-1 flex-col pb-20">
       <PageHero
-        eyebrow="프리미엄 작명 상품 안내"
+        eyebrow="AI 사주풀이 작명 상품 안내"
         title={
           <>
             감으로 짓지 않습니다,
@@ -53,7 +53,7 @@ export default async function PremiumAboutPage() {
         description={
           <>
             생년월일시만 입력하면 사주 원국부터 이름 후보, 상세 해설까지 몇 분 안에 완성됩니다.
-            <br className="hidden sm:inline" /> 아래에서 실제 프리미엄 작명 리포트가 어떤 모습인지
+            <br className="hidden sm:inline" /> 아래에서 실제 AI 사주풀이 작명 리포트가 어떤 모습인지
             부분부분 확인해 보세요.
           </>
         }
@@ -64,7 +64,7 @@ export default async function PremiumAboutPage() {
       <section className="mx-auto w-full max-w-2xl px-6 text-center">
         <h2 className="text-[20px] font-bold text-text-primary">실제 리포트를 부분별로 살펴보세요</h2>
         <p className="mt-2 text-[13px] leading-6 text-text-secondary">
-          김(金)씨, 1993년 8월 23일 양력 08시 40분생 사주로 실제 생성한 프리미엄 작명 리포트입니다.
+          김(金)씨, 1993년 8월 23일 양력 08시 40분생 사주로 실제 생성한 AI 사주풀이 작명 리포트입니다.
           각 부분이 어떤 계산을 거쳐 나오는지, 왜 도움이 되는지 하나씩 설명합니다.
         </p>
       </section>

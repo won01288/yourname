@@ -16,7 +16,7 @@ export default function AuthRequiredModal({ onClose, loginHref }: AuthRequiredMo
       <div className="w-full max-w-sm rounded-card border border-border bg-[var(--glass-bg)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--glass-blur)] sm:p-8">
         <h2 className="mb-2 text-[16px] font-semibold text-text-primary">로그인이 필요한 서비스입니다</h2>
         <p className="mb-6 text-[13px] leading-6 text-text-secondary">
-          프리미엄 작명 결과를 생성하고 30일간 다시 확인하려면 먼저 로그인해 주세요. 지금까지 입력한 내용은
+          작명 결과를 생성하고 30일간 다시 확인하려면 먼저 로그인해 주세요. 지금까지 입력한 내용은
           로그인 후에도 그대로 유지됩니다.
         </p>
         <div className="flex gap-2">

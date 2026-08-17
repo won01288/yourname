@@ -17,7 +17,9 @@ import { ELEMENT_DISTRIBUTION_TOTAL } from "@/lib/naming/config";
 
 let client: Anthropic | null = null;
 
-function getClient(): Anthropic {
+// export: lib/llm/explainFamily.ts(가족 조화 작명, CLAUDE.md 0.7)가 같은 재시도 설정의 클라이언트를
+// 공유한다 — 두 파일이 각자 인스턴스화하면 설정(maxRetries)이 갈릴 위험이 있다(8.3).
+export function getClient(): Anthropic {
   // 2026.7.30 — Anthropic 콘솔 로그로 확인된 순간적 5xx(토큰 집계조차 없이 즉시 실패)가 SDK 기본
   // maxRetries(2)로도 다 소진돼 사용자에게 노출된 사례가 있어, 재시도 횟수를 늘렸다(SDK가 5xx/429에
   // 자동으로 지수 백오프 재시도).
@@ -64,7 +66,9 @@ export interface ExplainCandidatesInput {
   isAdditionalRound?: boolean;
 }
 
-const HANJA_GLOSSES_SCHEMA = {
+// export: explainFamily.ts가 후보 한자 훈/뜻풀이 스키마를 그대로 재사용한다(후보 자체의 성격은
+// 가족 모드에서도 동일하므로 새로 정의하지 않는다, 8.3).
+export const HANJA_GLOSSES_SCHEMA = {
   type: "array",
   description: "이 후보 이름 한자 각각의 훈(한 단어)과 한글 뜻풀이. hanja 배열과 같은 순서로 채운다.",
   items: {
@@ -85,7 +89,8 @@ const HANJA_GLOSSES_SCHEMA = {
   },
 } as const;
 
-const STRENGTHS_SCHEMA = {
+// export 이유는 HANJA_GLOSSES_SCHEMA와 동일.
+export const STRENGTHS_SCHEMA = {
   type: "array",
   description:
     "이 후보만의 강점을 짧은 구절 정확히 3개로 표현한 배열. 각 구절은 6~18자 내외의 짧은 " +
@@ -205,26 +210,32 @@ function buildResponseSchema(hasStory: boolean) {
 
 // 오행 분포(총합 8)를 화면(ElementDistributionChart)과 동일한 반올림 % 값으로 변환 — LLM에는
 // 원값(예: 2.40) 대신 이 값만 노출해, 사주풀이 산문에 "2.40" 같은 생수치가 등장하지 않게 한다.
-function elementPercent(value: number): number {
+// export: explainFamily.ts도 3인분 오행 분포를 같은 방식으로 % 변환해야 한다(8.3).
+export function elementPercent(value: number): number {
   return Math.round((value / ELEMENT_DISTRIBUTION_TOTAL) * 100);
 }
 
-// 두 모드가 공유하는 "이미 계산된 사실" 블록 — [사주]부터 [이름 후보]까지.
-function buildFactsBlock(input: ExplainCandidatesInput): string {
-  const { saju, elementDistribution, yongsin, manseryeok, surname, candidates } = input;
-
+// 만세력 표 4주를 "연주 甲(비견)子(정재) [공망] / ..." 형태의 한 줄로 요약한다.
+// export: explainFamily.ts가 3인분 만세력에 동일한 형식을 재사용한다(8.3).
+export function buildManseryeokLine(manseryeok: Manseryeok): string {
   const pillarLine = (label: string, pillar: Manseryeok["year"]) =>
     `${label} ${pillar.stem.hanja}(${pillar.stem.tenGod})${pillar.branch.hanja}(${pillar.branch.tenGod})` +
     `${pillar.branch.isVoid ? " [공망]" : ""}`;
 
-  const manseryeokLines = [
+  return [
     pillarLine("연주", manseryeok.year),
     pillarLine("월주", manseryeok.month),
     pillarLine("일주", manseryeok.day),
     pillarLine("시주", manseryeok.hour),
   ].join(" / ");
+}
 
-  const candidateLines = candidates
+// 이름 후보 목록을 "1. 성이름 — 한자(뜻, 원획, 자원오행) ... / 수리 .../ 발음오행 흐름 .../ 강점 태그: ..."
+// 형태로 나열한다. 후보 자체의 성격(한자·수리·발음오행·강점 태그)은 가족 모드에서도 동일하므로
+// export해 explainFamily.ts와 공유한다(8.3) — surname.hanja + candidates만 있으면 되므로 시그니처를
+// input 전체가 아니라 이 둘만 받도록 좁혔다.
+export function buildCandidateLines(surname: Surname, candidates: Candidate[]): string {
+  return candidates
     .map((c, i) => {
       const hanjaDetail = c.hanja
         .map((h) => `${h.char}(${h.meaning ?? "뜻풀이 없음"}, 원획 ${h.strokeOriginal}, 자원오행 ${h.element ?? "미배속"})`)
@@ -236,6 +247,14 @@ function buildFactsBlock(input: ExplainCandidatesInput): string {
       return `${i + 1}. ${surname.hanja}${c.hangul} — ${hanjaDetail} / 수리(원형이정) ${c.numerologyNumbers.join("-")} / 발음오행 흐름 ${c.phoneticElements.join("→")} / 강점 태그: ${highlightDetail}`;
     })
     .join("\n");
+}
+
+// 두 모드가 공유하는 "이미 계산된 사실" 블록 — [사주]부터 [이름 후보]까지.
+function buildFactsBlock(input: ExplainCandidatesInput): string {
+  const { saju, elementDistribution, yongsin, manseryeok, surname, candidates } = input;
+
+  const manseryeokLines = buildManseryeokLine(manseryeok);
+  const candidateLines = buildCandidateLines(surname, candidates);
 
   return `다음은 이미 코드로 계산·검증이 끝난 사실이다. 이 사실만 근거로 삼아 해설을 작성하라. 새로운 획수·오행·용신을 스스로 판단하지 마라.
 
@@ -263,7 +282,9 @@ ${candidateLines}
 }
 
 // 두 모드가 공유하는 공통 표기 규칙 — 오행 한자(음) 병기, 전문용어 순화, 소제목 표기.
-function buildCommonInstructions(): string {
+// export: explainFamily.ts도 동일한 표기 규칙을 따라야 한다(CLAUDE.md 3.9 규칙 자체가 서비스와
+// 무관하게 항상 같으므로, 새로 쓰지 않고 재사용한다, 8.3).
+export function buildCommonInstructions(): string {
   return `표기 규칙: summary·sajuStory·explanation 어디서든 오행(木火土金水)을 언급할 때는 한자만 단독으로 쓰지 말고
 반드시 "한자(한글음)" 형태로 써라. 예: "水(수)의 기운이 강하다", "용신인 火(화)·土(토)를 보완한다".
 
@@ -332,13 +353,15 @@ sajuStory·explanation·strengths 어디에서도 언급하지 마라.
 있는 태그를 부정하지 말고, ①~⑤ 서술 안에 자연스럽게 녹여 언급해라(태그를 그대로 나열하지는 마라).`;
 }
 
-function buildHanjaGlossesInstructions(): string {
+// export 이유는 buildCommonInstructions와 동일.
+export function buildHanjaGlossesInstructions(): string {
   return `hanjaGlosses 작성 지침: 각 후보 한자 옆에 제공된 영어 뜻풀이(Unihan 사전 뜻풀이)를 근거로, 그 글자를 옥편에서
 찾았을 때 나올 법한 한 단어 훈(hun)과, 사용자가 읽을 한글 뜻풀이 한 문장(meaningKo)을 써라. 번역이지 새로운
 뜻을 창작하는 것이 아니다 — 주어진 영어 뜻풀이의 범위를 벗어나지 마라.`;
 }
 
-function buildStrengthsInstructions(): string {
+// export 이유는 buildCommonInstructions와 동일.
+export function buildStrengthsInstructions(): string {
   return `strengths 작성 지침: 이 후보만의 강점을 짧은 구절 정확히 3개로 써라(각 6~18자 내외, 완결된 문장이 아니어도
 된다 — 태그에 가까운 짧은 어구). 이 후보의 한자 각각이 가진 고유한 뜻과 그 뜻이 이 사주·용신과 만나는
 지점을 최우선 재료로 삼고, 발음오행 상생·4격 전부 길격처럼 이번 배치 후보 전원이 공통으로 가진 사실은

@@ -170,11 +170,39 @@ CREATE TABLE IF NOT EXISTS payment_order (
   discount_percent INTEGER,          -- 적용 당시 할인율 스냅샷(코드가 나중에 바뀌어도 이 주문엔 영향 없음).
   original_amount INTEGER,           -- 할인 전 price_tier 가격 스냅샷. 화면에 취소선 원가를 보여주는 용도.
   naming_result_id INTEGER,          -- 이 주문으로 생성된 naming_result.id (소비 후 best-effort 연결)
+  -- CLAUDE.md 0.7(가족 조화 작명, 신규) — 이 테이블은 naming/family_naming 두 상품이 공유한다.
+  -- 페이앱 웹훅이 var1(=payment_order.id) 정수 하나만으로 주문을 식별해, 완전히 별도 테이블을
+  -- 두면 AUTOINCREMENT id가 충돌하기 때문이다. product_type이 상품을 구분하고, 결과 연결 컬럼은
+  -- 상품별로 분리한다(naming_result_id/family_naming_result_id).
+  product_type TEXT NOT NULL DEFAULT 'naming' CHECK (product_type IN ('naming', 'family_naming')),
+  family_naming_result_id INTEGER,   -- 이 주문으로 생성된 family_naming_result.id
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_payment_order_user_id ON payment_order(user_id);
+
+-- 가족 조화 작명 전용 가격 테이블(CLAUDE.md 0.7). price_tier(프리미엄 작명)와 완전히 별개다 —
+-- "별도 유료 상품"으로 설계했기 때문에 가격 스케일이 다를 수 있다.
+CREATE TABLE IF NOT EXISTS family_price_tier (
+  candidate_count INTEGER PRIMARY KEY CHECK (candidate_count IN (3, 5, 10)),
+  price INTEGER NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 가족 조화 작명 결과(CLAUDE.md 0.7). naming_result와 동일한 패턴 — result에 LLM report까지 포함해
+-- verbatim 저장하고, 30일간만 재조회 가능(조회 시점 expires_at 필터). v1은 parent_naming_result_id
+-- 같은 "더 추천받기" 세션 개념이 없다 — 필요해지면 나중에 컬럼을 추가한다.
+CREATE TABLE IF NOT EXISTS family_naming_result (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  request_payload TEXT NOT NULL,     -- FamilyNameRequestBody JSON 원본
+  result TEXT NOT NULL,              -- FamilyNameApiResult JSON 원본 (LLM report 포함)
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at TEXT NOT NULL           -- INSERT 시 datetime('now','+30 days')로 계산
+);
+
+CREATE INDEX IF NOT EXISTS idx_family_naming_result_user_id ON family_naming_result(user_id);
 
 -- 할인코드(CLAUDE.md 0.4 연장, 2026.8.7) — 마케팅 채널로 배포하는 코드(예: "XXLX2026")를 결제
 -- 모달에서 입력하면 candidate_count 가격에 할인율을 적용한다. 사용 횟수 제한은 두지 않는다 —

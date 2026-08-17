@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NameRequestPayload } from "@/app/lib/name-client";
+import type { FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import type { CandidateCount } from "@/lib/naming/config";
+
+// CLAUDE.md 0.7 — 가족 조화 작명(family-checkout)도 이 컴포넌트를 그대로 재사용한다. 결제 상태
+// 머신(폴링/취소/할인코드) 자체는 어떤 서비스의 payload인지 몰라도 되므로, 여기서는 JSON으로
+// 그대로 직렬화해 서버에 보내는 불투명 값으로만 다룬다.
+type PaymentPayload = NameRequestPayload | FamilyNameRequestPayload;
 
 // 결제(CLAUDE.md 0.4) — 페이앱 JS SDK(lite.js) 결제창을 여는 버튼. 결제 성사 여부의 유일한 신뢰
 // 소스는 서버 웹훅(app/api/payment/webhook)이므로, 이 컴포넌트는 결제창을 띄운 뒤 주문 상태를
@@ -62,10 +68,14 @@ interface PaymentCheckoutButtonProps {
   /** 결제 시작 시점의 위저드 입력값. 체크아웃 요청에 함께 실어 서버(payment_order.pending_payload)에
    * 스냅샷으로 저장한다 — 모바일 풀리다이렉트(카카오페이 등 앱 전환) 복귀 시 브라우저 탭/컨텍스트가
    * 바뀌어 sessionStorage가 유실돼도 orderId만으로 복원할 수 있게 하기 위함(2026.8.5). */
-  payload: NameRequestPayload;
+  payload: PaymentPayload;
   /** PaymentRequiredModal에서 "적용"까지 마친 할인코드(2026.8.7). 체크아웃 요청에 그대로 실어
    * 보내면 서버가 다시 조회·재계산해 최종 금액을 정한다 — 여기서는 어떤 금액 계산도 하지 않는다. */
   discountCode?: string | null;
+  /** 체크아웃 API 엔드포인트. 기본값 /api/payment/checkout(프리미엄 작명). 가족 조화 작명은
+   * /api/payment/family-checkout을 전달한다(CLAUDE.md 0.7) — 이 컴포넌트 자체는 어느 라우트인지
+   * 몰라도 되므로 나머지 폴링·취소 로직은 무수정으로 두 서비스가 공유한다. */
+  checkoutEndpoint?: string;
   onPaid: (orderId: number) => void;
   /** 결제 요청 자체가 취소되어(또는 애초에 시작 전이라) 모달을 닫아도 될 때 호출된다. */
   onClose: () => void;
@@ -75,6 +85,7 @@ export default function PaymentCheckoutButton({
   candidateCount,
   payload,
   discountCode,
+  checkoutEndpoint = "/api/payment/checkout",
   onPaid,
   onClose,
 }: PaymentCheckoutButtonProps) {
@@ -132,7 +143,7 @@ export default function PaymentCheckoutButton({
     setStatus("creating");
     setErrorMessage(null);
     try {
-      const res = await fetch("/api/payment/checkout", {
+      const res = await fetch(checkoutEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ candidateCount, payload, discountCode: discountCode || undefined }),
@@ -166,7 +177,7 @@ export default function PaymentCheckoutButton({
       setStatus("error");
       setErrorMessage(err instanceof Error ? err.message : "결제를 시작하지 못했습니다.");
     }
-  }, [candidateCount, payload, discountCode, pollOrder]);
+  }, [candidateCount, payload, discountCode, checkoutEndpoint, pollOrder]);
 
   const handleCancelClick = useCallback(() => {
     // 결제창을 아직 연 적이 없으면(주문 미생성) 무효화할 요청 자체가 없으므로 바로 닫는다.

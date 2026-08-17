@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getUserById, listNamingResultsByUser, listScoreResultsByUser, type NamingResultRow } from "@/lib/db-auth";
+import { listFamilyNamingResultsByUser } from "@/lib/db-family";
 import type { ScoreApiResult, ScoreRequestPayload } from "@/app/lib/score-client";
 import type { NameApiResult, NameRequestPayload } from "@/app/lib/name-client";
+import type { FamilyNameApiResult } from "@/app/lib/family-name-client";
 import SavedScoreList, { type SavedScoreItem } from "@/app/components/SavedScoreList";
 import SavedNamingList, { type SavedNamingItem } from "@/app/components/SavedNamingList";
+import SavedFamilyNamingList, { type SavedFamilyNamingItem } from "@/app/components/SavedFamilyNamingList";
 import PageHero from "@/app/components/PageHero";
 import AccountDeleteSection from "@/app/components/AccountDeleteSection";
 import { formatShortDate, formatShortTime } from "@/app/lib/date-format";
@@ -71,9 +74,10 @@ export default async function MyPage() {
     redirect("/login?next=/mypage");
   }
 
-  const [scoreRows, namingRows, userRow] = await Promise.all([
+  const [scoreRows, namingRows, familyNamingRows, userRow] = await Promise.all([
     listScoreResultsByUser(user.id),
     listNamingResultsByUser(user.id),
+    listFamilyNamingResultsByUser(user.id),
     getUserById(user.id),
   ]);
   const isPasswordAccount = userRow?.passwordHash.startsWith("scrypt:") ?? false;
@@ -121,6 +125,19 @@ export default async function MyPage() {
     };
   });
 
+  const familyNamingItems: SavedFamilyNamingItem[] = familyNamingRows.map((row) => {
+    const result = JSON.parse(row.result) as FamilyNameApiResult;
+    const payload = JSON.parse(row.requestPayload) as { child: Parameters<typeof formatBirthLabel>[0] };
+    return {
+      id: row.id,
+      createdAt: row.createdAt,
+      surnameLabel: `${result.surname.hangul}(${result.surname.hanja})`,
+      candidateCount: result.candidates.length,
+      candidateNames: result.candidates.map((c) => c.hangul),
+      childBirthLabel: formatBirthLabel(payload.child),
+    };
+  });
+
   return (
     <main className="flex flex-1 flex-col">
       <PageHero
@@ -132,15 +149,22 @@ export default async function MyPage() {
       <section className="mx-auto w-full max-w-2xl px-6 pb-8">
         <div className="relative mb-8 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
           <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-          <h2 className="mb-4 text-[16px] font-semibold text-text-primary">저장된 이름 점수 확인</h2>
+          <h2 className="mb-4 text-[16px] font-semibold text-text-primary">저장된 무료 이름 점수 확인</h2>
           <SavedScoreList items={scoreItems} />
         </div>
 
         <div className="relative rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
           <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-          <h2 className="mb-1 text-[16px] font-semibold text-text-primary">프리미엄 작명 결과</h2>
+          <h2 className="mb-1 text-[16px] font-semibold text-text-primary">AI 사주풀이 작명 결과</h2>
           <p className="mb-4 text-[13px] text-text-secondary">생성 후 30일간만 보관됩니다.</p>
           <SavedNamingList items={namingItems} />
+        </div>
+
+        <div className="relative mt-8 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
+          <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
+          <h2 className="mb-1 text-[16px] font-semibold text-text-primary">가족 조화 프리미엄 작명 결과</h2>
+          <p className="mb-4 text-[13px] text-text-secondary">생성 후 30일간만 보관됩니다.</p>
+          <SavedFamilyNamingList items={familyNamingItems} />
         </div>
 
         <Link

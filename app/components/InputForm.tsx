@@ -463,7 +463,7 @@ export default function InputForm({
               onClick={handleSubmit}
               className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
-              {submitting ? "분석 중…" : "이름 짓기 시작"}
+              {submitting ? "분석 중…" : "AI 사주풀이 작명 시작"}
             </button>
           )}
         </div>

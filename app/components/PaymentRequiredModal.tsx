@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { NameRequestPayload } from "@/app/lib/name-client";
+import type { FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import type { CandidateCount } from "@/lib/naming/config";
 import PaymentCheckoutButton from "./PaymentCheckoutButton";
 
@@ -10,7 +11,16 @@ interface PaymentRequiredModalProps {
   amount: number | null;
   /** PaymentCheckoutButton에 그대로 전달 — 체크아웃 시점에 서버(payment_order.pending_payload)에
    * 스냅샷으로 저장돼 모바일 풀리다이렉트 복귀 시 복원에 쓰인다(2026.8.5). */
-  payload: NameRequestPayload;
+  payload: NameRequestPayload | FamilyNameRequestPayload;
+  /** 안내 문구(CLAUDE.md 0.7) — 이전엔 payload.parentNamingResultId 유무로 이 컴포넌트가 직접
+   * 문구를 계산했지만, payload 타입이 서비스마다 달라질 수 있어(가족 조화 작명은 이 필드가 아예
+   * 없음) 호출부가 계산해 넘기도록 바꿨다. 이 컴포넌트는 어느 서비스인지 몰라도 된다. */
+  descriptionText: string;
+  /** 체크아웃 API 엔드포인트. PaymentCheckoutButton에 그대로 전달(기본값은 그쪽과 동일). */
+  checkoutEndpoint?: string;
+  /** 할인코드 검증 API 호출 시 함께 보낼 "더 추천받기" 세션 루트 id. 프리미엄 작명(0.6)에서만
+   * 쓰이며, 가족 조화 작명은 v1에 이 개념이 없어 항상 undefined다. */
+  parentNamingResultId?: number;
   onClose: () => void;
   onPaid: (orderId: number) => void;
 }
@@ -44,6 +54,9 @@ export default function PaymentRequiredModal({
   candidateCount,
   amount,
   payload,
+  descriptionText,
+  checkoutEndpoint,
+  parentNamingResultId,
   onClose,
   onPaid,
 }: PaymentRequiredModalProps) {
@@ -62,7 +75,7 @@ export default function PaymentRequiredModal({
       const res = await fetch("/api/payment/discount-code/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: trimmed, candidateCount, parentNamingResultId: payload.parentNamingResultId }),
+        body: JSON.stringify({ code: trimmed, candidateCount, parentNamingResultId }),
       });
       const data = (await res.json().catch(() => ({}))) as Partial<ValidateResponse>;
       if (!res.ok || !data.valid || data.discountPercent === undefined || data.discountedAmount === undefined) {
@@ -81,7 +94,7 @@ export default function PaymentRequiredModal({
     } finally {
       setChecking(false);
     }
-  }, [codeInput, candidateCount, payload]);
+  }, [codeInput, candidateCount, parentNamingResultId]);
 
   const handleRemoveApplied = useCallback(() => {
     setApplied(null);
@@ -93,11 +106,7 @@ export default function PaymentRequiredModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
       <div className="w-full max-w-sm rounded-card border border-border bg-[var(--glass-bg)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--glass-blur)] sm:p-8">
         <h2 className="mb-2 text-[16px] font-semibold text-text-primary">결제가 필요한 서비스입니다</h2>
-        <p className="mb-4 text-[13px] leading-6 text-text-secondary">
-          {payload.parentNamingResultId !== undefined
-            ? `이름 1개당 1,100원, 총 ${candidateCount}개를 더 추천받으려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`
-            : `${candidateCount}개 추천 결과를 생성하려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`}
-        </p>
+        <p className="mb-4 text-[13px] leading-6 text-text-secondary">{descriptionText}</p>
 
         {amount !== null && (
           <div className="mb-4">
@@ -176,6 +185,7 @@ export default function PaymentRequiredModal({
           candidateCount={candidateCount}
           payload={payload}
           discountCode={applied?.code ?? null}
+          checkoutEndpoint={checkoutEndpoint}
           onPaid={onPaid}
           onClose={onClose}
         />

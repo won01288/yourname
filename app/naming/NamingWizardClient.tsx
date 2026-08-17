@@ -439,6 +439,12 @@ export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrde
               : (priceByCount[lastPayload.candidateCount] ?? null)
           }
           payload={lastPayload}
+          descriptionText={
+            lastPayload.parentNamingResultId !== undefined
+              ? `이름 1개당 1,100원, 총 ${lastPayload.candidateCount}개를 더 추천받으려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`
+              : `${lastPayload.candidateCount}개 추천 결과를 생성하려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`
+          }
+          parentNamingResultId={lastPayload.parentNamingResultId}
           onClose={() => setShowPaymentModal(false)}
           onPaid={handlePaymentPaid}
         />

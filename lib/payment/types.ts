@@ -5,10 +5,17 @@ import type { CandidateCount } from "../naming/config";
 
 export type PaymentStatus = "pending" | "paid" | "consumed" | "canceled" | "failed";
 
+// CLAUDE.md 0.7(가족 조화 작명 서비스, 신규) — payment_order 테이블을 naming/family_naming
+// 두 상품이 공유한다(product_type 컬럼, 기본값 'naming'). 페이앱 웹훅이 var1(=payment_order.id)
+// 정수 하나만으로 주문을 식별해 별도 테이블을 두면 AUTOINCREMENT id가 충돌하기 때문에, 완전히
+// 별도 테이블 대신 이 컬럼 하나로 상품을 구분한다.
+export type ProductType = "naming" | "family_naming";
+
 export interface PaymentOrder {
   id: number;
   userId: number;
   candidateCount: CandidateCount;
+  productType: ProductType;
   /** 주문 시점 price_tier 가격 스냅샷. 이후 관리자가 가격을 바꿔도 이미 만든 주문엔 영향 없다. */
   amount: number;
   status: PaymentStatus;
@@ -25,7 +32,10 @@ export interface PaymentOrder {
   discountPercent: number | null;
   /** 할인 전 price_tier 가격 스냅샷. discountCode가 없으면 null(=amount와 동일하다는 뜻). */
   originalAmount: number | null;
+  /** productType='naming' 주문이 생성한 naming_result.id. family_naming 주문이면 항상 null. */
   namingResultId: number | null;
+  /** productType='family_naming' 주문이 생성한 family_naming_result.id. naming 주문이면 항상 null. */
+  familyNamingResultId: number | null;
   createdAt: string;
   updatedAt: string;
 }
