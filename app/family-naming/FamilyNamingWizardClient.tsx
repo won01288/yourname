@@ -333,7 +333,23 @@ export default function FamilyNamingWizardClient({
     <main className="flex flex-1 flex-col">
       {stage === "form" && (
         <>
-          <Hero />
+          <Hero
+            eyebrow="가족 전체를 함께 읽는 정통 작명 서비스"
+            title={
+              <>
+                온 가족의 사주를 읽고,
+                <br className="hidden sm:inline" />
+                {" "}조화로운 이름을 찾습니다
+              </>
+            }
+            description={
+              <>
+                자녀·아빠·엄마의 생년월일시를 입력하면 가족 공통 용신을 도출하고,
+                <br className="hidden sm:inline" />
+                {" "}세 사람의 오행 균형을 함께 고려한 작명 레포트를 제공합니다.
+              </>
+            }
+          />
           <FamilyInputForm
             key={resumeToLastStep ? "resumed" : "fresh"}
             onSubmit={doSubmit}

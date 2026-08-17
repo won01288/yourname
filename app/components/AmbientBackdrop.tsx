@@ -1,10 +1,17 @@
 // design.md 3.6 — 배경 앰비언트 글로우 + 그레인 + 오행 순환 시그니처 모티프.
 // Hero / ResultsDashboard 헤더처럼 "배경"인 곳에만 쓰고, 카드·버튼 내부에는 쓰지 않는다.
 // 오행 5색을 모티프 노드에 쓰는 것은 1.4 예외 조항(오행 순환 자체를 상징하는 장식) 근거.
-export default function AmbientBackdrop() {
+interface AmbientBackdropProps {
+  /** 2026.8.17 — 글로우 높이를 줄여 타이틀 위쪽에만 걸치게 한다. 랜딩 히어로(초대형 타이틀)처럼
+   * 세로로 긴 콘텐츠가 아니라면(PageHero variant="page") 켜서, 글로우가 설명 문단까지 번져 대비가
+   * 떨어지는 것을 막는다. */
+  compact?: boolean;
+}
+
+export default function AmbientBackdrop({ compact = false }: AmbientBackdropProps = {}) {
   return (
     <>
-      <div className="ambient-glow" aria-hidden="true" />
+      <div className={`ambient-glow${compact ? " ambient-glow--compact" : ""}`} aria-hidden="true" />
       <div className="ambient-grain" aria-hidden="true" />
       <svg className="ambient-motif" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
         <defs>

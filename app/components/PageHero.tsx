@@ -28,7 +28,7 @@ export default function PageHero({ eyebrow, title, description, variant = "page"
     <section
       className={`relative overflow-hidden px-6 pt-16 pb-10 sm:pt-24 ${isLanding ? "pb-20 text-left sm:pb-28" : "text-center"}`}
     >
-      <AmbientBackdrop />
+      <AmbientBackdrop compact={!isLanding} />
       {/* design.md 3.9 — 한자 워터마크. "이름"을 뜻하는 名을 초대형·저채도로 깔아 랜딩 정체성을 드러낸다. */}
       {isLanding && (
         <>
@@ -69,16 +69,26 @@ export default function PageHero({ eyebrow, title, description, variant = "page"
           )}
           {eyebrow}
         </p>
+        {/* 2026.8.17 — variant="page"는 landing과 같은 leading-[1.08]/tracking-tight를 그대로
+            물려받고 있었는데, 이 값은 클램프된 초대형(최대 124px) 타이틀에 맞춘 값이라 28px 두 줄
+            제목에 적용하면 줄 간격이 지나치게 좁아 보인다("행간" 문제). variant별로 완전히 분리해
+            page 쪽은 더 여유 있는 행간·자간·상단 여백을 쓴다. */}
         <h1
-          className={`${kinetic} mt-4 font-extrabold leading-[1.08] tracking-tight text-text-primary ${
-            isLanding ? "text-[clamp(48px,9.5vw,124px)] tracking-[-0.03em]" : "text-[28px]"
+          className={`${kinetic} font-extrabold text-text-primary ${
+            isLanding
+              ? "mt-4 text-[clamp(48px,9.5vw,124px)] leading-[1.08] tracking-[-0.03em]"
+              : "mt-5 text-[30px] leading-[1.35] tracking-[-0.01em] sm:text-[32px]"
           }`}
           style={isLanding ? { animationDelay: "80ms" } : undefined}
         >
           {title}
         </h1>
         <p
-          className={`${kinetic} mt-5 text-[15px] leading-7 text-text-secondary sm:text-base ${isLanding ? "max-w-xl" : "mx-auto"}`}
+          className={`${kinetic} text-text-secondary ${
+            isLanding
+              ? "mt-5 max-w-xl text-[15px] leading-7 sm:text-base"
+              : "mx-auto mt-4 max-w-xl text-[15.5px] leading-[1.85] sm:text-[16px]"
+          }`}
           style={isLanding ? { animationDelay: "160ms" } : undefined}
         >
           {description}

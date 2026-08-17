@@ -9,6 +9,7 @@ import {
   FAMILY_MORE_CANDIDATE_PRICE_PER_NAME,
   MORE_CANDIDATE_COUNT_MAX,
 } from "@/lib/payment/config";
+import { formatBirthLine, formatGenderLabel } from "@/app/lib/search-summary";
 import { BirthDateFields, BirthTimeFields, useBirthInputState } from "./BirthDateTimeFields";
 import { MoreCandidateCountPicker } from "./InputForm";
 
@@ -16,6 +17,74 @@ import { MoreCandidateCountPicker } from "./InputForm";
 // 하단 고정 CTA, 성씨 사전 확인)을 따르되, 4단계로 구성한다: ① 자녀 정보(성별·성씨·생년월일시)
 // ② 아빠 생년월일시 ③ 엄마 생년월일시 ④ 확인+추천 개수. "같은 사주로 더 추천받기"(Phase 22)는
 // InputForm.tsx가 export하는 MoreCandidateCountPicker를 그대로 재사용한다.
+//
+// 2026.8.17 — ②·③ 단계(아빠/엄마 생년월일시)가 입력 필드 구성이 완전히 동일해(둘 다 BirthDateFields+
+// BirthTimeFields뿐) 화면만 보면 지금 누구를 입력하는 중인지 헷갈린다는 피드백이 있었다. 기존
+// "단계 이름 한 줄"(STEP_LABELS)만으로는 구분 신호가 너무 약해서, (1) 사람마다 다른 아이콘(자녀=사람
+// 실루엣, 아빠=사각형, 엄마=원 — 자녀 성별 선택 버튼이 이미 쓰는 사각형=남자/원=여자 모티프를 그대로
+// 재사용해 새 시각 언어를 만들지 않았다)과 설명 한 줄을 곁들인 큰 헤더로 키우고, (2) 아빠·엄마·확인
+// 단계에는 그 앞서 입력한 사람들의 정보를 요약해 보여주는 RecapStrip을 추가해, 화면 자체가 서로
+// 다르게 보이도록 했다(새 색상을 도입하지 않고 기존 브랜드 팔레트·아이콘 모티프만 재조합).
+const STEP_DESCRIPTIONS = [
+  "이름을 지어줄 자녀의 성별·성씨·생년월일시를 입력해 주세요.",
+  "가족 공통 용신 계산에 반영할 아빠의 생년월일시를 입력해 주세요.",
+  "가족 공통 용신 계산에 반영할 엄마의 생년월일시를 입력해 주세요.",
+  "입력하신 세 분의 정보를 확인하고, 추천받을 이름 개수를 선택해 주세요.",
+];
+
+function StepIcon({ step }: { step: number }) {
+  return (
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-600">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        {step === 0 && (
+          <>
+            <circle cx="8" cy="5.3" r="2.6" stroke="currentColor" strokeWidth="1.4" />
+            <path
+              d="M2.7 14c0-3.2 2.4-5.3 5.3-5.3s5.3 2.1 5.3 5.3"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </>
+        )}
+        {/* 아빠 — 자녀 성별 선택의 "남자" 버튼과 같은 사각형 모티프. */}
+        {step === 1 && <rect x="2" y="2" width="12" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.6" />}
+        {/* 엄마 — 자녀 성별 선택의 "여자" 버튼과 같은 원 모티프. */}
+        {step === 2 && <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.6" />}
+        {step === 3 && (
+          <>
+            <rect x="3" y="1.5" width="10" height="13" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M5.8 6.2h4.4M5.8 8.7h4.4M5.8 11.2h2.7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}
+
+interface RecapItem {
+  label: string;
+  detail: string;
+}
+
+// 지금 입력 중인 사람이 아니라 "앞서 입력을 마친 사람"을 요약해 보여줘, 지금 화면이 처음 보는
+// 화면이 아니라 이미 진행 중인 가족 위저드의 다음 단계라는 걸 분명히 한다.
+function RecapStrip({ items }: { items: RecapItem[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="mb-5 flex flex-col gap-1.5 rounded-control border border-border bg-surface-muted px-3.5 py-3">
+      <p className="text-[11px] font-medium text-text-secondary">앞서 입력한 정보</p>
+      {items.map((item) => (
+        <div key={item.label} className="flex items-start gap-2 text-[12px] text-text-secondary">
+          <span className="mt-0.5 shrink-0 rounded-pill bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+            {item.label}
+          </span>
+          <span className="pt-0.5 leading-4">{item.detail}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface FamilyInputFormProps {
   onSubmit: (payload: FamilyNameRequestPayload) => void;
@@ -128,6 +197,32 @@ export default function FamilyInputForm({
   const step3Valid = mother.year > 0 && mother.month >= 1 && mother.month <= 12;
   const step4Valid = candidateCount !== null;
 
+  // 2026.8.17 — 아빠·엄마·확인 단계에서 지금까지 입력한 가족 정보를 요약해 보여준다(RecapStrip).
+  const childDetail = [
+    gender ? formatGenderLabel(gender) : null,
+    trimmedSurnameHangul ? `${trimmedSurnameHangul}씨` : null,
+    formatBirthLine(child.toBirthInput()),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const fatherDetail = formatBirthLine(father.toBirthInput());
+  const motherDetail = formatBirthLine(mother.toBirthInput());
+  const recapItems: RecapItem[] =
+    step === 1
+      ? [{ label: "자녀", detail: childDetail }]
+      : step === 2
+        ? [
+            { label: "자녀", detail: childDetail },
+            { label: "아빠", detail: fatherDetail },
+          ]
+        : step === 3
+          ? [
+              { label: "자녀", detail: childDetail },
+              { label: "아빠", detail: fatherDetail },
+              { label: "엄마", detail: motherDetail },
+            ]
+          : [];
+
   function goNext() {
     setStep((s) => Math.min(s + 1, STEP_LABELS.length - 1));
   }
@@ -189,7 +284,15 @@ export default function FamilyInputForm({
             </Fragment>
           ))}
         </div>
-        <p className="mb-6 text-[13px] font-medium text-text-secondary">{STEP_LABELS[step]}</p>
+        <div className="mb-5 flex items-start gap-3">
+          <StepIcon step={step} />
+          <div>
+            <p className="text-[16px] font-bold text-text-primary">{STEP_LABELS[step]}</p>
+            <p className="mt-0.5 text-[12.5px] leading-5 text-text-secondary">{STEP_DESCRIPTIONS[step]}</p>
+          </div>
+        </div>
+
+        <RecapStrip items={recapItems} />
 
         {step === 0 && (
           <div className="flex flex-col gap-6">

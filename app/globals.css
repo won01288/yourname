@@ -198,6 +198,12 @@ body {
     radial-gradient(closest-side at 55% 90%, color-mix(in srgb, var(--brand-600) 22%, transparent), transparent 82%);
   pointer-events: none;
 }
+/* 2026.8.17 — 380px 높이는 랜딩 히어로(초대형 타이틀)에 맞춘 값이라, 훨씬 짧은 서브페이지 히어로
+   (PageHero variant="page")에 그대로 쓰면 글로우가 본문 설명 문단까지 번져 대비가 떨어진다. 이
+   변형은 같은 위치(좌상단 정렬)에서 높이만 줄여 타이틀 위쪽에만 은은하게 걸치게 한다. */
+.ambient-glow--compact {
+  height: 220px;
+}
 .ambient-grain {
   position: absolute;
   inset: 0;
