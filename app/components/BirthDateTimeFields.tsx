@@ -7,8 +7,25 @@
 import { useMemo, useState } from "react";
 import type { BirthInput } from "@/lib/saju";
 
-const CURRENT_YEAR = new Date().getFullYear();
-export const YEAR_OPTIONS = Array.from({ length: CURRENT_YEAR - 1950 + 1 }, (_, i) => CURRENT_YEAR - i);
+/**
+ * 오늘 날짜(한국 시간 기준). 서버(Vercel, UTC)와 브라우저(KST)가 자정 전후로 다른 날짜를 계산하면
+ * 생년월일 기본값이 hydration 불일치를 일으키므로, 양쪽 모두 Asia/Seoul로 고정해 계산한다.
+ */
+export function todayKst(): { year: number; month: number; day: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return { year: get("year"), month: get("month"), day: get("day") };
+}
+
+const CURRENT_YEAR = todayKst().year;
+// 2026.11.28 — 출산 예정일 기준 작명을 위해 오늘 기준 +1년(내년)까지 선택할 수 있게 했다.
+const MAX_YEAR = CURRENT_YEAR + 1;
+export const YEAR_OPTIONS = Array.from({ length: MAX_YEAR - 1950 + 1 }, (_, i) => MAX_YEAR - i);
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1);
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTE_OPTIONS = [0, 10, 20, 30, 40, 50];
@@ -201,9 +218,9 @@ export function BirthTimeFields({
 export function useBirthInputState(initial?: Partial<BirthInput>) {
   const [isLunar, setIsLunar] = useState(initial?.isLunar ?? false);
   const [isLeapMonth, setIsLeapMonth] = useState(initial?.isLeapMonth ?? false);
-  const [year, setYear] = useState(initial?.year ?? CURRENT_YEAR - 1);
-  const [month, setMonth] = useState(initial?.month ?? 1);
-  const [day, setDay] = useState(initial?.day ?? 1);
+  const [year, setYear] = useState(() => initial?.year ?? todayKst().year);
+  const [month, setMonth] = useState(() => initial?.month ?? todayKst().month);
+  const [day, setDay] = useState(() => initial?.day ?? todayKst().day);
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [hour, setHour] = useState(initial?.hour ?? 12);
   const [minute, setMinute] = useState(initial?.minute ?? 0);

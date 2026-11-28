@@ -38,6 +38,17 @@ const IN_PROGRESS_POLL_TIMEOUT_MS = 5 * 60 * 1000;
 // 그냥 선택 화면에 두면 사용자가 다시 "생성"을 눌러 두 번 결제하는 사고가 날 수 있다.
 const PAYMENT_RETURN_POLL_INTERVAL_MS = 2000;
 const PAYMENT_RETURN_POLL_ATTEMPTS = 15;
+// 2026.11.28 — 미리보기(시작·더보기) 응답이 너무 빨라 "정말 분석한 건가" 싶다는 피드백으로, 성공 응답은
+// 최소 이 시간만큼 로딩을 보여준 뒤 표시한다(순수 UX 연출 — 서버 계산과 무관). 실패·로그인 필요는 즉시 표시.
+const MIN_PREVIEW_WAIT_MS = 5000;
+
+async function withMinPreviewWait<T extends { ok: boolean }>(request: Promise<T>): Promise<T> {
+  const startedAt = Date.now();
+  const outcome = await request;
+  const remaining = MIN_PREVIEW_WAIT_MS - (Date.now() - startedAt);
+  if (outcome.ok && remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+  return outcome;
+}
 
 interface InProgressOrder {
   orderId: number;
@@ -147,7 +158,7 @@ export default function NamingWizardClient({
     setFormError(null);
     setStage("previewLoading");
 
-    const outcome = await startNamePreview(input);
+    const outcome = await withMinPreviewWait(startNamePreview(input));
     if (!outcome.ok) {
       setStage("form");
       setResumeToLastStep(true);
@@ -184,7 +195,7 @@ export default function NamingWizardClient({
     if (!preview) return;
     setLoadingMore(true);
     setSelectError(null);
-    const outcome = await loadMoreNamePreview(preview.previewId);
+    const outcome = await withMinPreviewWait(loadMoreNamePreview(preview.previewId));
     setLoadingMore(false);
     if (!outcome.ok) {
       if (outcome.authRequired) {

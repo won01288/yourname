@@ -9,7 +9,7 @@ import {
   MORE_CANDIDATE_COUNT_MIN,
   MORE_CANDIDATE_PRICE_PER_NAME,
 } from "@/lib/payment/config";
-import { BirthDateFields, BirthTimeFields, daysInMonth } from "./BirthDateTimeFields";
+import { BirthDateFields, BirthTimeFields, daysInMonth, todayKst } from "./BirthDateTimeFields";
 
 interface InputFormProps {
   /** Phase 23(CLAUDE.md 0.8) — 마지막 단계 버튼은 결제가 아니라 무료 미리보기 시작이다. */
@@ -33,7 +33,6 @@ interface InputFormProps {
 
 const STEP_LABELS = ["기본 정보", "생년월일", "태어난 시각", "입력 확인"];
 export const NAMING_WIZARD_LAST_STEP = STEP_LABELS.length - 1;
-const CURRENT_YEAR = new Date().getFullYear();
 
 export default function InputForm({
   onSubmit,
@@ -86,9 +85,9 @@ export default function InputForm({
 
   const [isLunar, setIsLunar] = useState(initialValues?.isLunar ?? false);
   const [isLeapMonth, setIsLeapMonth] = useState(initialValues?.isLeapMonth ?? false);
-  const [year, setYear] = useState(initialValues?.year ?? CURRENT_YEAR - 1);
-  const [month, setMonth] = useState(initialValues?.month ?? 1);
-  const [day, setDay] = useState(initialValues?.day ?? 1);
+  const [year, setYear] = useState(() => initialValues?.year ?? todayKst().year);
+  const [month, setMonth] = useState(() => initialValues?.month ?? todayKst().month);
+  const [day, setDay] = useState(() => initialValues?.day ?? todayKst().day);
 
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [hour, setHour] = useState(initialValues?.hour ?? 12);
@@ -382,7 +381,7 @@ export default function InputForm({
               onClick={handleSubmit}
               className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
-              {submitting ? "이름 찾는 중…" : "무료로 이름 추천 시작"}
+              {submitting ? "이름 찾는 중…" : "이름 추천 미리보기"}
             </button>
           )}
         </div>

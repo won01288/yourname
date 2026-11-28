@@ -2,7 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import type { ScoreRequestPayload } from "@/app/lib/score-client";
-import { BirthDateFields, BirthTimeFields, daysInMonth } from "./BirthDateTimeFields";
+import { BirthDateFields, BirthTimeFields, daysInMonth, todayKst } from "./BirthDateTimeFields";
 import HanjaSearchPicker, { type HanjaSelection } from "./HanjaSearchPicker";
 
 interface NameScoreFormProps {
@@ -15,7 +15,6 @@ interface NameScoreFormProps {
 }
 
 const STEP_LABELS = ["기본 정보", "생년월일", "태어난 시각", "이름 한자"];
-const CURRENT_YEAR = new Date().getFullYear();
 
 // CLAUDE.md 3.10 — 이름 점수 확인은 채점 대상 이름을 이미 알고 있어야 하므로 성별 필드가 없다
 // (given_name 큐레이션 풀은 후보 생성 전용이라 채점 파이프라인엔 관여하지 않는다).
@@ -33,9 +32,9 @@ export default function NameScoreForm({
 
   const [isLunar, setIsLunar] = useState(initialValues?.isLunar ?? false);
   const [isLeapMonth, setIsLeapMonth] = useState(initialValues?.isLeapMonth ?? false);
-  const [year, setYear] = useState(initialValues?.year ?? CURRENT_YEAR - 1);
-  const [month, setMonth] = useState(initialValues?.month ?? 1);
-  const [day, setDay] = useState(initialValues?.day ?? 1);
+  const [year, setYear] = useState(() => initialValues?.year ?? todayKst().year);
+  const [month, setMonth] = useState(() => initialValues?.month ?? todayKst().month);
+  const [day, setDay] = useState(() => initialValues?.day ?? todayKst().day);
 
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [hour, setHour] = useState(initialValues?.hour ?? 12);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "./PageHero";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 
 // design.md 2장/3.9 — 키네틱 타이포그래피는 랜딩 히어로 진입 애니메이션에만. Hero.tsx(구 카피)는
 // 유료 /naming 전용 소개로 이동했고, 이 컴포넌트는 세 서비스(무료 이름 점수 확인·AI 사주풀이 작명·
@@ -33,17 +34,20 @@ export default function LandingHero() {
               직행 버튼 3개를 나란히 둔다 — 아래 ServiceCards(#services)와 서비스명·순서를 통일. */}
           <Link
             href="/score"
-            className="flex min-h-11 items-center rounded-pill bg-brand-600 px-6 text-[14.5px] font-semibold text-white shadow-[var(--shadow-card)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+            className="flex min-h-11 items-center rounded-pill border border-border px-6 text-[14.5px] font-semibold text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             무료 이름 점수 확인
           </Link>
+          {/* 2026.11.28 — 주력 상품인 AI 사주풀이 작명을 브랜드 컬러로 강조하고, 무료 점수 확인은
+              아웃라인 보조 버튼으로 바꿨다(사용자 요청). */}
           <Link
             href="/naming"
-            className="flex min-h-11 items-center gap-1.5 rounded-pill border border-border px-6 text-[14.5px] font-semibold text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+            className="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand-600 px-6 text-[14.5px] font-semibold text-white shadow-[var(--shadow-card)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             AI 사주풀이 작명
             <span aria-hidden="true">→</span>
           </Link>
+          {FAMILY_NAMING_ENABLED && (
           <Link
             href="/family-naming"
             className="flex min-h-11 items-center gap-1.5 rounded-pill border border-border px-6 text-[14.5px] font-semibold text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
@@ -51,6 +55,7 @@ export default function LandingHero() {
             가족 조화 프리미엄 작명
             <span aria-hidden="true">→</span>
           </Link>
+          )}
         </>
       }
     />

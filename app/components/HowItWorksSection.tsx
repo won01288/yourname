@@ -20,18 +20,22 @@ export default function HowItWorksSection() {
         </h2>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-4">
+      {/* 2026.11.28 — 모바일(1열)에서 단계마다 배지·제목·본문이 세로로 쌓여 공백이 컸다(사용자 피드백).
+          모바일은 배지를 왼쪽에 두는 가로 배치 + 여백 축소로 단계당 높이를 줄이고, 4열(sm+)은 기존 세로 배치 유지. */}
+      <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:mt-10 sm:grid-cols-4">
         {STEPS.map((step) => (
-          <div key={step.n} className="flex flex-col gap-2.5 bg-surface p-6">
+          <div key={step.n} className="flex items-start gap-3.5 bg-surface px-5 py-4 sm:flex-col sm:gap-2.5 sm:p-6">
             {/* 2026.11.28 — 외곽선 대형 숫자 대신 인주색 연한 원형 배지로(랜딩 "차분·귀여움" 개편). */}
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-600"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[12.5px] font-bold text-brand-600 sm:h-9 sm:w-9 sm:text-[13px]"
             >
               {step.n}
             </span>
-            <h3 className="mt-1 text-[15px] font-bold text-text-primary">{step.title}</h3>
-            <p className="text-[13px] leading-6 text-text-secondary">{step.body}</p>
+            <div className="flex min-w-0 flex-col gap-1 sm:gap-2.5">
+              <h3 className="text-[15px] font-bold leading-8 text-text-primary sm:mt-1 sm:leading-normal">{step.title}</h3>
+              <p className="text-[13px] leading-[1.6] text-text-secondary sm:leading-6">{step.body}</p>
+            </div>
           </div>
         ))}
       </div>
