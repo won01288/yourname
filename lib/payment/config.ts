@@ -39,10 +39,16 @@ export function getAppBaseUrl(): string {
 // 할인코드(2026.8.7) — 페이앱 최소 결제금액(1,000원, app/admin/pricing의 기존 가드와 동일 기준)
 // 밑으로는 내려가지 않도록 클램프한다. 검증 API와 체크아웃 API가 정확히 같은 계산을 하도록
 // 공용 함수로 뺐다 — 둘 중 하나만 고치면 표시 금액과 실제 청구 금액이 어긋나는 사고를 막는다.
+// 단, 할인 후 금액이 0원(100% 할인)이면 0을 그대로 돌려준다 — 체크아웃 라우트가 이 경우 페이앱을
+// 거치지 않고 주문을 바로 paid로 만든다(FREE_ORDER_PAY_TYPE). 1~999원 구간만 1,000원으로 올린다.
 export function computeDiscountedAmount(originalAmount: number, discountPercent: number): number {
   const discounted = Math.round((originalAmount * (100 - discountPercent)) / 100);
+  if (discounted <= 0) return 0;
   return Math.max(1000, discounted);
 }
+
+// 100% 할인으로 0원이 된 주문의 payment_order.pay_type 값(관리자 가시성 전용, 페이앱 코드 아님).
+export const FREE_ORDER_PAY_TYPE = "free";
 
 // "같은 사주로 더 추천받기"(CLAUDE.md 0.6, Phase 20 2026.8.7) 전용 가격 정책 — 최초 프리미엄 결제
 // (price_tier, 3/5/10 세트 절대가)와 달리 이름 1개당 정액을 매기고 1~10개를 자유롭게 선택하게

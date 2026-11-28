@@ -8,9 +8,9 @@
 
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { createPaymentOrder, getActiveDiscountCodeByCode } from "@/lib/db-payment";
+import { createPaymentOrder, getActiveDiscountCodeByCode, markOrderStatus } from "@/lib/db-payment";
 import type { CandidateCount } from "@/lib/naming/config";
-import { computeDiscountedAmount, getAppBaseUrl } from "@/lib/payment/config";
+import { computeDiscountedAmount, FREE_ORDER_PAY_TYPE, getAppBaseUrl } from "@/lib/payment/config";
 import { getPaymentProvider } from "@/lib/payment/provider";
 import { priceNamingSelection } from "@/app/api/name/_pipeline";
 
@@ -58,6 +58,14 @@ export async function POST(request: Request) {
   // 검증을 통과한 선택만(클라이언트가 덧붙인 다른 필드 없이) 저장한다.
   const pendingPayload = JSON.stringify(priced.selection);
   const order = await createPaymentOrder(currentUser.id, candidateCount, amount, pendingPayload, discountSnapshot);
+
+  // 100% 할인(0원) — 페이앱은 1,000원 미만 결제창을 열 수 없으므로 PG를 거치지 않고 서버가 곧바로
+  // paid로 전이한다. 금액은 위에서 서버가 할인코드를 재조회해 계산한 값이라 클라이언트가 조작할 수
+  // 없다. 이후 소비(claimPaymentOrder)·생성 실패 시 되돌리기 흐름은 일반 결제 주문과 동일하다.
+  if (amount === 0) {
+    await markOrderStatus(order.id, "paid", null, FREE_ORDER_PAY_TYPE);
+    return NextResponse.json({ orderId: order.id, amount, free: true });
+  }
 
   const baseUrl = getAppBaseUrl();
   const provider = getPaymentProvider();

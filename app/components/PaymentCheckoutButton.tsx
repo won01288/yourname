@@ -50,7 +50,9 @@ function loadPayAppScript(): Promise<void> {
 interface CheckoutResponse {
   orderId: number;
   amount: number;
-  checkout: { provider: string; clientConfig: Record<string, string> };
+  /** 100% 할인(0원) 주문 — 서버가 이미 paid로 만들어 결제창 없이 바로 진행한다. */
+  free?: boolean;
+  checkout?: { provider: string; clientConfig: Record<string, string> };
 }
 
 interface OrderStatusResponse {
@@ -77,6 +79,9 @@ interface PaymentCheckoutButtonProps {
    * /api/payment/family-checkout을 전달한다(CLAUDE.md 0.7) — 이 컴포넌트 자체는 어느 라우트인지
    * 몰라도 되므로 나머지 폴링·취소 로직은 무수정으로 두 서비스가 공유한다. */
   checkoutEndpoint?: string;
+  /** 표시 전용 — 적용된 할인으로 미리보기 금액이 0원이면 버튼 문구만 바꾼다. 실제 무료 여부는
+   * 체크아웃 응답의 free 필드(서버 재계산)로만 판단한다. */
+  isFree?: boolean;
   onPaid: (orderId: number) => void;
   /** 결제 요청 자체가 취소되어(또는 애초에 시작 전이라) 모달을 닫아도 될 때 호출된다. */
   onClose: () => void;
@@ -87,6 +92,7 @@ export default function PaymentCheckoutButton({
   payload,
   discountCode,
   checkoutEndpoint = "/api/payment/checkout",
+  isFree = false,
   onPaid,
   onClose,
 }: PaymentCheckoutButtonProps) {
@@ -154,6 +160,12 @@ export default function PaymentCheckoutButton({
         throw new Error(body.error ?? `결제 준비에 실패했습니다. (${res.status})`);
       }
       const data = (await res.json()) as CheckoutResponse;
+      if (data.free) {
+        // 서버가 이미 paid로 전이했다 — 결제창·폴링 없이 바로 다음 단계로.
+        onPaid(data.orderId);
+        return;
+      }
+      if (!data.checkout) throw new Error("결제 준비에 실패했습니다.");
       setOrderId(data.orderId);
 
       await loadPayAppScript();
@@ -178,7 +190,7 @@ export default function PaymentCheckoutButton({
       setStatus("error");
       setErrorMessage(err instanceof Error ? err.message : "결제를 시작하지 못했습니다.");
     }
-  }, [candidateCount, payload, discountCode, checkoutEndpoint, pollOrder]);
+  }, [candidateCount, payload, discountCode, checkoutEndpoint, pollOrder, onPaid]);
 
   const handleCancelClick = useCallback(() => {
     // 결제창을 아직 연 적이 없으면(주문 미생성) 무효화할 요청 자체가 없으므로 바로 닫는다.
@@ -244,9 +256,9 @@ export default function PaymentCheckoutButton({
         disabled={busy}
         className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
       >
-        {status === "creating" && "결제 준비 중…"}
+        {status === "creating" && (isFree ? "처리 중…" : "결제 준비 중…")}
         {status === "waiting" && "결제 확인 중…"}
-        {(status === "idle" || status === "error" || status === "timeout") && "결제하기"}
+        {(status === "idle" || status === "error" || status === "timeout") && (isFree ? "무료로 진행하기" : "결제하기")}
       </button>
       {status === "waiting" && (
         <p className="text-[12px] leading-5 text-text-secondary">

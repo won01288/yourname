@@ -7,11 +7,12 @@
 import { NextResponse } from "next/server";
 import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import { getCurrentUser } from "@/lib/auth";
-import { createPaymentOrder, getActiveDiscountCodeByCode } from "@/lib/db-payment";
+import { createPaymentOrder, getActiveDiscountCodeByCode, markOrderStatus } from "@/lib/db-payment";
 import { getFamilyPriceForCandidateCount, resolveFamilySessionRootId } from "@/lib/db-family";
 import { CANDIDATE_COUNT_OPTIONS, type CandidateCount } from "@/lib/naming/config";
 import {
   computeDiscountedAmount,
+  FREE_ORDER_PAY_TYPE,
   computeFamilyMorePrice,
   getAppBaseUrl,
   MORE_CANDIDATE_COUNT_MAX,
@@ -114,6 +115,12 @@ export async function POST(request: Request) {
     discountSnapshot,
     "family_naming"
   );
+
+  // 100% 할인(0원) — checkout/route.ts와 동일하게 페이앱을 거치지 않고 바로 paid로 전이한다.
+  if (amount === 0) {
+    await markOrderStatus(order.id, "paid", null, FREE_ORDER_PAY_TYPE);
+    return NextResponse.json({ orderId: order.id, amount, free: true });
+  }
 
   const baseUrl = getAppBaseUrl();
   const provider = getPaymentProvider();

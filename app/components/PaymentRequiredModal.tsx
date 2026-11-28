@@ -194,6 +194,7 @@ export default function PaymentRequiredModal({
           payload={payload}
           discountCode={applied?.code ?? null}
           checkoutEndpoint={checkoutEndpoint}
+          isFree={applied?.discountedAmount === 0}
           onPaid={onPaid}
           onClose={onClose}
         />

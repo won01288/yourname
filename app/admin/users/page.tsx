@@ -42,6 +42,7 @@ const PAYMENT_TYPE_LABEL: Record<string, string> = {
   myaccount: "내통장결제",
   tosspay: "토스페이",
   dvpay: "나나결제",
+  free: "무료(100% 할인)",
 };
 
 // 결제 자체가 확정된(웹훅으로 돈이 실제로 들어온) 상태만 "결제한 금액" 합계에 포함한다.
