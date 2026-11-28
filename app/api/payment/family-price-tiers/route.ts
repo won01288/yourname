@@ -2,9 +2,13 @@
 // 동일한 패턴(인증 게이트 없음, 가격 변경은 관리자 Server Action에서만).
 
 import { NextResponse } from "next/server";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import { getFamilyPriceTiers } from "@/lib/db-family";
 
 export async function GET() {
+  if (!FAMILY_NAMING_ENABLED) {
+    return NextResponse.json({ error: "현재 제공하지 않는 서비스입니다.", code: "SERVICE_DISABLED" }, { status: 404 });
+  }
   const tiers = await getFamilyPriceTiers();
   return NextResponse.json({ tiers });
 }

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import Link from "next/link";
 import PageHero from "@/app/components/PageHero";
 import LegalNotice from "@/app/components/LegalNotice";
@@ -35,6 +37,7 @@ export const metadata: Metadata = {
 // 2.1 — 사주·오행분포·용신 부분은 실제 순수 함수로 계산한 값)을 예시로 보여준다.
 // ServiceCards.tsx의 "상품 안내" 버튼이 이 페이지로 연결된다.
 export default async function FamilyAboutPage() {
+  if (!FAMILY_NAMING_ENABLED) notFound();
   const tiers = await getFamilyPriceTiers();
   const priceByCount: Partial<Record<CandidateCount, number>> = {};
   for (const tier of tiers) priceByCount[tier.candidateCount] = tier.price;

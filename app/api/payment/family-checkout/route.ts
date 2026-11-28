@@ -5,6 +5,7 @@
 // 할인코드 검증 로직은 상품 무관이라 그대로 재사용한다.
 
 import { NextResponse } from "next/server";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import { getCurrentUser } from "@/lib/auth";
 import { createPaymentOrder, getActiveDiscountCodeByCode } from "@/lib/db-payment";
 import { getFamilyPriceForCandidateCount, resolveFamilySessionRootId } from "@/lib/db-family";
@@ -27,6 +28,9 @@ interface FamilyCheckoutRequestBody {
 }
 
 export async function POST(request: Request) {
+  if (!FAMILY_NAMING_ENABLED) {
+    return NextResponse.json({ error: "현재 제공하지 않는 서비스입니다.", code: "SERVICE_DISABLED" }, { status: 404 });
+  }
   const currentUser = await getCurrentUser();
   if (!currentUser) {
     return NextResponse.json({ error: "로그인이 필요합니다.", code: "AUTH_REQUIRED" }, { status: 401 });

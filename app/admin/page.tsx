@@ -15,7 +15,7 @@ const ADMIN_SECTIONS = [
   {
     href: "/admin/pricing",
     title: "가격관리",
-    description: "AI 사주풀이 작명·가족 조화 프리미엄 작명의 추천 개수(3/5/10개)별 가격을 직접 수정합니다.",
+    description: "AI 사주풀이 작명의 이름당 가격을 직접 수정합니다.",
   },
   {
     href: "/admin/discount-codes",

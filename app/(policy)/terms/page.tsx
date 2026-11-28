@@ -28,8 +28,7 @@ export default function TermsPage() {
             <ol className="list-decimal space-y-1 pl-5">
               <li>
                 &quot;서비스&quot;란 회사가 제공하는 사주 분석 기반 작명 관련 일체의 서비스(&quot;무료
-                이름 점수 확인&quot;, &quot;AI 사주풀이 작명&quot; 및 &quot;가족 조화 프리미엄
-                작명&quot;을 포함)를 말합니다.
+                이름 점수 확인&quot; 및 &quot;AI 사주풀이 작명&quot;을 포함)를 말합니다.
               </li>
               <li>
                 &quot;회원&quot;이란 이 약관에 동의하고 이메일과 비밀번호로 회원가입을 완료하여
@@ -76,10 +75,6 @@ export default function TermsPage() {
                 <li>
                   AI 사주풀이 작명: 사주 분석 및 용신 도출을 바탕으로 이름 후보와 해설 리포트를
                   제공하는 유료 서비스
-                </li>
-                <li>
-                  가족 조화 프리미엄 작명: 자녀뿐 아니라 부모의 사주까지 함께 분석해 가족 전체의
-                  조화를 고려한 이름 후보와 해설 리포트를 제공하는 유료 서비스
                 </li>
               </ul>
               <p>
@@ -132,7 +127,7 @@ export default function TermsPage() {
           body: (
             <ol className="list-decimal space-y-1 pl-5">
               <li>
-                &quot;AI 사주풀이 작명&quot;·&quot;가족 조화 프리미엄 작명&quot; 서비스는 유료이며, 회원은 회사가 지정한
+                &quot;AI 사주풀이 작명&quot; 서비스는 유료이며, 회원은 회사가 지정한
                 전자지급결제대행업체(PG사)를 통해 결제할 수 있습니다.
               </li>
               <li>결제 수단, 가격 등 구체적인 사항은 서비스 화면에 별도로 표시합니다.</li>

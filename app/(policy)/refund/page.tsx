@@ -15,7 +15,7 @@ export default function RefundPage() {
       intro={
         <>
           이 환불정책은 드래곤아이티(이하 &quot;회사&quot;)가 제공하는 유료 서비스
-          (&quot;AI 사주풀이 작명&quot;, &quot;가족 조화 프리미엄 작명&quot;)의 청약철회 및 환불
+          (&quot;AI 사주풀이 작명&quot;)의 청약철회 및 환불
           기준을 안내합니다. 회사는 「전자상거래
           등에서의 소비자보호에 관한 법률」을 준수합니다.
         </>
@@ -89,7 +89,7 @@ export default function RefundPage() {
           heading: "제5조 (부분 환불이 적용되지 않는 이유)",
           body: (
             <p>
-              &quot;AI 사주풀이 작명&quot;·&quot;가족 조화 프리미엄 작명&quot; 서비스는 1회 결제로
+              &quot;AI 사주풀이 작명&quot; 서비스는 1회 결제로
               완결된 결과 리포트(이름 후보 및 근거
               해설)를 제공하는 상품으로, 서비스 특성상 부분 이용이라는 개념이 적용되지 않아 전액
               환불 또는 환불 불가 중 하나로만 처리됩니다.

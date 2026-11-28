@@ -1,11 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import { getFamilyNamingResultById } from "@/lib/db-family";
 import type { FamilyNameApiResult, FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import FamilyNamingDetailClient from "./FamilyNamingDetailClient";
 
 // CLAUDE.md 0.7 — app/mypage/naming/[id]/page.tsx와 동일한 패턴.
 export default async function MyPageFamilyNamingDetail({ params }: { params: Promise<{ id: string }> }) {
+  if (!FAMILY_NAMING_ENABLED) notFound();
   const { id } = await params;
 
   const user = await getCurrentUser();

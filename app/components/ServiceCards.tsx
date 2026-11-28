@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 
 interface ServiceCardProps {
   href: string;
@@ -170,6 +171,7 @@ export default function ServiceCards() {
           secondaryHref="/naming/about"
           secondaryCta="상품 안내"
         />
+        {FAMILY_NAMING_ENABLED && (
         <ServiceCard
           href="/family-naming"
           badge="프리미엄"
@@ -182,6 +184,7 @@ export default function ServiceCards() {
           secondaryCta="상품 안내"
           fullWidth
         />
+        )}
       </div>
     </section>
   );

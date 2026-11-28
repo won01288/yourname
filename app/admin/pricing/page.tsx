@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
 import { getNamingUnitPrice, updateNamingUnitPrice } from "@/lib/db-payment";
 import { getFamilyPriceTiers, updateFamilyPriceTier } from "@/lib/db-family";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import { CANDIDATE_COUNT_OPTIONS, type CandidateCount } from "@/lib/naming/config";
 import PageHero from "@/app/components/PageHero";
 
@@ -50,7 +51,7 @@ export default async function AdminPricingPage() {
     notFound();
   }
 
-  const [namingUnitPrice, familyTiers] = await Promise.all([getNamingUnitPrice(), getFamilyPriceTiers()]);
+  const [namingUnitPrice, familyTiers] = await Promise.all([getNamingUnitPrice(), FAMILY_NAMING_ENABLED ? getFamilyPriceTiers() : Promise.resolve([])]);
   const familyPriceByCount = new Map(familyTiers.map((t) => [t.candidateCount, t]));
 
   return (
@@ -58,7 +59,7 @@ export default async function AdminPricingPage() {
       <PageHero
         eyebrow="관리자"
         title="가격 관리"
-        description="AI 사주풀이 작명(이름당 정액)·가족 조화 프리미엄 작명(추천 개수별) 가격입니다. 저장하면 이후 결제부터 바로 반영됩니다(이미 만들어진 주문의 금액은 바뀌지 않습니다)."
+        description="AI 사주풀이 작명(이름당 정액) 가격입니다. 저장하면 이후 결제부터 바로 반영됩니다(이미 만들어진 주문의 금액은 바뀌지 않습니다)."
       />
 
       <section className="mx-auto w-full max-w-md px-6 pb-16">
@@ -96,6 +97,7 @@ export default async function AdminPricingPage() {
           </button>
         </form>
 
+        {FAMILY_NAMING_ENABLED && (
         <form
           action={updateFamilyPricesAction}
           className="mt-8 flex flex-col gap-4 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)]"
@@ -128,6 +130,7 @@ export default async function AdminPricingPage() {
             저장
           </button>
         </form>
+        )}
       </section>
     </main>
   );

@@ -3,6 +3,7 @@
 // 조립 지점. 계산 로직 없음. LLM 호출은 후보가 확정된 뒤, 파이프라인 바깥에서만 붙인다(2.3, 8.2).
 
 import { NextResponse } from "next/server";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import { getSaju, type BirthInput } from "@/lib/saju";
 import { getSurnameByHangul, getEligibleHanjaPool, getAllNumerology81, getGivenNamesByGender } from "@/lib/db";
 import { aggregateElements } from "@/lib/naming/elements";
@@ -86,6 +87,9 @@ function isValidBirthInput(body: Partial<FamilyNameRequestBody>): body is Family
 }
 
 export async function POST(request: Request) {
+  if (!FAMILY_NAMING_ENABLED) {
+    return NextResponse.json({ error: "현재 제공하지 않는 서비스입니다.", code: "SERVICE_DISABLED" }, { status: 404 });
+  }
   // 로그인 베타 — 가족 조화 작명도 프리미엄 작명과 동일하게 로그인 필수. DB 조회조차 하기 전에
   // 막아 미인증 요청이 어떤 비용도 유발하지 않게 한다.
   const currentUser = await getCurrentUser();

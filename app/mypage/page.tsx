@@ -12,6 +12,7 @@ import PageHero from "@/app/components/PageHero";
 import AccountDeleteSection from "@/app/components/AccountDeleteSection";
 import { formatShortDate, formatShortTime } from "@/app/lib/date-format";
 import Link from "next/link";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 
 // 검색 당시 입력한 생년월일시를 "93.8.23(음) 16:30" 형태로 짧게 표시한다. 모바일에서 긴 문장이
 // 잘리는 문제(2026.8.6)를 해결하기 위해 "1993년 8월 23일 양력 08시 40분" 형태를 대체했다.
@@ -103,7 +104,7 @@ export default async function MyPage() {
   const [scoreRows, namingRows, familyNamingRows, userRow] = await Promise.all([
     listScoreResultsByUser(user.id),
     listNamingResultsByUser(user.id),
-    listFamilyNamingResultsByUser(user.id),
+    FAMILY_NAMING_ENABLED ? listFamilyNamingResultsByUser(user.id) : Promise.resolve([] as FamilyNamingResultRow[]),
     getUserById(user.id),
   ]);
   const isPasswordAccount = userRow?.passwordHash.startsWith("scrypt:") ?? false;
@@ -205,12 +206,14 @@ export default async function MyPage() {
           <SavedNamingList items={namingItems} />
         </div>
 
+        {FAMILY_NAMING_ENABLED && (
         <div className="relative mt-8 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
           <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
           <h2 className="mb-1 text-[16px] font-semibold text-text-primary">가족 조화 프리미엄 작명 결과</h2>
           <p className="mb-4 text-[13px] text-text-secondary">생성 후 30일간만 보관됩니다.</p>
           <SavedFamilyNamingList items={familyNamingItems} />
         </div>
+        )}
 
         <Link
           href="/mypage/inquiries"

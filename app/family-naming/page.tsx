@@ -1,4 +1,6 @@
+import { notFound } from "next/navigation";
 import FamilyNamingWizardClient from "./FamilyNamingWizardClient";
+import { FAMILY_NAMING_ENABLED } from "@/lib/features";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
 import { getInProgressOrder } from "@/lib/db-payment";
 import { resolveFamilySessionRootId, getFamilySessionResults } from "@/lib/db-family";
@@ -14,6 +16,7 @@ export default async function FamilyNamingPage({
 }: {
   searchParams: Promise<{ more?: string; parentId?: string }>;
 }) {
+  if (!FAMILY_NAMING_ENABLED) notFound();
   const user = await getCurrentUser();
   // 결제는 끝났지만 백그라운드에서 여전히 생성 중인 요청이 있으면 위저드가 렌더되기 전에 이미
   // 알아내 첫 페인트부터 로딩 화면만 보이게 한다(app/naming/page.tsx와 동일한 이유).
