@@ -165,7 +165,7 @@ export default function ServiceCards() {
           badge="프리미엄"
           badgeTone="premium"
           icon="naming"
-          title="AI 사주풀이 작명"
+          title="스마트 작명"
           description="생년월일시로 사주를 분석해 용신을 도출하고, 조건에 맞는 이름 후보와 전문가 수준의 상세 해설 리포트를 받아보세요."
           cta="작명 시작하기"
           secondaryHref="/naming/about"
