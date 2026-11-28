@@ -61,9 +61,9 @@ interface OrderStatusResponse {
 
 interface CancelOrderResponse {
   status: OrderStatusResponse["status"];
-  /** true면 아직 페이앱 쪽 요청번호(mul_no)를 확보하지 못해 취소를 시도조차 못한 상태 — 잠시 후
-   * 다시 시도해야 한다(취소 실패로 단정하지 않음). */
-  retry?: boolean;
+  /** true면 페이앱에 결제 요청이 접수된 적이 없다(예: 페이앱 결제창에서 먼저 취소) — 무효화할
+   * 요청이 없으므로 그냥 닫는다. */
+  notRequested?: boolean;
 }
 
 interface PaymentCheckoutButtonProps {
@@ -224,7 +224,7 @@ export default function PaymentCheckoutButton({
         return;
       }
 
-      if (data.status === "canceled") {
+      if (data.status === "canceled" || data.notRequested) {
         stopPolling();
         setConfirmingCancel(false);
         setCancelling(false);
@@ -232,14 +232,9 @@ export default function PaymentCheckoutButton({
         return;
       }
 
-      // pending으로 남아있다는 건 페이앱 쪽 요청번호를 아직 확보 못했거나(retry) 취소 API 자체가
-      // 실패했다는 뜻 — 모달을 닫지 않고 다시 시도할 수 있게 둔다.
+      // 여기까지 왔다면 페이앱 취소 API 자체가 실패한 것 — 모달을 닫지 않고 다시 시도할 수 있게 둔다.
       setCancelling(false);
-      setCancelError(
-        data.retry
-          ? "결제 요청을 확인하는 중입니다. 잠시 후 다시 시도해 주세요."
-          : "결제 취소에 실패했습니다. 잠시 후 다시 시도해 주세요."
-      );
+      setCancelError("결제 취소에 실패했습니다. 잠시 후 다시 시도해 주세요.");
     } catch {
       setCancelling(false);
       setCancelError("서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
