@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LandingHero from "./components/LandingHero";
+import PromoVideoSection from "./components/PromoVideoSection";
 import TrustSection from "./components/TrustSection";
 import HowItWorksSection from "./components/HowItWorksSection";
 import ServiceCards from "./components/ServiceCards";
@@ -17,6 +18,7 @@ export default async function Home() {
   return (
     <main className="flex flex-1 flex-col">
       <LandingHero />
+      <PromoVideoSection />
       <TrustSection />
       <HowItWorksSection />
       <ServiceCards />
