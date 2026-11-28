@@ -44,7 +44,7 @@ export default function LandingHero() {
             href="/naming"
             className="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand-600 px-6 text-[14.5px] font-semibold text-white shadow-[var(--shadow-card)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
-            AI 사주풀이 작명
+            스마트 작명 시작하기
             <span aria-hidden="true">→</span>
           </Link>
           {FAMILY_NAMING_ENABLED && (
