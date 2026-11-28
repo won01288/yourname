@@ -74,6 +74,19 @@ async function main() {
     console.log(`${inserted} / ${hanjaList.length}`);
   }
 
+  // 관리자가 사용자 신고로 확정한 불용문자(CLAUDE.md 0.9)는 원본 JSON에 없으므로, 위 UPSERT가
+  // is_forbidden을 0으로 되돌리지 않도록 재적용한다. 테이블이 아직 없으면(마이그레이션 전) 건너뛴다.
+  try {
+    const reapplied = await client.execute(
+      `UPDATE hanja SET is_forbidden = 1,
+         forbidden_reason = COALESCE(forbidden_reason, (SELECT reason FROM hanja_admin_forbidden f WHERE f.char = hanja.char))
+       WHERE char IN (SELECT char FROM hanja_admin_forbidden)`
+    );
+    console.log(`관리자 확정 불용문자 재적용: ${reapplied.rowsAffected}자`);
+  } catch (err) {
+    console.warn("hanja_admin_forbidden 재적용 건너뜀:", err.message);
+  }
+
   console.log("hanja 적재 완료.");
   client.close();
 }

@@ -14,10 +14,11 @@ import { shuffleArray } from "@/app/lib/shuffle";
 import type { Candidate } from "@/lib/naming/types";
 import type { NamingInputPayload, NamePreviewResult } from "@/app/lib/name-client";
 import {
-  PREVIEW_BATCH_SIZE,
   computeSajuContext,
   createPreviewForInput,
   generateCandidates,
+  getUserExcludedHangul,
+  loadMoreBatchSize,
   isValidNamingInput,
   resolveSurname,
 } from "../_pipeline";
@@ -53,15 +54,20 @@ export async function POST(request: Request) {
     if (!surnameResult.ok) {
       return NextResponse.json({ error: surnameResult.error }, { status: 400 });
     }
-    const context = await computeSajuContext(input);
+    const [context, userExcluded] = await Promise.all([
+      computeSajuContext(input),
+      getUserExcludedHangul(currentUser.id),
+    ]);
     // 이미 보여준 이름 + 이 세션에서 이미 레포트 받은 이름(과거 세션에서 이어진 미리보기라면
-    // 그 세션의 이름은 생성 시점에 이미 제외돼 existing에 없다) 전부 제외한다.
-    const excludeHangul = new Set([...existing.map((c) => c.hangul), ...preview.reportedHangul]);
+    // 그 세션의 이름은 생성 시점에 이미 제외돼 existing에 없다) + 사용자가 삭제한 이름(0.9,
+    // existing에서는 이미 빠져 있음) 전부 제외한다.
+    const excludeHangul = new Set([...existing.map((c) => c.hangul), ...preview.reportedHangul, ...userExcluded]);
     const { candidates: added, poolSize } = await generateCandidates({
       surname: surnameResult.surname,
       gender: input.gender,
       context,
-      candidateCount: PREVIEW_BATCH_SIZE,
+      // 삭제로 줄어든 만큼까지 채워 다음 20의 배수가 되게 한다(18개 → 22개 추가 → 40개).
+      candidateCount: loadMoreBatchSize(existing.length),
       excludeHangul,
     });
 

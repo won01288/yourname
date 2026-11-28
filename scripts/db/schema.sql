@@ -263,3 +263,30 @@ CREATE TABLE IF NOT EXISTS naming_unit_price (
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 INSERT OR IGNORE INTO naming_unit_price (id, price) VALUES (1, 1300);
+
+-- 프리미엄 작명 미리보기 "이름 삭제" 피드백(CLAUDE.md 0.9). 두 사유 모두 그 이름을 해당 사용자에게
+-- 다시 추천하지 않는 근거이고, reason='meaning'은 관리자 화면(/admin/name-feedback)에서 모아 본다.
+CREATE TABLE IF NOT EXISTS name_feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  preview_id INTEGER,
+  hangul TEXT NOT NULL,
+  gender TEXT,
+  surname_hanja TEXT,
+  hanja_chars TEXT NOT NULL,           -- 이름 한자 2자를 이어붙인 문자열(예: "峒和")
+  hanja_detail TEXT NOT NULL,          -- [{char, hun, reading}] JSON
+  reason TEXT NOT NULL CHECK (reason IN ('meaning', 'dislike')),
+  resolved_at TEXT,                    -- 관리자 처리 시각(meaning 전용)
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_name_feedback_user_id ON name_feedback(user_id);
+CREATE INDEX IF NOT EXISTS idx_name_feedback_reason ON name_feedback(reason, resolved_at);
+
+-- 관리자가 사용자 신고로 불용문자 확정한 한자. hanja.is_forbidden에 즉시 반영하고, seed-hanja.js가
+-- hanja를 다시 적재할 때 이 표를 재적용해 결정이 덮어써지지 않게 한다.
+CREATE TABLE IF NOT EXISTS hanja_admin_forbidden (
+  char TEXT PRIMARY KEY,
+  reason TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

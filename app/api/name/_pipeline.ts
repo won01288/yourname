@@ -12,6 +12,7 @@ import { buildCandidatesDetailed } from "@/lib/naming/candidates";
 import type { CandidateCount } from "@/lib/naming/config";
 import type { Candidate, Gender, Surname } from "@/lib/naming/types";
 import { createNamingPreview, getNamingPreview, type NamingPreviewRow } from "@/lib/db-auth";
+import { listExcludedHangulByUser } from "@/lib/db-name-feedback";
 import { getNamingUnitPrice } from "@/lib/db-payment";
 import { computeNamingPrice } from "@/lib/payment/config";
 import { parseSelectionPayload, validateSelection, type NamingSelectionPayload } from "@/app/lib/naming-selection";
@@ -20,6 +21,20 @@ import type { NamingInputPayload, NamePreviewResult } from "@/app/lib/name-clien
 
 /** 미리보기 한 번(최초·더보기)에 보여줄 후보 수. */
 export const PREVIEW_BATCH_SIZE = 20;
+
+/**
+ * 더보기 한 번에 추가할 개수 — 지금 보이는 개수를 다음 20의 배수까지 채운다(0.9). 이름을 삭제해
+ * 18개가 남았으면 22개를 더해 40개, 40개면 20개를 더해 60개가 되게 한다.
+ */
+export function loadMoreBatchSize(currentCount: number): number {
+  const target = (Math.floor(currentCount / PREVIEW_BATCH_SIZE) + 1) * PREVIEW_BATCH_SIZE;
+  return target - currentCount;
+}
+
+/** 이 사용자가 미리보기에서 삭제한 이름(사유 무관, 0.9) — 이후 모든 미리보기에서 제외한다. */
+export async function getUserExcludedHangul(userId: number): Promise<string[]> {
+  return listExcludedHangulByUser(userId);
+}
 
 export function isValidNamingInput(body: unknown): body is NamingInputPayload {
   if (!body || typeof body !== "object") return false;
@@ -106,13 +121,16 @@ export async function createPreviewForInput(
   // 성씨 한자가 하나뿐이라 생략된 경우에도, 재계산 시 같은 성씨로 확정되도록 한자를 함께 저장한다.
   const storedInput: NamingInputPayload = { ...input, surnameHanja: surnameResult.surname.hanja };
 
-  const context = await computeSajuContext(storedInput);
+  const [context, userExcluded] = await Promise.all([
+    computeSajuContext(storedInput),
+    getUserExcludedHangul(userId),
+  ]);
   const { candidates, poolSize } = await generateCandidates({
     surname: surnameResult.surname,
     gender: storedInput.gender,
     context,
     candidateCount: PREVIEW_BATCH_SIZE,
-    excludeHangul: opts.excludeHangul,
+    excludeHangul: new Set([...(opts.excludeHangul ?? []), ...userExcluded]),
   });
   // 순위 폐지(3.6.1) — 점수순 그대로 보여주면 위치가 곧 순위가 되므로 섞는다.
   const shuffled = shuffleArray(candidates);

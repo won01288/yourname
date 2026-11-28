@@ -127,7 +127,16 @@ export function startNamePreview(payload: NamingInputPayload): Promise<NameApiOu
   return postJson<NamePreviewResult>("/api/name/preview", { payload });
 }
 
-/** 미리보기 더보기(이미 보여준 이름 제외하고 20개 추가). */
+/** 미리보기 이름 삭제(0.9) — "뜻이 이상해요"(meaning) / "마음에 안 들어요"(dislike). */
+export function sendNameFeedback(
+  previewId: number,
+  hangul: string,
+  reason: "meaning" | "dislike"
+): Promise<NameApiOutcome<{ ok: true }>> {
+  return postJson<{ ok: true }>("/api/name/preview/feedback", { previewId, hangul, reason });
+}
+
+/** 미리보기 더보기(이미 보여준·삭제한 이름 제외하고 다음 20의 배수까지 채움). */
 export function loadMoreNamePreview(previewId: number): Promise<NameApiOutcome<NamePreviewResult>> {
   return postJson<NamePreviewResult>("/api/name/preview", { previewId });
 }

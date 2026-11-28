@@ -27,6 +27,11 @@ const ADMIN_SECTIONS = [
     title: "회원문의관리",
     description: "회원이 남긴 문의에 답변하거나, 필요 시 문의를 삭제합니다.",
   },
+  {
+    href: "/admin/name-feedback",
+    title: "이름 뜻 신고 관리",
+    description: "사용자가 \"뜻이 이상해요\"로 삭제한 이름을 모아 보고, 문제 한자를 불용문자로 등록합니다.",
+  },
 ];
 
 export default async function AdminHubPage() {

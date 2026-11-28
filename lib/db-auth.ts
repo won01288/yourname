@@ -243,6 +243,7 @@ export async function deleteUserAccount(userId: number): Promise<void> {
       { sql: `DELETE FROM naming_result WHERE user_id = ?`, args: [userId] },
       { sql: `DELETE FROM naming_preview WHERE user_id = ?`, args: [userId] },
       { sql: `DELETE FROM inquiry WHERE user_id = ?`, args: [userId] },
+      { sql: `DELETE FROM name_feedback WHERE user_id = ?`, args: [userId] },
       { sql: `DELETE FROM user WHERE id = ?`, args: [userId] },
     ],
     "write"

@@ -10,6 +10,7 @@ import AuthRequiredModal from "@/app/components/AuthRequiredModal";
 import PaymentRequiredModal from "@/app/components/PaymentRequiredModal";
 import {
   loadMoreNamePreview,
+  sendNameFeedback,
   startNamePreview,
   submitNaming,
   type NameApiResult,
@@ -208,6 +209,30 @@ export default function NamingWizardClient({
     }
     setPreview(outcome.data);
   }, [preview]);
+
+  // 이름 삭제(0.9) — 서버가 저장된 미리보기에서 빼고 피드백을 기록한 뒤에만 화면에서도 뺀다.
+  const handleRemoveName = useCallback(
+    async (hangul: string, reason: "meaning" | "dislike"): Promise<boolean> => {
+      if (!preview) return false;
+      setSelectError(null);
+      const outcome = await sendNameFeedback(preview.previewId, hangul, reason);
+      if (!outcome.ok) {
+        if (outcome.authRequired) {
+          setAuthNextPath(`/naming?preview=${preview.previewId}`);
+          setShowAuthModal(true);
+          return false;
+        }
+        setSelectError(outcome.error);
+        return false;
+      }
+      setPreview((current) =>
+        current ? { ...current, candidates: current.candidates.filter((c) => c.hangul !== hangul) } : current
+      );
+      setSelected((current) => current.filter((h) => h !== hangul));
+      return true;
+    },
+    [preview]
+  );
 
   const handleToggle = useCallback((hangul: string) => {
     setSelectError(null);
@@ -482,6 +507,7 @@ export default function NamingWizardClient({
           selected={selected}
           onToggle={handleToggle}
           onLoadMore={handleLoadMore}
+          onRemove={handleRemoveName}
           loadingMore={loadingMore}
           onSubmit={handleSubmitSelection}
           submitting={false}

@@ -165,6 +165,14 @@
 - **DB 마이그레이션 필요**: `scripts/db/migrate-add-naming-preview.js`(멱등)를 **배포 전에** 실제 Turso DB에 실행해야 한다 — 새 코드가 `naming_preview`·`naming_unit_price`를 참조하므로 마이그레이션 전에 배포되면 미리보기·결제가 실패한다.
 - **남은 갭**: 미리보기 생성 자체엔 rate limit이 없다(DB 조회·계산 비용만 들고 LLM 비용은 없음 — 문제가 생기면 그때 Vercel WAF 등으로 대응, 8.3). 마이페이지에 "레포트를 아직 안 받은 미리보기 목록"은 없다 — 레포트를 받은 뒤 그 결과 화면의 CTA로만 미리보기에 다시 들어갈 수 있다(30일 만료).
 
+### 0.9 미리보기 이름 삭제 + "뜻이 이상해요" 신고 → 관리자 불용문자 확정 (Phase 24, 2026.11.28)
+
+- **삭제**: 미리보기 타일에 마우스를 올리면 오른쪽 위에 붉은 삭제 버튼이 보인다(터치 기기는 항상 표시, 선택된 이름·레포트 받은 이름에는 없음). 누르면 "뜻이 이상해요"(`meaning`) / "마음에 안 들어요"(`dislike`) 중 하나를 고른다. `POST /api/name/preview/feedback`이 저장된 `naming_preview.candidates`에서 그 이름을 빼고 `name_feedback`(4.12)에 기록한다.
+- **사용자별 재추천 금지**: 사유와 무관하게 삭제한 이름(hangul)은 그 사용자의 이후 모든 미리보기(새 미리보기·더보기·과거 결과의 "더 추천받기")에서 `excludeHangul`로 제외된다(`_pipeline.ts getUserExcludedHangul`).
+- **더보기 = 다음 20의 배수까지 채움**: `loadMoreBatchSize(현재 개수)` — 20개 중 2개를 삭제해 18개면 22개를 더해 40개가 된다.
+- **관리자 확정**: `/admin/name-feedback`에서 모든 사용자의 `meaning` 신고를 한자별로 집계해 보고, 관리자가 한자 1자를 "불용문자 등록"하면 `hanja.is_forbidden=1`(`forbidden_reason`이 비어 있으면 "사용자 신고 — 관리자 확정")이 즉시 켜져 `getEligibleHanjaPool()`에서 빠지고, 그 한자가 든 미처리 신고는 처리 완료가 된다. 결정은 `hanja_admin_forbidden`에도 남아 `seed-hanja.js`로 hanja를 재적재해도 재적용된다(원본 `etc/nouse_hanja.csv` 파이프라인과는 별개 경로 — 3.4 큐레이션과 달리 사용자 신고 기반이다). 조치 없이 "문제없음(처리 완료)"으로 닫을 수도 있다. 되돌리기 UI는 없다.
+- **DB 마이그레이션 필요**: `scripts/db/migrate-add-name-feedback.js`(멱등)를 배포 전에 실행.
+
 ---
 
 ## 1. 기술 스택 (확정)
@@ -551,6 +559,15 @@ FK 제약 없음, `idx_inquiry_user_id` 인덱스만 둔다. 영구 보관(자�
 
 마이그레이션: `scripts/db/migrate-add-naming-preview.js`(두 테이블 CREATE + `naming_unit_price` 기본값 1,300원 시딩, 멱등). `schema.sql`도 함께 갱신했다.
 
+### 4.12 name_feedback / hanja_admin_forbidden (미리보기 이름 삭제, Phase 24 — 0.9 참고)
+
+| 테이블 | 컬럼 | 설명 |
+|---|---|---|
+| `name_feedback` | id, user_id, preview_id, hangul, gender, surname_hanja, hanja_chars, hanja_detail(JSON `[{char,hun,reading}]`), reason(`meaning`/`dislike`), resolved_at, created_at | 사용자가 삭제한 이름. 사유 무관 그 사용자의 재추천 제외 근거, `meaning`은 관리자 화면에 모인다. 회원 탈퇴 시 삭제. |
+| `hanja_admin_forbidden` | char(PK), reason, created_at | 관리자가 신고로 확정한 불용문자. `seed-hanja.js`가 적재 후 재적용한다. |
+
+마이그레이션: `scripts/db/migrate-add-name-feedback.js`(멱등). 코드: `lib/db-name-feedback.ts`, `app/api/name/preview/feedback/route.ts`, `app/admin/name-feedback/page.tsx`, `app/components/{NamePreviewSelector,ConfirmSubmitButton}.tsx`.
+
 ---
 
 ## 5. 개발 로드맵
@@ -575,6 +592,7 @@ FK 제약 없음, `idx_inquiry_user_id` 인덱스만 둔다. 영구 보관(자�
 - [x] **Phase 20 — 더 추천받기 전용 정액 가격(1~10개, 이름당 1,100원) (2026.8.7)**: 0.6 "더 추천받기 전용 가격 정책" 참고. 최초 결제(3/5/10 세트 절대가)와 별도로, "같은 사주로 더 추천받기"에 이름 1개당 1,100원 정액 + 1~10개 자유 선택을 도입했다. `lib/naming/config.ts`의 `CandidateCount` 타입을 `3|5|10`에서 `1~10` 전체로 넓히고(`CANDIDATE_COUNT_OPTIONS`는 최초 결제용으로 그대로 유지), `lib/payment/config.ts`에 `MORE_CANDIDATE_PRICE_PER_NAME`/`MORE_CANDIDATE_COUNT_MIN`/`MORE_CANDIDATE_COUNT_MAX`/`computeMorePrice()`를 신설했다. `app/api/payment/checkout`·`app/api/payment/discount-code/validate`·`app/api/name`(`isValidCandidateCount`) 세 곳 모두 요청에 `parentNamingResultId`가 있는지로 정액제/세트가를 분기하되, 클라이언트 주장을 그대로 믿지 않고 `resolveNamingSessionRootId`로 소유권을 서버가 다시 확인한다(최초 결제를 정액제로 위장하는 시도 차단). `InputForm.tsx`에 `MoreCandidateCountPicker`(±스테퍼) UI를 신설해 더 추천받기 모드에서 3/5/10 타일 대신 쓰고, `ResultsDashboard.tsx`/`SavedNamingList.tsx`의 CTA 노출 임계값도 "최소 결제 티어(3) 이상"에서 "1개 이상"으로 낮췄다. `payment_order.candidate_count`에 CHECK 제약이 없어 DB 마이그레이션은 필요 없었다. tsc·eslint(기존 스크립트 require-import 오류 외 신규 오류 없음)·전체 vitest(99개)·`next build` 통과 확인.
 - [x] **Phase 21~22 — 가족 조화 작명 서비스 (2026.8.16~17, 2026.11.28 숨김)**: `docs/archive/family-naming.md` 참고.
 - [x] **Phase 23 — 프리미엄 작명 "먼저 둘러보고, 고른 만큼 결제" (2026.11.28)**: 0.8·4.11 참고. 위저드 마지막 단계의 3/5/10 세트 선택을 없애고, 무료 미리보기(20개씩 + 더보기, LLM 미호출) → 최대 10개 선택 → 선택 개수 × 이름당 정액 결제 → 선택한 이름만 LLM 레포트로 바꿨다. 보여준 후보는 `naming_preview`에 저장해 레포트 단계에서 재생성하지 않는다(3.6.5 무작위 선택 때문에 재생성하면 다른 이름이 나올 수 있음). "같은 사주로 더 추천받기"(0.6)는 미리보기 목록으로 흡수했다. `candidates.ts`·`explain.ts`는 무수정.
+- [x] **Phase 24 — 미리보기 이름 삭제 + "뜻이 이상해요" 신고 관리 (2026.11.28)**: 0.9·4.12 참고. 타일 삭제(사유 2종) → 사용자별 재추천 제외, 더보기는 다음 20의 배수까지 채움, `/admin/name-feedback`에서 한자 1자를 불용문자로 확정.
 
 ---
 
