@@ -15,7 +15,7 @@ export default async function Nav() {
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 rounded-control text-[17px] font-semibold tracking-tight text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+          className="flex shrink-0 items-center gap-2 rounded-control text-title-sm font-semibold tracking-tight text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
         >
           {/* design.md 3.9 — "이름에 도장을 찍다"를 상징하는 도장(印) 모티프 로고. 원형 링에서
               살짝 회전한 사각 인장으로 교체(2026.8.7). */}
@@ -34,8 +34,8 @@ export default async function Nav() {
               href="/admin"
               className="flex min-h-11 flex-col items-center justify-center rounded-control px-2 text-center font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] sm:px-2.5"
             >
-              <span className="text-[11px] leading-[1.2] sm:hidden">관리자</span>
-              <span className="hidden text-[13px] sm:inline">관리자</span>
+              <span className="text-micro leading-[1.2] sm:hidden">관리자</span>
+              <span className="hidden text-body-sm sm:inline">관리자</span>
             </Link>
           )}
           {user ? (
@@ -44,11 +44,11 @@ export default async function Nav() {
                 href="/mypage"
                 className="flex min-h-11 flex-col items-center justify-center rounded-control px-2 text-center font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] sm:px-2.5"
               >
-                <span className="flex flex-col items-center text-[11px] leading-[1.2] sm:hidden">
+                <span className="flex flex-col items-center text-micro leading-[1.2] sm:hidden">
                   <span>마이</span>
                   <span>페이지</span>
                 </span>
-                <span className="hidden text-[13px] sm:inline">마이페이지</span>
+                <span className="hidden text-body-sm sm:inline">마이페이지</span>
               </Link>
               <LogoutButton />
             </>
@@ -56,13 +56,13 @@ export default async function Nav() {
             <>
               <Link
                 href="/login"
-                className="flex min-h-11 items-center rounded-control px-2.5 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+                className="flex min-h-11 items-center rounded-control px-2.5 text-body-sm font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
               >
                 로그인
               </Link>
               <Link
                 href="/signup"
-                className="flex min-h-11 items-center rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-3 text-[13px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+                className="flex min-h-11 items-center rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-3 text-body-sm font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
               >
                 회원가입
               </Link>

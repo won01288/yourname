@@ -249,26 +249,25 @@ export default function PaymentCheckoutButton({
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+        className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
       >
         {status === "creating" && (isFree ? "처리 중…" : "결제 준비 중…")}
         {status === "waiting" && "결제 확인 중…"}
         {(status === "idle" || status === "error" || status === "timeout") && (isFree ? "무료로 진행하기" : "결제하기")}
       </button>
       {status === "waiting" && (
-        <p className="text-[12px] leading-5 text-text-secondary">
-          결제창에서 결제를 완료하면 자동으로 다음 단계로 진행됩니다. 창을 닫지 말고 잠시 기다려 주세요.
+        <p className="text-caption leading-5 text-text-secondary">
+          결제를 마치면 자동으로 진행돼요. 창을 닫지 말고 기다려 주세요.
         </p>
       )}
       {status === "timeout" && (
-        <p className="text-[12px] leading-5 text-[var(--status-alert)]">
-          결제 확인이 지연되고 있습니다. 결제를 완료하셨다면 페이지를 새로고침해 확인해 주세요.
-          가상계좌를 선택하신 경우 입금 완료까지 시간이 걸려 자동으로 반영되지 않을 수 있습니다 —
-          입금 후 잠시 뒤 다시 접속해 확인해 주세요.
+        <p className="text-caption leading-5 text-[var(--status-alert)]">
+          결제 확인이 늦어지고 있어요. 결제하셨다면 새로고침해 주세요.
+          가상계좌는 입금 후 다시 접속하면 반영돼요.
         </p>
       )}
       {status === "error" && errorMessage && (
-        <p role="alert" className="text-[12px] leading-5 text-[var(--status-alert)]">
+        <p role="alert" className="text-caption leading-5 text-[var(--status-alert)]">
           {errorMessage}
         </p>
       )}
@@ -277,7 +276,7 @@ export default function PaymentCheckoutButton({
         type="button"
         onClick={handleCancelClick}
         disabled={status === "creating" || cancelling}
-        className="w-full rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+        className="w-full rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
       >
         취소
       </button>
@@ -285,15 +284,15 @@ export default function PaymentCheckoutButton({
       {confirmingCancel && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-sm rounded-card border border-border bg-[var(--glass-bg)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--glass-blur)] sm:p-8">
-            <h2 className="mb-2 text-[16px] font-semibold text-text-primary">결제 요청도 취소됩니다</h2>
-            <p className="mb-5 text-[13px] leading-6 text-text-secondary">
-              휴대폰으로 간 결제 승인 요청이 아직 유효합니다. 지금 취소하면 그 요청도 함께 무효화되어
-              나중에 승인해도 결제가 진행되지 않습니다. 정말로 취소하시겠습니까?
+            <h2 className="mb-2 text-title-sm font-semibold text-text-primary">결제 요청도 취소됩니다</h2>
+            <p className="mb-5 text-body-sm leading-6 text-text-secondary">
+              휴대폰으로 간 결제 승인 요청도 함께 취소돼요.
+              <br /> 정말 취소할까요?
             </p>
             {cancelError && (
               <p
                 role="alert"
-                className="mb-5 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-[13px] leading-5 text-[var(--status-alert)]"
+                className="mb-5 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-body-sm leading-5 text-[var(--status-alert)]"
               >
                 {cancelError}
               </p>
@@ -303,7 +302,7 @@ export default function PaymentCheckoutButton({
                 type="button"
                 onClick={() => setConfirmingCancel(false)}
                 disabled={cancelling}
-                className="flex-1 rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                className="flex-1 rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
               >
                 계속 결제하기
               </button>
@@ -311,7 +310,7 @@ export default function PaymentCheckoutButton({
                 type="button"
                 onClick={handleCancelConfirmed}
                 disabled={cancelling}
-                className="flex-1 rounded-control bg-[var(--status-alert)] px-4 py-3 text-[14px] font-medium text-white transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                className="flex-1 rounded-control bg-[var(--status-alert)] px-4 py-3 text-body font-medium text-white transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
               >
                 {cancelling ? "취소 처리 중…" : "취소하기"}
               </button>

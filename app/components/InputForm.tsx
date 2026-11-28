@@ -166,7 +166,7 @@ export default function InputForm({
           {STEP_LABELS.map((label, i) => (
             <Fragment key={label}>
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-pill text-[11px] font-bold transition-colors ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-pill text-micro font-bold transition-colors ${
                   i <= step ? "bg-brand-600 text-white" : "bg-surface-muted text-text-secondary"
                 }`}
               >
@@ -182,19 +182,19 @@ export default function InputForm({
             </Fragment>
           ))}
         </div>
-        <p className="mb-6 text-[13px] font-medium text-text-secondary">{STEP_LABELS[step]}</p>
+        <p className="mb-6 text-body-sm font-medium text-text-secondary">{STEP_LABELS[step]}</p>
 
         {step === 0 && (
           <div className="flex flex-col gap-4">
             <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-text-primary">성별</label>
+              <label className="mb-1.5 block text-body-sm font-medium text-text-primary">성별</label>
               <div className="flex gap-2">
                 {(["F", "M"] as const).map((g) => (
                   <button
                     key={g}
                     type="button"
                     onClick={() => setGender(g)}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-control border px-3.5 py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-control border px-3.5 py-3 text-body font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
                       gender === g
                         ? "border-brand-600 bg-brand-50 text-brand-800"
                         : "border-border bg-surface text-text-secondary hover:bg-surface-muted"
@@ -215,7 +215,7 @@ export default function InputForm({
             </div>
 
             <div>
-              <label htmlFor="surname" className="mb-1.5 block text-[13px] font-medium text-text-primary">
+              <label htmlFor="surname" className="mb-1.5 block text-body-sm font-medium text-text-primary">
                 한글 성씨
               </label>
               <input
@@ -228,29 +228,29 @@ export default function InputForm({
                 }}
                 placeholder="예: 김"
                 maxLength={2}
-                className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+                className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
               />
               {surnameCheckStatus === "checking" && (
-                <p className="mt-1.5 text-[12px] text-text-secondary">확인 중…</p>
+                <p className="mt-1.5 text-caption text-text-secondary">확인 중…</p>
               )}
               {surnameCheckStatus === "invalid" && (
-                <p role="alert" className="mt-1.5 text-[12px] text-[var(--status-alert)]">
+                <p role="alert" className="mt-1.5 text-caption text-[var(--status-alert)]">
                   등록되지 않은 성씨입니다. 다른 성씨를 입력해 주세요.
                 </p>
               )}
               {surnameCheckStatus === "error" && (
-                <p role="alert" className="mt-1.5 text-[12px] text-[var(--status-alert)]">
+                <p role="alert" className="mt-1.5 text-caption text-[var(--status-alert)]">
                   성씨 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.
                 </p>
               )}
               {surnameCheckStatus === "valid" && hanjaOptions && hanjaOptions.length <= 1 && (
-                <p className="mt-1.5 text-[12px] text-brand-600">사용 가능한 성씨입니다.</p>
+                <p className="mt-1.5 text-caption text-brand-600">사용 가능한 성씨입니다.</p>
               )}
             </div>
 
             {hanjaOptions && hanjaOptions.length > 1 && (
               <div>
-                <label className="mb-1.5 block text-[13px] font-medium text-text-primary">
+                <label className="mb-1.5 block text-body-sm font-medium text-text-primary">
                   성씨 한자를 선택해 주세요
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -259,7 +259,7 @@ export default function InputForm({
                       key={hanja}
                       type="button"
                       onClick={() => setSurnameHanja(hanja)}
-                      className={`rounded-control border px-3.5 py-3 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+                      className={`rounded-control border px-3.5 py-3 text-body-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
                         surnameHanja === hanja
                           ? "border-brand-600 bg-brand-50 text-brand-800"
                           : "border-border bg-surface text-text-primary hover:bg-surface-muted"
@@ -303,7 +303,7 @@ export default function InputForm({
 
         {step === 3 && summaryPayload && (
           <div className="flex flex-col gap-4">
-            <dl className="flex flex-col gap-2 rounded-control border border-border bg-surface-muted px-4 py-3.5 text-[14px]">
+            <dl className="flex flex-col gap-2 rounded-control border border-border bg-surface-muted px-4 py-3.5 text-body">
               <div className="flex justify-between gap-3">
                 <dt className="text-text-secondary">성씨 · 성별</dt>
                 <dd className="font-medium text-text-primary">
@@ -329,16 +329,16 @@ export default function InputForm({
                 </dd>
               </div>
             </dl>
-            <p className="text-[13px] leading-6 text-text-secondary">
-              사주에 맞는 이름 20개를 먼저 무료로 보여드려요. 마음에 드는 이름만 골라 작명 레포트를 받을 수
-              있고, 레포트는 고른 이름 수만큼만 결제됩니다.
+            <p className="text-body-sm leading-6 text-text-secondary">
+              이름 20개를 무료로 먼저 보여드려요.
+              <br /> 레포트는 고른 이름만큼만 결제해요.
             </p>
           </div>
         )}
 
         {errorMessage && (
           <div className="mt-4 flex flex-col gap-2 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5">
-            <p role="alert" className="text-[13px] leading-5 text-[var(--status-alert)]">
+            <p role="alert" className="text-body-sm leading-5 text-[var(--status-alert)]">
               {errorMessage}
             </p>
             {/* 해설 생성(LLM) 호출은 Anthropic 서버 쪽 순간적 오류로도 실패할 수 있음이 확인돼(2026.7.30),
@@ -346,7 +346,7 @@ export default function InputForm({
             <button
               type="button"
               onClick={handleSubmit}
-              className="self-start rounded-control border border-[var(--status-alert)] px-3 py-1.5 text-[12px] font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_18%,transparent)]"
+              className="self-start rounded-control border border-[var(--status-alert)] px-3 py-1.5 text-caption font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_18%,transparent)]"
             >
               다시 시도
             </button>
@@ -360,7 +360,7 @@ export default function InputForm({
             <button
               type="button"
               onClick={goBack}
-              className="rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               이전
             </button>
@@ -370,7 +370,7 @@ export default function InputForm({
               type="button"
               disabled={step === 0 ? !step1Valid : step === 1 ? !step2Valid : !step3Valid}
               onClick={goNext}
-              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               다음
             </button>
@@ -379,7 +379,7 @@ export default function InputForm({
               type="button"
               disabled={submitting}
               onClick={handleSubmit}
-              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               {submitting ? "이름 찾는 중…" : "이름 추천 미리보기"}
             </button>
@@ -416,7 +416,7 @@ export function MoreCandidateCountPicker({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[13px] leading-6 text-text-secondary">
+      <p className="text-body-sm leading-6 text-text-secondary">
         이미 추천된 이름은 제외하고, 이름 1개당 {pricePerName.toLocaleString("ko-KR")}원으로 최대{" "}
         {maxSelectable}개까지 더 받을 수 있어요.
       </p>
@@ -427,7 +427,7 @@ export function MoreCandidateCountPicker({
           onClick={() => onChange(Math.max(MORE_CANDIDATE_COUNT_MIN, candidateCount - 1) as CandidateCount)}
           disabled={candidateCount <= MORE_CANDIDATE_COUNT_MIN}
           aria-label="개수 줄이기"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border text-[18px] font-semibold text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border text-title font-semibold text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
           −
         </button>
@@ -437,18 +437,18 @@ export function MoreCandidateCountPicker({
           onClick={() => onChange(Math.min(maxSelectable, candidateCount + 1) as CandidateCount)}
           disabled={candidateCount >= maxSelectable}
           aria-label="개수 늘리기"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border text-[18px] font-semibold text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border text-title font-semibold text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
           +
         </button>
       </div>
 
       {isFreeAdminTier ? (
-        <p className="text-center text-[14px] font-semibold text-brand-600">무료(관리자 테스트)</p>
+        <p className="text-center text-body font-semibold text-brand-600">무료(관리자 테스트)</p>
       ) : (
-        <p className="text-center text-[16px] font-semibold text-text-primary">
+        <p className="text-center text-title-sm font-semibold text-text-primary">
           {price.toLocaleString("ko-KR")}원
-          <span className="ml-1.5 text-[12px] font-normal text-text-secondary">
+          <span className="ml-1.5 text-caption font-normal text-text-secondary">
             (이름당 {pricePerName.toLocaleString("ko-KR")}원)
           </span>
         </p>

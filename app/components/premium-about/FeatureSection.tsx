@@ -18,9 +18,9 @@ export default function FeatureSection({ index, title, description, tone = "page
     <section className={tone === "muted" ? "bg-surface-muted py-14" : "py-14"}>
       <div className="mx-auto w-full max-w-3xl px-6">
         <div className="mb-6 max-w-xl">
-          <span className="text-[13px] font-semibold tracking-wide text-brand-600">{index}</span>
-          <h3 className="mt-2 text-[22px] font-bold leading-snug text-text-primary">{title}</h3>
-          <p className="mt-3 text-[14px] leading-7 text-text-secondary">{description}</p>
+          <span className="text-body-sm font-semibold tracking-wide text-brand-600">{index}</span>
+          <h3 className="mt-2 text-title-lg font-bold leading-snug text-text-primary">{title}</h3>
+          <p className="mt-3 text-body leading-7 text-text-secondary">{description}</p>
         </div>
         {children}
       </div>

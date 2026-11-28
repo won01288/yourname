@@ -63,8 +63,8 @@ export default async function FamilyAboutPage() {
       />
 
       <section className="mx-auto w-full max-w-2xl px-6 text-center">
-        <h2 className="text-[20px] font-bold text-text-primary">일반 프리미엄 작명과 무엇이 다른가요</h2>
-        <p className="mt-2 text-[13px] leading-6 text-text-secondary">
+        <h2 className="text-title font-bold text-text-primary">일반 프리미엄 작명과 무엇이 다른가요</h2>
+        <p className="mt-2 text-body-sm leading-6 text-text-secondary">
           자녀 1명의 사주만 분석하는{" "}
           <Link href="/naming/about" className="font-medium text-brand-600 hover:underline">
             프리미엄 작명
@@ -94,7 +94,7 @@ export default async function FamilyAboutPage() {
               { label: "엄마", manseryeok: SAMPLE_MOTHER_MANSERYEOK },
             ]}
           />
-          <p className="mt-3 text-[11px] text-text-secondary">
+          <p className="mt-3 text-micro text-text-secondary">
             {SAMPLE_CHILD_BIRTH_LINE} · {SAMPLE_FATHER_BIRTH_LINE} · {SAMPLE_MOTHER_BIRTH_LINE}
           </p>
         </ScreenFrame>
@@ -119,7 +119,7 @@ export default async function FamilyAboutPage() {
             dayStem={SAMPLE_CHILD_SAJU.day.stem}
             label="가족"
           />
-          <p className="mt-4 text-[13px] leading-6 text-text-primary">{SAMPLE_FAMILY_REPORT.familySummary}</p>
+          <p className="mt-4 text-body-sm leading-6 text-text-primary">{SAMPLE_FAMILY_REPORT.familySummary}</p>
         </ScreenFrame>
       </FeatureSection>
 
@@ -162,21 +162,21 @@ export default async function FamilyAboutPage() {
 
       <section className="mx-auto mt-4 w-full max-w-2xl px-6 text-center">
         <div className="rounded-card border border-brand-600 bg-gradient-to-br from-brand-50 to-surface p-8 shadow-[var(--shadow-brand-glow)] sm:p-10">
-          <h2 className="text-[20px] font-bold text-text-primary">이제 우리 가족 사주로 확인해 보세요</h2>
-          <p className="mt-2 text-[14px] leading-6 text-text-secondary">
+          <h2 className="text-title font-bold text-text-primary">이제 우리 가족 사주로 확인해 보세요</h2>
+          <p className="mt-2 text-body leading-6 text-text-secondary">
             자녀·아빠·엄마 세 사람의 생년월일시와 자녀 성씨만 입력하면 리포트가 완성됩니다.
           </p>
           <div className="mt-6 flex flex-col items-center gap-2.5 sm:flex-row sm:justify-center">
             <Link
               href="/family-naming"
-              className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-6 text-[14px] font-semibold text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] sm:w-auto"
+              className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-6 text-body font-semibold text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] sm:w-auto"
             >
               가족 조화 프리미엄 작명 시작하기
               <span aria-hidden="true">→</span>
             </Link>
             <Link
               href="/naming/about"
-              className="flex min-h-11 w-full items-center justify-center rounded-control border border-border bg-surface px-6 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] sm:w-auto"
+              className="flex min-h-11 w-full items-center justify-center rounded-control border border-border bg-surface px-6 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)] sm:w-auto"
             >
               자녀 1인 프리미엄 작명 보기
             </Link>

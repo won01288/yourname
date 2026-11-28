@@ -494,8 +494,8 @@ export default function NamingWizardClient({
             className="h-8 w-8 animate-spin rounded-full border-2 border-brand-400 border-t-transparent"
             aria-hidden="true"
           />
-          <p className="text-[15px] font-medium text-text-primary">사주를 분석해 어울리는 이름을 찾고 있어요</p>
-          <p className="text-[13px] text-text-secondary">보통 몇 초면 끝나요.</p>
+          <p className="text-body-lg font-medium text-text-primary">사주를 분석해 어울리는 이름을 찾고 있어요</p>
+          <p className="text-body-sm text-text-secondary">보통 몇 초면 끝나요.</p>
         </div>
       )}
 

@@ -31,10 +31,10 @@ export default async function AdminScoreDetailPage({ params }: { params: Promise
   return (
     <main className="flex flex-1 flex-col">
       <div className="mx-auto w-full max-w-3xl px-6 pt-6">
-        <Link href="/admin/users" className="text-[13px] font-medium text-brand-600 hover:underline">
+        <Link href="/admin/users" className="text-body-sm font-medium text-brand-600 hover:underline">
           ← 회원관리로
         </Link>
-        <p className="mt-2 text-[12px] text-text-secondary">관리자 열람 · 회원 #{row.userId}의 결과입니다.</p>
+        <p className="mt-2 text-caption text-text-secondary">관리자 열람 · 회원 #{row.userId}의 결과입니다.</p>
       </div>
       <AdminScoreDetailClient data={data} requestPayload={requestPayload} />
     </main>

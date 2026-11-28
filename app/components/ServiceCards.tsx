@@ -87,7 +87,7 @@ function ServiceCard({
       <div className="flex items-start justify-between">
         <ServiceIcon icon={icon} badgeTone={badgeTone} />
         <span
-          className={`rounded-pill px-2.5 py-1 text-[11px] font-semibold ${
+          className={`rounded-pill px-2.5 py-1 text-micro font-semibold ${
             badgeTone === "premium" ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-800"
           }`}
         >
@@ -95,13 +95,13 @@ function ServiceCard({
         </span>
       </div>
 
-      <h2 className="mt-5 text-[20px] font-bold text-text-primary">{title}</h2>
-      <p className="mt-2.5 flex-1 text-[13px] leading-6 text-text-secondary">{description}</p>
+      <h2 className="mt-5 text-title font-bold text-text-primary">{title}</h2>
+      <p className="mt-2.5 flex-1 text-body-sm leading-6 text-text-secondary">{description}</p>
 
       <div className="mt-6 flex flex-wrap items-center gap-2.5">
         <Link
           href={href}
-          className={`flex min-h-11 w-fit items-center gap-1.5 rounded-control px-4 text-[14px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+          className={`flex min-h-11 w-fit items-center gap-1.5 rounded-control px-4 text-body font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
             badgeTone === "premium"
               ? "bg-gradient-to-r from-brand-400 to-brand-600 text-white shadow-[var(--shadow-brand-glow)] hover:brightness-105"
               : "bg-brand-50 text-brand-800 hover:bg-brand-100"
@@ -118,7 +118,7 @@ function ServiceCard({
         {secondaryHref && secondaryCta && (
           <Link
             href={secondaryHref}
-            className="flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-[14px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-body font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             {secondaryCta}
           </Link>
@@ -142,11 +142,11 @@ export default function ServiceCards() {
         }}
       />
       <div className="mx-auto w-full max-w-3xl px-6 text-center sm:text-left">
-        <p className="flex items-center justify-center gap-2 text-[12.5px] font-bold tracking-wide text-brand-600 sm:justify-start">
+        <p className="flex items-center justify-center gap-2 text-caption font-bold tracking-wide text-brand-600 sm:justify-start">
           <span aria-hidden="true" className="h-[2px] w-[18px] bg-brand-600" />
           서비스 선택
         </p>
-        <h2 className="mt-3 text-[28px] font-extrabold leading-tight tracking-tight text-text-primary sm:text-[36px]">
+        <h2 className="mt-3 text-display-sm font-extrabold leading-tight tracking-tight text-text-primary sm:text-display">
           지금 필요한 만큼만 시작하세요
         </h2>
       </div>
@@ -157,7 +157,7 @@ export default function ServiceCards() {
           badgeTone="free"
           icon="score"
           title="무료 이름 점수 확인"
-          description="이미 지어진 이름의 한자를 입력하면, 발음오행·수리사격·자원오행·음양 배열을 계산해 점수와 근거를 바로 알려드립니다."
+          description="지금 이름을 입력하면 작명법 기준 점수와 근거를 바로 알려드려요."
           cta="점수 확인하기"
         />
         <ServiceCard
@@ -166,7 +166,7 @@ export default function ServiceCards() {
           badgeTone="premium"
           icon="naming"
           title="스마트 작명"
-          description="생년월일시로 사주를 분석해 용신을 도출하고, 조건에 맞는 이름 후보와 전문가 수준의 상세 해설 리포트를 받아보세요."
+          description="사주에 맞는 이름을 무료로 둘러보고, 마음에 드는 이름만 골라 해설 레포트를 받으세요."
           cta="작명 시작하기"
           secondaryHref="/naming/about"
           secondaryCta="상품 안내"

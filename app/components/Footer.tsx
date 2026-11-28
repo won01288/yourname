@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto w-full max-w-5xl px-4 py-8 text-[12px] leading-6 text-text-secondary sm:px-6">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 text-caption leading-6 text-text-secondary sm:px-6">
         <nav className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/terms" className="hover:text-text-primary hover:underline">
             이용약관

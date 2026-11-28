@@ -56,11 +56,11 @@ export default function HanjaSearchPicker({ label, selected, onSelect, onClear }
   if (selected) {
     return (
       <div>
-        <label className="mb-1.5 block text-[13px] font-medium text-text-primary">{label}</label>
+        <label className="mb-1.5 block text-body-sm font-medium text-text-primary">{label}</label>
         <div className="flex items-center justify-between rounded-control border border-brand-600 bg-brand-50 px-3.5 py-2.5">
           <div className="flex items-center gap-2">
-            <span className="text-[20px] font-semibold text-text-primary">{selected.hanja.char}</span>
-            <span className="text-[13px] text-text-secondary">
+            <span className="text-title font-semibold text-text-primary">{selected.hanja.char}</span>
+            <span className="text-body-sm text-text-secondary">
               {selected.hanja.hun ? `${selected.hanja.hun} ${selected.hangul}` : selected.hangul}
             </span>
             {selected.hanja.element && <ElementBadge element={selected.hanja.element} compact />}
@@ -68,7 +68,7 @@ export default function HanjaSearchPicker({ label, selected, onSelect, onClear }
           <button
             type="button"
             onClick={onClear}
-            className="rounded-control px-1.5 py-1 text-[12px] font-medium text-brand-600 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="rounded-control px-1.5 py-1 text-caption font-medium text-brand-600 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             다시 찾기
           </button>
@@ -79,7 +79,7 @@ export default function HanjaSearchPicker({ label, selected, onSelect, onClear }
 
   return (
     <div>
-      <label className="mb-1.5 block text-[13px] font-medium text-text-primary">{label}</label>
+      <label className="mb-1.5 block text-body-sm font-medium text-text-primary">{label}</label>
       <div className="flex gap-2">
         <input
           type="text"
@@ -93,20 +93,20 @@ export default function HanjaSearchPicker({ label, selected, onSelect, onClear }
           }}
           placeholder="한글 음 입력 (예: 서)"
           maxLength={1}
-          className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+          className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
         />
         <button
           type="button"
           onClick={handleSearch}
           disabled={loading}
-          className="shrink-0 rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+          className="shrink-0 rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
           {loading ? "검색 중…" : "찾기"}
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="mt-2 text-[12px] text-[var(--status-alert)]">
+        <p role="alert" className="mt-2 text-caption text-[var(--status-alert)]">
           {error}
         </p>
       )}
@@ -114,7 +114,7 @@ export default function HanjaSearchPicker({ label, selected, onSelect, onClear }
       {results && (
         <div className="mt-3">
           {results.length === 0 ? (
-            <p className="rounded-control border border-border bg-surface-muted p-3.5 text-[13px] text-text-secondary">
+            <p className="rounded-control border border-border bg-surface-muted p-3.5 text-body-sm text-text-secondary">
               이 음으로 등록된 한자를 찾지 못했습니다.
             </p>
           ) : (
@@ -126,17 +126,17 @@ export default function HanjaSearchPicker({ label, selected, onSelect, onClear }
                   onClick={() => onSelect({ hangul: searchedReading, hanja: h })}
                   className="flex items-center gap-3 rounded-control border border-border bg-surface-muted px-3.5 py-3 text-left transition-colors hover:border-brand-400 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-surface text-[22px] font-semibold text-text-primary">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-surface text-title-lg font-semibold text-text-primary">
                     {h.char}
                   </span>
                   <span className="flex-1">
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[13px] font-medium text-text-primary">
+                      <span className="text-body-sm font-medium text-text-primary">
                         {/* 한자에 음이 여럿이어도(예: 員=운/원) 실제로 검색한 음을 표시한다 —
                             readings[0]은 검색과 무관한 대표음일 수 있다. */}
                         {h.hun ? `${h.hun} ${searchedReading}` : searchedReading}
                       </span>
-                      <span className="text-[12px] text-text-secondary">원획 {h.strokeOriginal}획</span>
+                      <span className="text-caption text-text-secondary">원획 {h.strokeOriginal}획</span>
                       {h.element && <ElementBadge element={h.element} compact />}
                     </span>
                     {(!h.isNameAllowed || h.isForbidden) && (

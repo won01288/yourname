@@ -67,8 +67,8 @@ export default function InquiryPageClient({ items: initialItems }: InquiryPageCl
         className="relative rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8"
       >
         <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-        <h2 className="mb-1 text-[16px] font-semibold text-text-primary">문의하기</h2>
-        <p className="mb-4 text-[13px] leading-6 text-text-secondary">
+        <h2 className="mb-1 text-title-sm font-semibold text-text-primary">문의하기</h2>
+        <p className="mb-4 text-body-sm leading-6 text-text-secondary">
           작성하신 문의는 다른 회원에게 공개되지 않으며, 영업일 기준 1~3일 내에 답변드립니다.
         </p>
 
@@ -79,16 +79,16 @@ export default function InquiryPageClient({ items: initialItems }: InquiryPageCl
           rows={5}
           required
           placeholder="문의하실 내용을 입력해 주세요."
-          className="w-full resize-none rounded-control border border-border bg-surface px-3.5 py-2.5 text-[14px] leading-6 text-text-primary outline-none transition-colors focus:border-brand-400"
+          className="w-full resize-none rounded-control border border-border bg-surface px-3.5 py-2.5 text-body leading-6 text-text-primary outline-none transition-colors focus:border-brand-400"
         />
         <div className="mt-1 flex items-center justify-between">
-          <span className="text-[12px] text-text-secondary">
+          <span className="text-caption text-text-secondary">
             {content.length}/{MAX_CONTENT_LENGTH}자
           </span>
         </div>
 
         {errorMessage && (
-          <p role="alert" className="mt-3 text-[13px] text-[var(--status-alert)]">
+          <p role="alert" className="mt-3 text-body-sm text-[var(--status-alert)]">
             {errorMessage}
           </p>
         )}
@@ -96,7 +96,7 @@ export default function InquiryPageClient({ items: initialItems }: InquiryPageCl
         <button
           type="submit"
           disabled={submitting || content.trim().length === 0}
-          className="mt-4 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+          className="mt-4 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
           {submitting ? "등록 중…" : "문의 등록"}
         </button>
@@ -104,10 +104,10 @@ export default function InquiryPageClient({ items: initialItems }: InquiryPageCl
 
       <div className="relative rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
         <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-        <h2 className="mb-4 text-[16px] font-semibold text-text-primary">내 문의 내역</h2>
+        <h2 className="mb-4 text-title-sm font-semibold text-text-primary">내 문의 내역</h2>
 
         {items.length === 0 ? (
-          <p className="rounded-control border border-border bg-surface-muted p-4 text-[13px] text-text-secondary">
+          <p className="rounded-control border border-border bg-surface-muted p-4 text-body-sm text-text-secondary">
             등록한 문의가 없습니다.
           </p>
         ) : (
@@ -118,7 +118,7 @@ export default function InquiryPageClient({ items: initialItems }: InquiryPageCl
                 <div key={item.id} className="rounded-control border border-border bg-surface-muted p-4">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <span
-                      className={`rounded-control px-2 py-0.5 text-[11px] font-medium ${
+                      className={`rounded-control px-2 py-0.5 text-micro font-medium ${
                         answered
                           ? "bg-brand-50 text-brand-800"
                           : "border border-border bg-surface text-text-secondary"
@@ -126,16 +126,16 @@ export default function InquiryPageClient({ items: initialItems }: InquiryPageCl
                     >
                       {answered ? "답변완료" : "답변대기"}
                     </span>
-                    <span className="text-[12px] text-text-secondary">{formatDate(item.createdAt)}</span>
+                    <span className="text-caption text-text-secondary">{formatDate(item.createdAt)}</span>
                   </div>
-                  <p className="whitespace-pre-wrap text-[14px] leading-6 text-text-primary">{item.content}</p>
+                  <p className="whitespace-pre-wrap text-body leading-6 text-text-primary">{item.content}</p>
 
                   {answered && (
                     <div className="mt-3 rounded-control border border-border bg-surface p-3">
-                      <p className="mb-1 text-[12px] font-medium text-text-secondary">
+                      <p className="mb-1 text-caption font-medium text-text-secondary">
                         관리자 답변 · {item.answeredAt ? formatDate(item.answeredAt) : ""}
                       </p>
-                      <p className="whitespace-pre-wrap text-[14px] leading-6 text-text-primary">{item.answer}</p>
+                      <p className="whitespace-pre-wrap text-body leading-6 text-text-primary">{item.answer}</p>
                     </div>
                   )}
                 </div>

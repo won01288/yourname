@@ -129,8 +129,8 @@ export default function LoadingStages({
         </p>
 
         <div className="mb-6 text-center">
-          <h2 className="text-[17px] font-semibold text-text-primary">결과를 준비하고 있어요</h2>
-          <p className="mt-1 text-[13px] text-text-secondary">실제 계산 과정을 그대로 보여드릴게요</p>
+          <h2 className="text-title-sm font-semibold text-text-primary">결과를 준비하고 있어요</h2>
+          <p className="mt-1 text-body-sm text-text-secondary">실제 계산 과정을 그대로 보여드릴게요</p>
         </div>
 
         <div className="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
@@ -150,7 +150,7 @@ export default function LoadingStages({
                     <span className="absolute h-full w-full animate-ping rounded-full bg-brand-400 opacity-50" />
                   )}
                   <span
-                    className={`relative flex h-5 w-5 items-center justify-center rounded-full border text-[11px] transition-colors ${
+                    className={`relative flex h-5 w-5 items-center justify-center rounded-full border text-micro transition-colors ${
                       state === "done"
                         ? "border-brand-600 bg-brand-600 text-white"
                         : state === "active"
@@ -162,7 +162,7 @@ export default function LoadingStages({
                   </span>
                 </span>
                 <span
-                  className={`text-[14px] transition-colors ${
+                  className={`text-body transition-colors ${
                     state === "pending" ? "text-text-secondary" : "text-text-primary"
                   } ${state === "active" ? "font-medium" : ""}`}
                 >
@@ -181,7 +181,7 @@ export default function LoadingStages({
             className="mt-5 rounded-control border border-border bg-[color-mix(in_srgb,var(--brand-400)_8%,var(--bg-surface))] px-3.5 py-3 text-center"
             aria-live="polite"
           >
-            <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[12px] text-text-secondary">
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-caption text-text-secondary">
               <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
                 <svg
                   width="13"
@@ -203,7 +203,7 @@ export default function LoadingStages({
               </span>
               <span>{estimateWaitLabel(candidateCount)}</span>
             </p>
-            <p key={hintIndex} className="animate-accordion-in mt-1.5 text-[12px] text-text-secondary/80">
+            <p key={hintIndex} className="animate-accordion-in mt-1.5 text-caption text-text-secondary/80">
               {FINAL_STAGE_HINTS[hintIndex]}
             </p>
           </div>

@@ -14,14 +14,14 @@ const PILLAR_KEYS: Array<keyof Pick<Manseryeok, "hour" | "day" | "month" | "year
 function PillarColumn({ pillar }: { pillar: ManseryeokPillar }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-1.5 sm:gap-2">
-      <p className="truncate text-[11px] font-semibold text-text-secondary sm:text-[11px]">{pillar.label}</p>
+      <p className="truncate text-micro font-semibold text-text-secondary sm:text-micro">{pillar.label}</p>
 
       <div
         className="w-full rounded-control py-2 text-center sm:py-3"
         style={elementTintStyle(pillar.stem.element)}
       >
         <p className="text-[24px] font-bold leading-none sm:text-[26px]">{pillar.stem.hanja}</p>
-        <p className="mt-1.5 truncate px-0.5 text-[11px] font-medium opacity-80 sm:mt-2 sm:text-[12px]">
+        <p className="mt-1.5 truncate px-0.5 text-micro font-medium opacity-80 sm:mt-2 sm:text-caption">
           {pillar.stem.reading} · {pillar.stem.tenGod}
         </p>
       </div>
@@ -36,7 +36,7 @@ function PillarColumn({ pillar }: { pillar: ManseryeokPillar }) {
           </span>
         )}
         <p className="text-[24px] font-bold leading-none sm:text-[26px]">{pillar.branch.hanja}</p>
-        <p className="mt-1.5 truncate px-0.5 text-[11px] font-medium opacity-80 sm:mt-2 sm:text-[12px]">
+        <p className="mt-1.5 truncate px-0.5 text-micro font-medium opacity-80 sm:mt-2 sm:text-caption">
           {pillar.branch.reading} · {pillar.branch.tenGod}
         </p>
       </div>
@@ -45,7 +45,7 @@ function PillarColumn({ pillar }: { pillar: ManseryeokPillar }) {
         {pillar.hiddenStems.map((h) => (
           <p
             key={h.stem}
-            className={`truncate text-center text-[11px] leading-5 sm:text-[12px] ${
+            className={`truncate text-center text-micro leading-5 sm:text-caption ${
               h.isMain ? "font-bold text-[var(--gold-deep)]" : "text-text-secondary"
             }`}
           >
@@ -66,7 +66,7 @@ export default function ManseryeokTable({ manseryeok, label }: ManseryeokTablePr
     <section className="relative mb-8 rounded-card border border-border bg-surface p-4 shadow-[var(--shadow-elevated)] sm:p-8">
       {/* design.md 4장 — 핵심 카드 상단 액센트 바 */}
       <div className="-mx-4 -mt-4 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-      <h2 className="mb-5 text-[16px] font-semibold text-text-primary">{label ? `${label} 만세력` : "만세력"}</h2>
+      <h2 className="mb-5 text-title-sm font-semibold text-text-primary">{label ? `${label} 만세력` : "만세력"}</h2>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-2">
         {PILLAR_KEYS.map((key) => (
           <PillarColumn key={key} pillar={manseryeok[key]} />

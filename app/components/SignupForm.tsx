@@ -63,11 +63,11 @@ export default function SignupForm({ next }: SignupFormProps) {
         className="relative rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8"
       >
         <div className="-mx-6 -mt-6 mb-7 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-        <h1 className="mb-6 text-[18px] font-semibold text-text-primary">회원가입</h1>
+        <h1 className="mb-6 text-title font-semibold text-text-primary">회원가입</h1>
 
         <div className="flex flex-col gap-4">
           <div>
-            <label htmlFor="signup-email" className="mb-1.5 block text-[13px] font-medium text-text-primary">
+            <label htmlFor="signup-email" className="mb-1.5 block text-body-sm font-medium text-text-primary">
               이메일
             </label>
             <input
@@ -78,11 +78,11 @@ export default function SignupForm({ next }: SignupFormProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+              className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
             />
           </div>
           <div>
-            <label htmlFor="signup-password" className="mb-1.5 block text-[13px] font-medium text-text-primary">
+            <label htmlFor="signup-password" className="mb-1.5 block text-body-sm font-medium text-text-primary">
               비밀번호
             </label>
             <input
@@ -93,11 +93,11 @@ export default function SignupForm({ next }: SignupFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={`${MIN_PASSWORD_LENGTH}자 이상`}
-              className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+              className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
             />
           </div>
           <div>
-            <label htmlFor="signup-password-confirm" className="mb-1.5 block text-[13px] font-medium text-text-primary">
+            <label htmlFor="signup-password-confirm" className="mb-1.5 block text-body-sm font-medium text-text-primary">
               비밀번호 확인
             </label>
             <input
@@ -108,7 +108,7 @@ export default function SignupForm({ next }: SignupFormProps) {
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
               placeholder="비밀번호 다시 입력"
-              className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+              className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
             />
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function SignupForm({ next }: SignupFormProps) {
         {errorMessage && (
           <p
             role="alert"
-            className="mt-4 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-[13px] leading-5 text-[var(--status-alert)]"
+            className="mt-4 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-body-sm leading-5 text-[var(--status-alert)]"
           >
             {errorMessage}
           </p>
@@ -125,12 +125,12 @@ export default function SignupForm({ next }: SignupFormProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+          className="mt-6 w-full rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
           {submitting ? "가입 중…" : "회원가입"}
         </button>
 
-        <p className="mt-4 text-center text-[13px] text-text-secondary">
+        <p className="mt-4 text-center text-body-sm text-text-secondary">
           이미 계정이 있으신가요?{" "}
           <Link href={loginHref} className="font-medium text-brand-600 hover:text-brand-800">
             로그인

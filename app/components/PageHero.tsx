@@ -90,7 +90,7 @@ export default function PageHero({ eyebrow, title, description, variant = "page"
       )}
       <div className={`relative mx-auto w-full ${isLanding ? "max-w-3xl" : "max-w-2xl"}`}>
         <p
-          className={`${kinetic} inline-flex items-center gap-2 text-[13px] font-semibold tracking-wide text-brand-600`}
+          className={`${kinetic} inline-flex items-center gap-2 text-body-sm font-semibold tracking-wide text-brand-600`}
           style={isLanding ? { animationDelay: "0ms" } : undefined}
         >
           {isLanding && (
@@ -110,8 +110,8 @@ export default function PageHero({ eyebrow, title, description, variant = "page"
         <h1
           className={`${kinetic} font-extrabold text-text-primary ${
             isLanding
-              ? "mt-4 text-[clamp(40px,8vw,92px)] leading-[1.18] tracking-[-0.02em]"
-              : "mt-5 text-[30px] leading-[1.35] tracking-[-0.01em] sm:text-[32px]"
+              ? "mt-4 text-[clamp(34px,6vw,56px)] leading-[1.22] tracking-[-0.02em]"
+              : "mt-5 text-display-sm leading-[1.35] tracking-[-0.01em] sm:text-display"
           }`}
           style={isLanding ? { animationDelay: "80ms" } : undefined}
         >
@@ -120,8 +120,8 @@ export default function PageHero({ eyebrow, title, description, variant = "page"
         <p
           className={`${kinetic} text-text-secondary ${
             isLanding
-              ? "mt-5 max-w-xl text-[15px] leading-7 sm:text-base"
-              : "mx-auto mt-4 max-w-xl text-[15.5px] leading-[1.85] sm:text-[16px]"
+              ? "mt-6 max-w-xl text-body-lg leading-8 sm:text-lead"
+              : "mx-auto mt-4 max-w-xl text-balance text-body-lg leading-[1.85] sm:text-title-sm"
           }`}
           style={isLanding ? { animationDelay: "160ms" } : undefined}
         >

@@ -57,12 +57,12 @@ export default function CandidateTile({
         </span>
       )}
       <div>
-        <p className="text-[20px] font-semibold text-text-primary">
+        <p className="text-title font-semibold text-text-primary">
           {surnameHanja}
           {hanjaText}
         </p>
-        <p className="mt-1 text-[13px] text-text-secondary">{candidate.hangul}</p>
-        {glossLine && <p className="mt-0.5 text-[11px] text-text-secondary">{glossLine}</p>}
+        <p className="mt-1 text-body-sm text-text-secondary">{candidate.hangul}</p>
+        {glossLine && <p className="mt-0.5 text-micro text-text-secondary">{glossLine}</p>}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">

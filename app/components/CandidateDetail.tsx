@@ -35,11 +35,11 @@ export default function CandidateDetail({
             {surname.hanja}
             {hanjaText}
           </p>
-          <p className="mt-0.5 text-[14px] text-text-secondary">
+          <p className="mt-0.5 text-body text-text-secondary">
             {surname.hangul}
             {candidate.hangul}
           </p>
-          <p className="mt-1 text-[12px] text-text-secondary">실제 출생 등록 통계에 있는 이름입니다</p>
+          <p className="mt-1 text-caption text-text-secondary">실제 출생 등록 통계에 있는 이름입니다</p>
         </div>
         <button
           type="button"
@@ -53,13 +53,13 @@ export default function CandidateDetail({
 
       <div className="flex flex-col gap-6">
         <section>
-          <h3 className="mb-2.5 text-[13px] font-semibold text-text-secondary">이 이름의 강점</h3>
+          <h3 className="mb-2.5 text-body-sm font-semibold text-text-secondary">이 이름의 강점</h3>
           {strengths.length > 0 ? (
             <ul className="flex flex-col gap-1.5">
               {strengths.map((s, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-2 rounded-control border border-border bg-surface-muted px-3.5 py-2.5 text-[13px] leading-5 text-text-primary"
+                  className="flex items-start gap-2 rounded-control border border-border bg-surface-muted px-3.5 py-2.5 text-body-sm leading-5 text-text-primary"
                 >
                   <span aria-hidden="true" className="mt-0.5 text-brand-600">
                     ✓
@@ -69,12 +69,12 @@ export default function CandidateDetail({
               ))}
             </ul>
           ) : (
-            <p className="text-[13px] leading-6 text-text-secondary">강점 설명은 준비되지 않았습니다.</p>
+            <p className="text-body-sm leading-6 text-text-secondary">강점 설명은 준비되지 않았습니다.</p>
           )}
         </section>
 
         <section>
-          <h3 className="mb-2.5 text-[13px] font-semibold text-text-secondary">발음오행 흐름</h3>
+          <h3 className="mb-2.5 text-body-sm font-semibold text-text-secondary">발음오행 흐름</h3>
           <div className="flex flex-wrap items-center gap-1.5">
             {candidate.phoneticElements.map((el, i) => (
               <span key={i} className="flex items-center gap-1.5">
@@ -86,34 +86,34 @@ export default function CandidateDetail({
         </section>
 
         <section>
-          <h3 className="mb-2.5 text-[13px] font-semibold text-text-secondary">자원오행 (한자 뜻)</h3>
+          <h3 className="mb-2.5 text-body-sm font-semibold text-text-secondary">자원오행 (한자 뜻)</h3>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {candidate.hanja.map((h) => {
               const gloss = hanjaGlosses.find((g) => g.char === h.char);
               return (
                 <div key={h.char} className="rounded-control border border-border bg-surface-muted px-3.5 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-[18px] font-semibold text-text-primary">{h.char}</span>
-                    <span className="text-[13px] text-text-secondary">{h.readings[0]}</span>
+                    <span className="text-title font-semibold text-text-primary">{h.char}</span>
+                    <span className="text-body-sm text-text-secondary">{h.readings[0]}</span>
                     {h.element ? (
                       <ElementBadge element={h.element} compact />
                     ) : (
-                      <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] text-text-secondary">
+                      <span className="rounded-pill bg-surface px-2 py-0.5 text-micro text-text-secondary">
                         부수 오행 미배속
                       </span>
                     )}
                     {h.element && yongsin.includes(h.element) && (
-                      <span className="text-[11px] font-medium text-brand-600">용신 일치</span>
+                      <span className="text-micro font-medium text-brand-600">용신 일치</span>
                     )}
                   </div>
                   {gloss ? (
-                    <p className="mt-1.5 text-[13px] leading-5 text-text-primary">
+                    <p className="mt-1.5 text-body-sm leading-5 text-text-primary">
                       <span className="font-medium">{gloss.hun}</span> — {gloss.meaningKo}
                     </p>
                   ) : (
-                    h.meaning && <p className="mt-1.5 text-[13px] leading-5 text-text-secondary">{h.meaning}</p>
+                    h.meaning && <p className="mt-1.5 text-body-sm leading-5 text-text-secondary">{h.meaning}</p>
                   )}
-                  <p className="mt-1.5 text-[12px] text-text-secondary">원획 {h.strokeOriginal}획</p>
+                  <p className="mt-1.5 text-caption text-text-secondary">원획 {h.strokeOriginal}획</p>
                 </div>
               );
             })}
@@ -121,29 +121,29 @@ export default function CandidateDetail({
         </section>
 
         <section>
-          <h3 className="mb-2.5 text-[13px] font-semibold text-text-secondary">수리사격 (원형이정)</h3>
+          <h3 className="mb-2.5 text-body-sm font-semibold text-text-secondary">수리사격 (원형이정)</h3>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {candidate.numerologyNumbers.map((n, i) => (
               <div key={i} className="rounded-control border border-border bg-surface-muted px-3 py-2.5 text-center">
-                <p className="text-[11px] text-text-secondary">{SAGYEOK_LABELS[i]}</p>
-                <p className="mt-0.5 text-[18px] font-semibold text-text-primary">{n}</p>
+                <p className="text-micro text-text-secondary">{SAGYEOK_LABELS[i]}</p>
+                <p className="mt-0.5 text-title font-semibold text-text-primary">{n}</p>
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[12px] text-text-secondary">
+          <p className="mt-2 text-caption text-text-secondary">
             4격 모두 81수리 기준 길(吉)한 수리만 후보로 통과시켰습니다.
           </p>
         </section>
 
         <section>
-          <h3 className="mb-2.5 text-[13px] font-semibold text-text-secondary">종합 해설</h3>
+          <h3 className="mb-2.5 text-body-sm font-semibold text-text-secondary">종합 해설</h3>
           {explanation ? (
-            <div className="flex flex-col gap-3 text-[14px] leading-7 text-text-primary">
+            <div className="flex flex-col gap-3 text-body leading-7 text-text-primary">
               <NarrativeBlocks text={explanation} />
             </div>
           ) : (
-            <p className="text-[13px] leading-6 text-text-secondary">
-              이 후보는 위 발음오행·자원오행·수리 기준을 모두 통과했습니다. 해설문은 준비되지 않았습니다.
+            <p className="text-body-sm leading-6 text-text-secondary">
+              해설문이 준비되지 않았습니다.
             </p>
           )}
         </section>

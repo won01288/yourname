@@ -113,23 +113,23 @@ export default function PaymentRequiredModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
       <div className="w-full max-w-sm rounded-card border border-border bg-[var(--glass-bg)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--glass-blur)] sm:p-8">
-        <h2 className="mb-2 text-[16px] font-semibold text-text-primary">결제가 필요한 서비스입니다</h2>
-        <p className="mb-4 text-[13px] leading-6 text-text-secondary">{descriptionText}</p>
+        <h2 className="mb-2 text-title-sm font-semibold text-text-primary">결제가 필요한 서비스입니다</h2>
+        <p className="mb-4 text-body-sm leading-6 text-text-secondary">{descriptionText}</p>
 
         {amount !== null && (
           <div className="mb-4">
             {applied ? (
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="rounded-control bg-[color-mix(in_srgb,var(--brand-500)_14%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-brand-600">
+                <span className="rounded-control bg-[color-mix(in_srgb,var(--brand-500)_14%,transparent)] px-2 py-0.5 text-micro font-semibold text-brand-600">
                   시크릿 할인 {applied.discountPercent}%
                 </span>
-                <span className="text-[14px] text-text-secondary line-through">{amount.toLocaleString("ko-KR")}원</span>
-                <span className="text-[22px] font-semibold text-text-primary">
+                <span className="text-body text-text-secondary line-through">{amount.toLocaleString("ko-KR")}원</span>
+                <span className="text-title-lg font-semibold text-text-primary">
                   {applied.discountedAmount.toLocaleString("ko-KR")}원
                 </span>
               </div>
             ) : (
-              <p className="text-[22px] font-semibold text-text-primary">{amount.toLocaleString("ko-KR")}원</p>
+              <p className="text-title-lg font-semibold text-text-primary">{amount.toLocaleString("ko-KR")}원</p>
             )}
           </div>
         )}
@@ -139,7 +139,7 @@ export default function PaymentRequiredModal({
             <button
               type="button"
               onClick={() => setShowDiscountField(true)}
-              className="text-[13px] font-medium text-brand-600 hover:underline"
+              className="text-body-sm font-medium text-brand-600 hover:underline"
             >
               할인코드가 있으신가요?
             </button>
@@ -149,7 +149,7 @@ export default function PaymentRequiredModal({
             <button
               type="button"
               onClick={handleRemoveApplied}
-              className="text-[12px] text-text-secondary hover:underline"
+              className="text-caption text-text-secondary hover:underline"
             >
               적용된 할인코드 &quot;{applied.code}&quot; 취소
             </button>
@@ -163,7 +163,7 @@ export default function PaymentRequiredModal({
                   value={codeInput}
                   onChange={(event) => setCodeInput(event.target.value.toUpperCase())}
                   placeholder="예: XXLX2026"
-                  className="min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-[14px] uppercase tracking-wide text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                  className="min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-body uppercase tracking-wide text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
@@ -175,13 +175,13 @@ export default function PaymentRequiredModal({
                   type="button"
                   onClick={handleApplyCode}
                   disabled={checking || codeInput.trim() === ""}
-                  className="shrink-0 rounded-control border border-border bg-surface px-4 py-2 text-[13px] font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  className="shrink-0 rounded-control border border-border bg-surface px-4 py-2 text-body-sm font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {checking ? "확인 중…" : "적용"}
                 </button>
               </div>
               {discountError && (
-                <p role="alert" className="text-[12px] leading-5 text-[var(--status-alert)]">
+                <p role="alert" className="text-caption leading-5 text-[var(--status-alert)]">
                   {discountError}
                 </p>
               )}

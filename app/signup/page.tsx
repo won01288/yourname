@@ -31,7 +31,7 @@ export default async function SignupPage({
       />
       <SignupForm next={safeNext} />
       <section className="mx-auto -mt-8 w-full max-w-md px-6 pb-16">
-        <div className="mb-5 flex items-center gap-3 text-[12px] text-text-secondary">
+        <div className="mb-5 flex items-center gap-3 text-caption text-text-secondary">
           <div className="h-px flex-1 bg-border" />
           또는
           <div className="h-px flex-1 bg-border" />

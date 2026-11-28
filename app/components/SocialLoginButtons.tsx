@@ -25,9 +25,9 @@ export default function SocialLoginButtons({ next = "/" }: SocialLoginButtonsPro
         <input type="hidden" name="next" value={next} />
         <button
           type="submit"
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-[#FEE500] px-4 text-[14px] font-medium text-[#191919] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-[#FEE500] px-4 text-body font-medium text-[#191919] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
-          <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full bg-[#191919] text-[11px] font-bold text-[#FEE500]">
+          <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full bg-[#191919] text-micro font-bold text-[#FEE500]">
             K
           </span>
           카카오로 계속하기
@@ -38,9 +38,9 @@ export default function SocialLoginButtons({ next = "/" }: SocialLoginButtonsPro
         <input type="hidden" name="next" value={next} />
         <button
           type="submit"
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-[#03C75A] px-4 text-[14px] font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-[#03C75A] px-4 text-body font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
         >
-          <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#03C75A]">
+          <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-micro font-bold text-[#03C75A]">
             N
           </span>
           네이버로 계속하기

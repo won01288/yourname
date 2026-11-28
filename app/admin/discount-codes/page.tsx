@@ -100,10 +100,10 @@ export default async function AdminDiscountCodesPage() {
           action={createDiscountCodeAction}
           className="flex flex-col gap-4 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)]"
         >
-          <h2 className="text-[14px] font-semibold text-text-primary">새 할인코드 만들기</h2>
+          <h2 className="text-body font-semibold text-text-primary">새 할인코드 만들기</h2>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex flex-1 flex-col gap-1">
-              <label htmlFor="code" className="text-[12px] text-text-secondary">
+              <label htmlFor="code" className="text-caption text-text-secondary">
                 코드명
               </label>
               <input
@@ -112,11 +112,11 @@ export default async function AdminDiscountCodesPage() {
                 type="text"
                 placeholder="예: XXLX2026"
                 required
-                className="rounded-control border border-border bg-surface px-3 py-2 text-[14px] uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-body uppercase text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
               />
             </div>
             <div className="flex w-24 flex-col gap-1">
-              <label htmlFor="discount_percent" className="text-[12px] text-text-secondary">
+              <label htmlFor="discount_percent" className="text-caption text-text-secondary">
                 할인율(%)
               </label>
               <input
@@ -126,24 +126,24 @@ export default async function AdminDiscountCodesPage() {
                 min={1}
                 max={100}
                 required
-                className="rounded-control border border-border bg-surface px-3 py-2 text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
               />
             </div>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="flex flex-1 flex-col gap-1">
-              <label htmlFor="valid_from" className="text-[12px] text-text-secondary">
+              <label htmlFor="valid_from" className="text-caption text-text-secondary">
                 유효 시작일 (비우면 즉시 유효)
               </label>
               <input
                 id="valid_from"
                 name="valid_from"
                 type="date"
-                className="rounded-control border border-border bg-surface px-3 py-2 text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
               />
             </div>
             <div className="flex flex-1 flex-col gap-1">
-              <label htmlFor="valid_until" className="text-[12px] text-text-secondary">
+              <label htmlFor="valid_until" className="text-caption text-text-secondary">
                 유효 종료일
               </label>
               <input
@@ -151,13 +151,13 @@ export default async function AdminDiscountCodesPage() {
                 name="valid_until"
                 type="date"
                 required
-                className="rounded-control border border-border bg-surface px-3 py-2 text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
               />
             </div>
           </div>
           <button
             type="submit"
-            className="self-start rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-2.5 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="self-start rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-2.5 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             만들기
           </button>
@@ -172,13 +172,13 @@ export default async function AdminDiscountCodesPage() {
             >
               <input type="hidden" name="id" value={c.id} />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[15px] font-semibold text-text-primary">{c.code}</p>
-                <p className="text-[11px] text-text-secondary">생성 {formatDateTime(c.createdAt)}</p>
+                <p className="text-body-lg font-semibold text-text-primary">{c.code}</p>
+                <p className="text-micro text-text-secondary">생성 {formatDateTime(c.createdAt)}</p>
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex w-24 flex-col gap-1">
-                  <label htmlFor={`discount_percent_${c.id}`} className="text-[12px] text-text-secondary">
+                  <label htmlFor={`discount_percent_${c.id}`} className="text-caption text-text-secondary">
                     할인율(%)
                   </label>
                   <input
@@ -188,11 +188,11 @@ export default async function AdminDiscountCodesPage() {
                     min={1}
                     max={100}
                     defaultValue={c.discountPercent}
-                    className="rounded-control border border-border bg-surface px-3 py-2 text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                    className="rounded-control border border-border bg-surface px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-1">
-                  <label htmlFor={`valid_from_${c.id}`} className="text-[12px] text-text-secondary">
+                  <label htmlFor={`valid_from_${c.id}`} className="text-caption text-text-secondary">
                     시작일
                   </label>
                   <input
@@ -200,11 +200,11 @@ export default async function AdminDiscountCodesPage() {
                     name="valid_from"
                     type="date"
                     defaultValue={c.validFrom ? utcTimestampToKstDateInputValue(c.validFrom) : ""}
-                    className="rounded-control border border-border bg-surface px-3 py-2 text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                    className="rounded-control border border-border bg-surface px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-1">
-                  <label htmlFor={`valid_until_${c.id}`} className="text-[12px] text-text-secondary">
+                  <label htmlFor={`valid_until_${c.id}`} className="text-caption text-text-secondary">
                     종료일
                   </label>
                   <input
@@ -213,13 +213,13 @@ export default async function AdminDiscountCodesPage() {
                     type="date"
                     required
                     defaultValue={utcTimestampToKstDateInputValue(c.validUntil)}
-                    className="rounded-control border border-border bg-surface px-3 py-2 text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                    className="rounded-control border border-border bg-surface px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
                   />
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-[13px] text-text-primary">
+                <label className="flex items-center gap-2 text-body-sm text-text-primary">
                   <input
                     type="checkbox"
                     name="is_active"
@@ -230,7 +230,7 @@ export default async function AdminDiscountCodesPage() {
                 </label>
                 <button
                   type="submit"
-                  className="rounded-control border border-border bg-surface px-4 py-2 text-[13px] font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                  className="rounded-control border border-border bg-surface px-4 py-2 text-body-sm font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
                 >
                   저장
                 </button>
@@ -239,7 +239,7 @@ export default async function AdminDiscountCodesPage() {
           ))}
 
           {codes.length === 0 && (
-            <p className="rounded-control border border-border bg-surface-muted p-4 text-[13px] text-text-secondary">
+            <p className="rounded-control border border-border bg-surface-muted p-4 text-body-sm text-text-secondary">
               아직 만들어진 할인코드가 없습니다.
             </p>
           )}

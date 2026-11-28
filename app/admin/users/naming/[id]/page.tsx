@@ -39,13 +39,13 @@ export default async function AdminNamingDetailPage({ params }: { params: Promis
   return (
     <main className="flex flex-1 flex-col">
       <div className="mx-auto w-full max-w-3xl px-6 pt-6">
-        <Link href="/admin/users" className="text-[13px] font-medium text-brand-600 hover:underline">
+        <Link href="/admin/users" className="text-body-sm font-medium text-brand-600 hover:underline">
           ← 회원관리로
         </Link>
-        <p className="mt-2 text-[12px] text-text-secondary">
+        <p className="mt-2 text-caption text-text-secondary">
           관리자 열람 · 회원 #{row.userId}의 결과입니다.
           {isExpired(row.expiresAt) && (
-            <span className="ml-2 rounded-control bg-surface-muted px-2 py-0.5 text-[11px] text-text-secondary">
+            <span className="ml-2 rounded-control bg-surface-muted px-2 py-0.5 text-micro text-text-secondary">
               회원 화면에서는 30일 만료로 더 이상 보이지 않음
             </span>
           )}

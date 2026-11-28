@@ -152,18 +152,18 @@ export default async function AdminUsersPage() {
                 className="rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-elevated)]"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p className="text-[14px] font-semibold text-text-primary">
+                  <p className="text-body font-semibold text-text-primary">
                     #{user.id} · {user.email}
                     {isPlaceholderEmail(user.email) && (
-                      <span className="ml-2 rounded-control bg-surface-muted px-2 py-0.5 text-[11px] font-normal text-text-secondary">
+                      <span className="ml-2 rounded-control bg-surface-muted px-2 py-0.5 text-micro font-normal text-text-secondary">
                         합성 placeholder (실제 이메일 아님)
                       </span>
                     )}
                   </p>
-                  <p className="text-[12px] text-text-secondary">가입일 {formatDateTime(user.createdAt)}</p>
+                  <p className="text-caption text-text-secondary">가입일 {formatDateTime(user.createdAt)}</p>
                 </div>
 
-                <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">
+                <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 text-body-sm sm:grid-cols-2">
                   <div className="flex gap-2">
                     <dt className="shrink-0 text-text-secondary">가입 방식</dt>
                     <dd className="text-text-primary">{signupMethodLabel(user)}</dd>
@@ -193,12 +193,12 @@ export default async function AdminUsersPage() {
 
                 {user.oauthAccounts.length > 0 && (
                   <div className="mt-3 border-t border-border pt-3">
-                    <p className="mb-1.5 text-[12px] font-medium text-text-secondary">연결된 소셜 계정</p>
+                    <p className="mb-1.5 text-caption font-medium text-text-secondary">연결된 소셜 계정</p>
                     <ul className="flex flex-col gap-1">
                       {user.oauthAccounts.map((account) => (
                         <li
                           key={`${account.provider}:${account.providerAccountId}`}
-                          className="flex flex-wrap items-baseline gap-x-2 rounded-control bg-surface-muted px-3 py-1.5 text-[12px]"
+                          className="flex flex-wrap items-baseline gap-x-2 rounded-control bg-surface-muted px-3 py-1.5 text-caption"
                         >
                           <span className="font-medium text-text-primary">{PROVIDER_LABEL[account.provider]}</span>
                           <span className="text-text-secondary">provider_account_id: {account.providerAccountId}</span>
@@ -211,12 +211,12 @@ export default async function AdminUsersPage() {
 
                 {orders.length > 0 && (
                   <div className="mt-3 border-t border-border pt-3">
-                    <p className="mb-1.5 text-[12px] font-medium text-text-secondary">결제 내역</p>
+                    <p className="mb-1.5 text-caption font-medium text-text-secondary">결제 내역</p>
                     <ul className="flex flex-col gap-1">
                       {orders.map((order) => (
                         <li
                           key={order.id}
-                          className="flex flex-wrap items-baseline gap-x-2 rounded-control bg-surface-muted px-3 py-1.5 text-[12px]"
+                          className="flex flex-wrap items-baseline gap-x-2 rounded-control bg-surface-muted px-3 py-1.5 text-caption"
                         >
                           <span className="font-medium text-text-primary">
                             {order.candidateCount}개 추천 · {formatAmount(order.amount)}
@@ -241,7 +241,7 @@ export default async function AdminUsersPage() {
 
                 {scores.length > 0 && (
                   <div className="mt-3 border-t border-border pt-3">
-                    <p className="mb-1.5 text-[12px] font-medium text-text-secondary">
+                    <p className="mb-1.5 text-caption font-medium text-text-secondary">
                       무료 이름 점수 확인 결과 ({scores.length}건)
                     </p>
                     <ul className="flex flex-col gap-1">
@@ -254,7 +254,7 @@ export default async function AdminUsersPage() {
                         return (
                           <li
                             key={row.id}
-                            className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 rounded-control bg-surface-muted px-3 py-1.5 text-[12px]"
+                            className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 rounded-control bg-surface-muted px-3 py-1.5 text-caption"
                           >
                             <span className="flex flex-wrap items-baseline gap-x-2">
                               <span className="font-medium text-text-primary">{nameLabel}</span>
@@ -279,7 +279,7 @@ export default async function AdminUsersPage() {
 
                 {namings.length > 0 && (
                   <div className="mt-3 border-t border-border pt-3">
-                    <p className="mb-1.5 text-[12px] font-medium text-text-secondary">
+                    <p className="mb-1.5 text-caption font-medium text-text-secondary">
                       AI 사주풀이 작명 결과 ({namings.length}건)
                     </p>
                     <ul className="flex flex-col gap-1">
@@ -289,7 +289,7 @@ export default async function AdminUsersPage() {
                         return (
                           <li
                             key={row.id}
-                            className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 rounded-control bg-surface-muted px-3 py-1.5 text-[12px]"
+                            className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 rounded-control bg-surface-muted px-3 py-1.5 text-caption"
                           >
                             <span className="flex flex-wrap items-baseline gap-x-2">
                               <span className="font-medium text-text-primary">
@@ -322,7 +322,7 @@ export default async function AdminUsersPage() {
           })}
 
           {users.length === 0 && (
-            <p className="rounded-control border border-border bg-surface-muted p-4 text-[13px] text-text-secondary">
+            <p className="rounded-control border border-border bg-surface-muted p-4 text-body-sm text-text-secondary">
               가입한 회원이 없습니다.
             </p>
           )}

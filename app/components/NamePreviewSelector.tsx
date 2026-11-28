@@ -61,11 +61,11 @@ export default function NamePreviewSelector({
   return (
     <section className="mx-auto w-full max-w-3xl px-6 pb-40 pt-10">
       <header className="mb-6">
-        <p className="text-[13px] font-medium text-brand-600">무료 이름 추천</p>
-        <h1 className="mt-1 text-[24px] font-semibold leading-tight text-text-primary">
+        <p className="text-body-sm font-medium text-brand-600">무료 이름 추천</p>
+        <h1 className="mt-1 text-title-lg font-semibold leading-tight text-text-primary">
           {preview.surname.hangul}({preview.surname.hanja})씨에게 어울리는 이름
         </h1>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-text-secondary">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-body-sm text-text-secondary">
           <span>
             사주 판정: <span className="font-medium text-text-primary">{preview.yongsin.strength}</span>
           </span>
@@ -75,9 +75,8 @@ export default function NamePreviewSelector({
             <ElementBadge key={el} element={el} compact />
           ))}
         </div>
-        <p className="mt-3 text-[13px] leading-6 text-text-secondary">
-          모두 발음오행·수리·자원오행 기준을 통과한 이름입니다. 마음에 드는 이름을 최대 {NAMING_SELECTION_MAX}개까지
-          골라 작명 레포트를 받아보세요
+        <p className="mt-3 text-body-sm leading-6 text-text-secondary">
+          마음에 드는 이름을 최대 {NAMING_SELECTION_MAX}개 골라 레포트를 받아보세요
           {unitPrice !== null ? ` (이름당 ${unitPrice.toLocaleString("ko-KR")}원)` : ""}.
         </p>
       </header>
@@ -141,13 +140,13 @@ export default function NamePreviewSelector({
                     </svg>
                   </span>
                 )}
-                <span className="text-[19px] font-semibold text-text-primary">{candidate.hangul}</span>
-                <span className="mt-0.5 text-[15px] text-text-primary">
+                <span className="text-title font-semibold text-text-primary">{candidate.hangul}</span>
+                <span className="mt-0.5 text-body-lg text-text-primary">
                   {preview.surname.hanja}
                   {candidate.hanja.map((h) => h.char).join("")}
                 </span>
-                {glossLine && <span className="mt-1 text-[11px] leading-4 text-text-secondary">{glossLine}</span>}
-                {isReported && <span className="mt-2 text-[11px] font-medium text-brand-600">레포트 받음</span>}
+                {glossLine && <span className="mt-1 text-micro leading-4 text-text-secondary">{glossLine}</span>}
+                {isReported && <span className="mt-2 text-micro font-medium text-brand-600">레포트 받음</span>}
               </button>
             </li>
           );
@@ -160,17 +159,17 @@ export default function NamePreviewSelector({
             type="button"
             onClick={onLoadMore}
             disabled={loadingMore}
-            className="rounded-control border border-border bg-surface px-5 py-2.5 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+            className="rounded-control border border-border bg-surface px-5 py-2.5 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
           >
             {loadingMore ? "불러오는 중…" : "이름 더보기"}
           </button>
         ) : (
-          <p className="text-[13px] text-text-secondary">이 사주로 추천할 수 있는 이름을 모두 보여드렸어요.</p>
+          <p className="text-body-sm text-text-secondary">이 사주로 추천할 수 있는 이름을 모두 보여드렸어요.</p>
         )}
         <button
           type="button"
           onClick={onRestart}
-          className="text-[12px] text-text-secondary underline-offset-2 hover:underline"
+          className="text-caption text-text-secondary underline-offset-2 hover:underline"
         >
           정보 다시 입력하기
         </button>
@@ -189,18 +188,18 @@ export default function NamePreviewSelector({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-card border border-border bg-[var(--glass-bg)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--glass-blur)] sm:p-8"
           >
-            <h2 id="remove-name-title" className="mb-2 text-[16px] font-semibold text-text-primary">
+            <h2 id="remove-name-title" className="mb-2 text-title-sm font-semibold text-text-primary">
               &lsquo;{removeTarget}&rsquo; 이름을 삭제할까요?
             </h2>
-            <p className="mb-5 text-[13px] leading-6 text-text-secondary">
-              삭제한 이름은 앞으로 다시 추천되지 않아요. 이유를 알려주시면 추천 품질을 개선하는 데 참고할게요.
+            <p className="mb-5 text-body-sm leading-6 text-text-secondary">
+              삭제한 이름은 다시 추천되지 않아요.
             </p>
             <div className="flex flex-col gap-2">
               <button
                 type="button"
                 disabled={removing}
                 onClick={() => handleRemove("meaning")}
-                className="w-full rounded-control border border-border bg-surface px-4 py-3 text-left text-[14px] font-medium text-text-primary transition-colors hover:border-[var(--status-alert)] hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-control border border-border bg-surface px-4 py-3 text-left text-body font-medium text-text-primary transition-colors hover:border-[var(--status-alert)] hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
               >
                 뜻이 이상해요
               </button>
@@ -208,7 +207,7 @@ export default function NamePreviewSelector({
                 type="button"
                 disabled={removing}
                 onClick={() => handleRemove("dislike")}
-                className="w-full rounded-control border border-border bg-surface px-4 py-3 text-left text-[14px] font-medium text-text-primary transition-colors hover:border-[var(--status-alert)] hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-control border border-border bg-surface px-4 py-3 text-left text-body font-medium text-text-primary transition-colors hover:border-[var(--status-alert)] hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
               >
                 마음에 안 들어요
               </button>
@@ -216,7 +215,7 @@ export default function NamePreviewSelector({
                 type="button"
                 disabled={removing}
                 onClick={() => setRemoveTarget(null)}
-                className="mt-1 text-[13px] text-text-secondary underline-offset-2 hover:underline disabled:opacity-50"
+                className="mt-1 text-body-sm text-text-secondary underline-offset-2 hover:underline disabled:opacity-50"
               >
                 {removing ? "삭제하는 중…" : "취소"}
               </button>
@@ -229,12 +228,12 @@ export default function NamePreviewSelector({
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-[var(--bg-surface)]/95 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-2 px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           {errorMessage && (
-            <p role="alert" className="text-[12px] leading-5 text-[var(--status-alert)]">
+            <p role="alert" className="text-caption leading-5 text-[var(--status-alert)]">
               {errorMessage}
             </p>
           )}
           <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1 text-[13px] leading-5">
+            <div className="min-w-0 flex-1 text-body-sm leading-5">
               <p className="font-medium text-text-primary">
                 {selected.length}개 선택
                 <span className="font-normal text-text-secondary"> / 최대 {NAMING_SELECTION_MAX}개</span>
@@ -253,7 +252,7 @@ export default function NamePreviewSelector({
               type="button"
               onClick={onSubmit}
               disabled={selected.length === 0 || submitting}
-              className="shrink-0 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="shrink-0 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               선택한 이름 작명 레포트 생성
             </button>

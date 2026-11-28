@@ -59,7 +59,7 @@ export default function InProgressBanner({ isLoggedIn }: { isLoggedIn: boolean }
   return (
     <Link
       href="/naming"
-      className="sticky top-16 z-30 flex items-center justify-center gap-2 border-b border-border bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-2 text-center text-[13px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      className="sticky top-16 z-30 flex items-center justify-center gap-2 border-b border-border bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-2 text-center text-body-sm font-medium text-white shadow-[var(--shadow-brand-glow)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
     >
       <span className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-white" aria-hidden="true" />
       <span>이름 {order.candidateCount}개 생성이 진행 중이에요 · 눌러서 진행 상황 보기</span>

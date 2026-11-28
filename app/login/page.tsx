@@ -29,7 +29,7 @@ export default async function LoginPage({
       <PageHero eyebrow="로그인" title="다시 만나서 반가워요" description="저장된 결과를 다시 확인하려면 로그인해 주세요." />
       <LoginForm next={safeNext} />
       <section className="mx-auto -mt-8 w-full max-w-md px-6 pb-16">
-        <div className="mb-5 flex items-center gap-3 text-[12px] text-text-secondary">
+        <div className="mb-5 flex items-center gap-3 text-caption text-text-secondary">
           <div className="h-px flex-1 bg-border" />
           또는
           <div className="h-px flex-1 bg-border" />

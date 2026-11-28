@@ -24,7 +24,7 @@ export default async function Home() {
         <section className="mx-auto -mt-6 w-full max-w-3xl px-6 pb-24 text-center sm:-mt-16">
           <Link
             href="/mypage/inquiries"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border bg-surface px-4 text-[14px] font-medium text-text-secondary shadow-[var(--shadow-card)] transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-border bg-surface px-4 text-body font-medium text-text-secondary shadow-[var(--shadow-card)] transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             문의하기
           </Link>

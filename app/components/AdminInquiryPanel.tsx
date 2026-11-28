@@ -105,7 +105,7 @@ export default function AdminInquiryPanel({ items: initialItems }: AdminInquiryP
 
   if (items.length === 0) {
     return (
-      <p className="rounded-control border border-border bg-surface-muted p-4 text-[13px] text-text-secondary">
+      <p className="rounded-control border border-border bg-surface-muted p-4 text-body-sm text-text-secondary">
         접수된 문의가 없습니다.
       </p>
     );
@@ -114,7 +114,7 @@ export default function AdminInquiryPanel({ items: initialItems }: AdminInquiryP
   return (
     <div className="flex flex-col gap-3">
       {errorMessage && (
-        <p role="alert" className="text-[13px] text-[var(--status-alert)]">
+        <p role="alert" className="text-body-sm text-[var(--status-alert)]">
           {errorMessage}
         </p>
       )}
@@ -128,49 +128,49 @@ export default function AdminInquiryPanel({ items: initialItems }: AdminInquiryP
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded-control px-2 py-0.5 text-[11px] font-medium ${
+                  className={`rounded-control px-2 py-0.5 text-micro font-medium ${
                     answered ? "bg-brand-50 text-brand-800" : "border border-border bg-surface-muted text-text-secondary"
                   }`}
                 >
                   {answered ? "답변완료" : "답변대기"}
                 </span>
-                <span className="text-[13px] font-medium text-text-primary">
+                <span className="text-body-sm font-medium text-text-primary">
                   {item.userDisplayName ?? item.userEmail}
                 </span>
-                <span className="text-[12px] text-text-secondary">({item.userEmail})</span>
+                <span className="text-caption text-text-secondary">({item.userEmail})</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[12px] text-text-secondary">{formatDateTime(item.createdAt)}</span>
+                <span className="text-caption text-text-secondary">{formatDateTime(item.createdAt)}</span>
                 <button
                   type="button"
                   onClick={() => handleDelete(item.id)}
                   disabled={busy}
-                  className="rounded-control px-2.5 py-1.5 text-[12px] font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                  className="rounded-control px-2.5 py-1.5 text-caption font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
                 >
                   삭제
                 </button>
               </div>
             </div>
 
-            <p className="mt-3 whitespace-pre-wrap rounded-control bg-surface-muted p-3 text-[14px] leading-6 text-text-primary">
+            <p className="mt-3 whitespace-pre-wrap rounded-control bg-surface-muted p-3 text-body leading-6 text-text-primary">
               {item.content}
             </p>
 
             {answered && !editing ? (
               <div className="mt-3 rounded-control border border-border p-3">
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <p className="text-[12px] font-medium text-text-secondary">
+                  <p className="text-caption font-medium text-text-secondary">
                     답변 · {item.answeredAt ? formatDateTime(item.answeredAt) : ""}
                   </p>
                   <button
                     type="button"
                     onClick={() => startEdit(item.id, item.answer ?? "")}
-                    className="rounded-control px-2 py-1 text-[12px] font-medium text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                    className="rounded-control px-2 py-1 text-caption font-medium text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
                   >
                     수정
                   </button>
                 </div>
-                <p className="whitespace-pre-wrap text-[14px] leading-6 text-text-primary">{item.answer}</p>
+                <p className="whitespace-pre-wrap text-body leading-6 text-text-primary">{item.answer}</p>
               </div>
             ) : (
               <div className="mt-3">
@@ -180,14 +180,14 @@ export default function AdminInquiryPanel({ items: initialItems }: AdminInquiryP
                   maxLength={MAX_ANSWER_LENGTH}
                   rows={3}
                   placeholder="답변을 입력해 주세요."
-                  className="w-full resize-none rounded-control border border-border bg-surface px-3.5 py-2.5 text-[14px] leading-6 text-text-primary outline-none transition-colors focus:border-brand-400"
+                  className="w-full resize-none rounded-control border border-border bg-surface px-3.5 py-2.5 text-body leading-6 text-text-primary outline-none transition-colors focus:border-brand-400"
                 />
                 <div className="mt-2 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleAnswer(item.id)}
                     disabled={busy || (drafts[item.id] ?? "").trim().length === 0}
-                    className="rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-3.5 py-2 text-[13px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                    className="rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-3.5 py-2 text-body-sm font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
                   >
                     {busy ? "저장 중…" : editing ? "답변 수정" : "답변 등록"}
                   </button>
@@ -196,7 +196,7 @@ export default function AdminInquiryPanel({ items: initialItems }: AdminInquiryP
                       type="button"
                       onClick={() => cancelEdit(item.id)}
                       disabled={busy}
-                      className="rounded-control border border-border px-3.5 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                      className="rounded-control border border-border px-3.5 py-2 text-body-sm font-medium text-text-secondary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
                     >
                       취소
                     </button>

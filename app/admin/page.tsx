@@ -52,11 +52,11 @@ export default async function AdminHubPage() {
             className="group relative flex flex-col overflow-hidden rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand-400 to-brand-600" />
-            <h2 className="text-[16px] font-semibold text-text-primary">{section.title}</h2>
-            <p className="mt-2 flex-1 text-[13px] leading-6 text-text-secondary">{section.description}</p>
+            <h2 className="text-title-sm font-semibold text-text-primary">{section.title}</h2>
+            <p className="mt-2 flex-1 text-body-sm leading-6 text-text-secondary">{section.description}</p>
             <span
               aria-hidden="true"
-              className="mt-4 flex items-center gap-1 text-[13px] font-semibold text-brand-600 transition-transform group-hover:translate-x-0.5"
+              className="mt-4 flex items-center gap-1 text-body-sm font-semibold text-brand-600 transition-transform group-hover:translate-x-0.5"
             >
               이동하기 →
             </span>

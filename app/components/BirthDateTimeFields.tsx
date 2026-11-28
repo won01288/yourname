@@ -69,7 +69,7 @@ export function BirthDateFields({
             key={type}
             type="button"
             onClick={() => onIsLunarChange(type === "lunar")}
-            className={`flex-1 rounded-control border px-3.5 py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+            className={`flex-1 rounded-control border px-3.5 py-3 text-body font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
               (type === "lunar") === isLunar
                 ? "border-brand-600 bg-brand-50 text-brand-800"
                 : "border-border bg-surface text-text-secondary hover:bg-surface-muted"
@@ -81,7 +81,7 @@ export function BirthDateFields({
       </div>
 
       {isLunar && (
-        <label className="flex items-center gap-2 text-[14px] text-text-secondary">
+        <label className="flex items-center gap-2 text-body text-text-secondary">
           <input
             type="checkbox"
             checked={isLeapMonth}
@@ -94,11 +94,11 @@ export function BirthDateFields({
 
       <div className="grid grid-cols-3 gap-2">
         <div>
-          <label className="mb-1.5 block text-[13px] font-medium text-text-primary">년</label>
+          <label className="mb-1.5 block text-body-sm font-medium text-text-primary">년</label>
           <select
             value={year}
             onChange={(e) => onYearChange(Number(e.target.value))}
-            className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-[15px] text-text-primary outline-none focus:border-brand-400"
+            className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-body-lg text-text-primary outline-none focus:border-brand-400"
           >
             {YEAR_OPTIONS.map((y) => (
               <option key={y} value={y}>
@@ -108,11 +108,11 @@ export function BirthDateFields({
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-[13px] font-medium text-text-primary">월</label>
+          <label className="mb-1.5 block text-body-sm font-medium text-text-primary">월</label>
           <select
             value={month}
             onChange={(e) => onMonthChange(Number(e.target.value))}
-            className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-[15px] text-text-primary outline-none focus:border-brand-400"
+            className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-body-lg text-text-primary outline-none focus:border-brand-400"
           >
             {MONTH_OPTIONS.map((m) => (
               <option key={m} value={m}>
@@ -122,11 +122,11 @@ export function BirthDateFields({
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-[13px] font-medium text-text-primary">일</label>
+          <label className="mb-1.5 block text-body-sm font-medium text-text-primary">일</label>
           <select
             value={day}
             onChange={(e) => onDayChange(Number(e.target.value))}
-            className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-[15px] text-text-primary outline-none focus:border-brand-400"
+            className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-body-lg text-text-primary outline-none focus:border-brand-400"
           >
             {dayOptions.map((d) => (
               <option key={d} value={d}>
@@ -159,7 +159,7 @@ export function BirthTimeFields({
 }: BirthTimeFieldsProps) {
   return (
     <div className="flex flex-col gap-4">
-      <label className="flex items-center gap-2 text-[14px] text-text-secondary">
+      <label className="flex items-center gap-2 text-body text-text-secondary">
         <input
           type="checkbox"
           checked={timeUnknown}
@@ -172,11 +172,11 @@ export function BirthTimeFields({
       {!timeUnknown && (
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-text-primary">시</label>
+            <label className="mb-1.5 block text-body-sm font-medium text-text-primary">시</label>
             <select
               value={hour}
               onChange={(e) => onHourChange(Number(e.target.value))}
-              className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-[15px] text-text-primary outline-none focus:border-brand-400"
+              className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-body-lg text-text-primary outline-none focus:border-brand-400"
             >
               {HOUR_OPTIONS.map((h) => (
                 <option key={h} value={h}>
@@ -186,11 +186,11 @@ export function BirthTimeFields({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-text-primary">분</label>
+            <label className="mb-1.5 block text-body-sm font-medium text-text-primary">분</label>
             <select
               value={minute}
               onChange={(e) => onMinuteChange(Number(e.target.value))}
-              className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-[15px] text-text-primary outline-none focus:border-brand-400"
+              className="w-full rounded-control border border-border bg-surface px-2 py-2.5 text-body-lg text-text-primary outline-none focus:border-brand-400"
             >
               {MINUTE_OPTIONS.map((m) => (
                 <option key={m} value={m}>
@@ -202,9 +202,8 @@ export function BirthTimeFields({
         </div>
       )}
       {timeUnknown && (
-        <p className="text-[13px] leading-6 text-text-secondary">
-          시각 정보 없이 낮 12시로 계산합니다. 시주(時柱)가 부정확해질 수 있어, 정확한 시각을
-          알게 되면 다시 확인하는 것을 권합니다.
+        <p className="text-body-sm leading-6 text-text-secondary">
+          낮 12시로 계산합니다. 시주(時柱)는 부정확할 수 있어요.
         </p>
       )}
     </div>

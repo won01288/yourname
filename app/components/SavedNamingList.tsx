@@ -63,7 +63,7 @@ export default function SavedNamingList({ items: initialItems }: SavedNamingList
 
   if (items.length === 0) {
     return (
-      <p className="rounded-control border border-border bg-surface-muted p-4 text-[13px] text-text-secondary">
+      <p className="rounded-control border border-border bg-surface-muted p-4 text-body-sm text-text-secondary">
         저장된 작명 결과가 없습니다.
       </p>
     );
@@ -72,7 +72,7 @@ export default function SavedNamingList({ items: initialItems }: SavedNamingList
   return (
     <div className="flex flex-col gap-2">
       {errorMessage && (
-        <p role="alert" className="text-[13px] text-[var(--status-alert)]">
+        <p role="alert" className="text-body-sm text-[var(--status-alert)]">
           {errorMessage}
         </p>
       )}
@@ -83,14 +83,14 @@ export default function SavedNamingList({ items: initialItems }: SavedNamingList
         >
           <div className="flex items-center justify-between gap-3">
             <Link href={`/mypage/naming/${item.id}`} className="flex-1 min-w-0">
-              <p className="truncate text-[14px] font-medium text-text-primary">
+              <p className="truncate text-body font-medium text-text-primary">
                 {item.surnameLabel}씨 작명 리포트 · 후보 {item.candidateCount}개
               </p>
               {item.candidateNames.length > 0 && (
-                <p className="text-[12px] text-text-secondary break-words">{item.candidateNames.join(", ")}</p>
+                <p className="text-caption text-text-secondary break-words">{item.candidateNames.join(", ")}</p>
               )}
-              <p className="text-[12px] text-text-secondary">생년월일시: {item.birthLabel}</p>
-              <p className="text-[12px] text-text-secondary">
+              <p className="text-caption text-text-secondary">생년월일시: {item.birthLabel}</p>
+              <p className="text-caption text-text-secondary">
                 검색일시: {formatShortDateTimeFromSql(item.createdAt)}
               </p>
             </Link>
@@ -98,7 +98,7 @@ export default function SavedNamingList({ items: initialItems }: SavedNamingList
               type="button"
               onClick={() => handleDelete(item.id)}
               disabled={deletingId === item.id}
-              className="shrink-0 rounded-control px-2.5 py-2 text-[12px] font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+              className="shrink-0 rounded-control px-2.5 py-2 text-caption font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
             >
               {deletingId === item.id ? "삭제 중…" : "삭제"}
             </button>
@@ -108,14 +108,14 @@ export default function SavedNamingList({ items: initialItems }: SavedNamingList
           {item.previewId !== null ? (
             <Link
               href={`/naming?preview=${item.previewId}`}
-              className="inline-flex min-h-11 w-fit items-center gap-1 self-start rounded-control border border-brand-600 px-4 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+              className="inline-flex min-h-11 w-fit items-center gap-1 self-start rounded-control border border-brand-600 px-4 text-body-sm font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
             >
               추천 목록에서 이름 더 고르기
             </Link>
           ) : item.moreAvailableCount >= MORE_CANDIDATE_COUNT_MIN && (
             <Link
               href={`/naming?more=1&parentId=${item.id}`}
-              className="inline-flex min-h-11 w-fit items-center gap-1 self-start rounded-control border border-brand-600 px-4 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+              className="inline-flex min-h-11 w-fit items-center gap-1 self-start rounded-control border border-brand-600 px-4 text-body-sm font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
             >
               이름 더 추천받기 · 최대 {item.moreAvailableCount}개
             </Link>
@@ -128,7 +128,7 @@ export default function SavedNamingList({ items: initialItems }: SavedNamingList
                 <Link
                   key={round.id}
                   href={`/mypage/naming/${round.id}`}
-                  className="flex flex-col gap-0.5 rounded-control px-2 py-1.5 text-[12px] text-text-secondary transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+                  className="flex flex-col gap-0.5 rounded-control px-2 py-1.5 text-caption text-text-secondary transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
                 >
                   <span className="font-medium text-text-primary">
                     {i + 2}차 추가 추천 결과 확인 · 후보 {round.candidateCount}개

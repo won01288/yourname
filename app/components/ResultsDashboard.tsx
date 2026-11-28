@@ -43,26 +43,26 @@ export default function ResultsDashboard({ data, onRestart, restartLabel, search
         <div className="relative flex items-start justify-between gap-4">
           <div>
             {data.isAdditionalRound && (
-              <span className="mb-2 inline-flex items-center gap-1 rounded-pill bg-brand-50 px-2.5 py-1 text-[12px] font-medium text-brand-800">
+              <span className="mb-2 inline-flex items-center gap-1 rounded-pill bg-brand-50 px-2.5 py-1 text-caption font-medium text-brand-800">
                 추가 추천 결과입니다
               </span>
             )}
-            <h1 className="text-[22px] font-bold text-text-primary">
+            <h1 className="text-title-lg font-bold text-text-primary">
               {surname.hangul}(<span className="text-brand-600">{surname.hanja}</span>)씨 사주 작명 리포트
             </h1>
             {saju && (
-              <p className="mt-1 text-[13px] text-text-secondary">일간 {saju.day.stem} 기준 분석</p>
+              <p className="mt-1 text-body-sm text-text-secondary">일간 {saju.day.stem} 기준 분석</p>
             )}
             {searchPayload && (
-              <p className="mt-2 text-[12px] text-text-secondary">
+              <p className="mt-2 text-caption text-text-secondary">
                 검색 조건 · {formatBirthLine(searchPayload)} · {formatGenderLabel(searchPayload.gender)}
               </p>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-pill bg-brand-50 px-2.5 py-1 text-[12px] font-medium text-brand-800">
+              <span className="rounded-pill bg-brand-50 px-2.5 py-1 text-caption font-medium text-brand-800">
                 {yongsin.strength}
               </span>
-              <span className="text-[12px] text-text-secondary">용신</span>
+              <span className="text-caption text-text-secondary">용신</span>
               {yongsin.yongsin.map((el) => (
                 <ElementBadge key={el} element={el} compact />
               ))}
@@ -71,7 +71,7 @@ export default function ResultsDashboard({ data, onRestart, restartLabel, search
           <button
             type="button"
             onClick={onRestart}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface px-3.5 py-2 text-[13px] font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface px-3.5 py-2 text-body-sm font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             <svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" className="shrink-0">
               <path d="M9 3 A4 4 0 1 1 3 2" fill="none" stroke="currentColor" strokeWidth="1.3" />
@@ -82,7 +82,7 @@ export default function ResultsDashboard({ data, onRestart, restartLabel, search
         </div>
       </div>
 
-      {report?.summary && <p className="mb-8 text-[15px] leading-8 text-text-primary">{report.summary}</p>}
+      {report?.summary && <p className="mb-8 text-body-lg leading-8 text-text-primary">{report.summary}</p>}
 
       <ManseryeokTable manseryeok={manseryeok} />
 
@@ -95,24 +95,23 @@ export default function ResultsDashboard({ data, onRestart, restartLabel, search
 
       {candidates.length === 0 ? (
         <section className="rounded-card border border-border bg-surface p-8 text-center shadow-[var(--shadow-card)]">
-          <p className="text-[15px] font-medium text-text-primary">조건을 만족하는 이름 후보를 찾지 못했습니다.</p>
-          <p className="mt-2 text-[13px] leading-6 text-text-secondary">
-            발음오행 상생과 81수리 길격을 모두 만족하는 조합이 현재 한자 풀 안에서 나오지 않았습니다.
-            성씨나 태어난 시각을 다시 확인한 뒤 시도해 주세요.
+          <p className="text-body-lg font-medium text-text-primary">조건을 만족하는 이름 후보를 찾지 못했습니다.</p>
+          <p className="mt-2 text-body-sm leading-6 text-text-secondary">
+            성씨나 태어난 시각을 확인한 뒤 다시 시도해 주세요.
           </p>
           <button
             type="button"
             onClick={onRestart}
-            className="mt-5 inline-flex min-h-11 items-center rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-5 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="mt-5 inline-flex min-h-11 items-center rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-5 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             {restartLabel ?? "다시 시도하기"}
           </button>
         </section>
       ) : (
         <>
-          <h2 className="mb-1 text-[16px] font-semibold text-text-primary">추천 이름 {candidates.length}개</h2>
-          <p className="mb-3 text-[13px] text-text-secondary">
-            우열을 매기지 않았습니다. 각 이름의 강점을 확인하고 마음에 드는 이름을 골라 보세요.
+          <h2 className="mb-1 text-title-sm font-semibold text-text-primary">추천 이름 {candidates.length}개</h2>
+          <p className="mb-3 text-body-sm text-text-secondary">
+            순위 없이, 이름마다의 강점을 보여드려요.
           </p>
           <div className="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {candidates.map((candidate, i) => (
@@ -164,12 +163,12 @@ export default function ResultsDashboard({ data, onRestart, restartLabel, search
 function BackToPreviewSection({ previewId }: { previewId: number }) {
   return (
     <section className="mt-8 rounded-card border border-border bg-surface-muted p-5 text-center">
-      <p className="mb-3 text-[13px] leading-6 text-text-secondary">
+      <p className="mb-3 text-body-sm leading-6 text-text-secondary">
         추천 목록에서 다른 이름도 골라 레포트를 받아볼 수 있어요.
       </p>
       <Link
         href={`/naming?preview=${previewId}`}
-        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-[14px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-body font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
       >
         추천 목록으로 돌아가기
       </Link>
@@ -194,18 +193,18 @@ function MoreCandidatesSection({
     <section className="mt-8 rounded-card border border-border bg-surface-muted p-5 text-center">
       {moreAvailableCount >= MORE_CANDIDATE_COUNT_MIN ? (
         <>
-          <p className="mb-3 text-[13px] leading-6 text-text-secondary">
+          <p className="mb-3 text-body-sm leading-6 text-text-secondary">
             이미 추천된 이름은 제외하고, 같은 사주로 최대 {moreAvailableCount}개 더 추천받을 수 있어요.
           </p>
           <Link
             href={`/naming?more=1&parentId=${namingResultId}`}
-            className="inline-flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-[14px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+            className="inline-flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-body font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
           >
             같은 사주로 이름 더 추천받기
           </Link>
         </>
       ) : (
-        <p className="text-[13px] text-text-secondary">이 사주로 추천 가능한 이름을 모두 받으셨어요.</p>
+        <p className="text-body-sm text-text-secondary">이 사주로 추천 가능한 이름을 모두 받으셨어요.</p>
       )}
     </section>
   );

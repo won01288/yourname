@@ -195,22 +195,22 @@ export default async function MyPage() {
       <section className="mx-auto w-full max-w-2xl px-6 pb-8">
         <div className="relative mb-8 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
           <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-          <h2 className="mb-4 text-[16px] font-semibold text-text-primary">저장된 무료 이름 점수 확인</h2>
+          <h2 className="mb-4 text-title-sm font-semibold text-text-primary">저장된 무료 이름 점수 확인</h2>
           <SavedScoreList items={scoreItems} />
         </div>
 
         <div className="relative rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
           <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-          <h2 className="mb-1 text-[16px] font-semibold text-text-primary">AI 사주풀이 작명 결과</h2>
-          <p className="mb-4 text-[13px] text-text-secondary">생성 후 30일간만 보관됩니다.</p>
+          <h2 className="mb-1 text-title-sm font-semibold text-text-primary">AI 사주풀이 작명 결과</h2>
+          <p className="mb-4 text-body-sm text-text-secondary">생성 후 30일간만 보관됩니다.</p>
           <SavedNamingList items={namingItems} />
         </div>
 
         {FAMILY_NAMING_ENABLED && (
         <div className="relative mt-8 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
           <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-          <h2 className="mb-1 text-[16px] font-semibold text-text-primary">가족 조화 프리미엄 작명 결과</h2>
-          <p className="mb-4 text-[13px] text-text-secondary">생성 후 30일간만 보관됩니다.</p>
+          <h2 className="mb-1 text-title-sm font-semibold text-text-primary">가족 조화 프리미엄 작명 결과</h2>
+          <p className="mb-4 text-body-sm text-text-secondary">생성 후 30일간만 보관됩니다.</p>
           <SavedFamilyNamingList items={familyNamingItems} />
         </div>
         )}
@@ -220,10 +220,10 @@ export default async function MyPage() {
           className="mt-8 flex items-center justify-between rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] transition-colors hover:bg-brand-50 sm:p-8"
         >
           <div>
-            <h2 className="text-[16px] font-semibold text-text-primary">문의하기</h2>
-            <p className="mt-1 text-[13px] text-text-secondary">궁금한 점을 남기고 답변을 확인하세요.</p>
+            <h2 className="text-title-sm font-semibold text-text-primary">문의하기</h2>
+            <p className="mt-1 text-body-sm text-text-secondary">궁금한 점을 남기고 답변을 확인하세요.</p>
           </div>
-          <span aria-hidden="true" className="text-[13px] font-semibold text-brand-600">
+          <span aria-hidden="true" className="text-body-sm font-semibold text-brand-600">
             이동하기 →
           </span>
         </Link>

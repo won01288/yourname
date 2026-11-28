@@ -28,7 +28,7 @@ function CompactPillarCell({ pillar }: { pillar: ManseryeokPillar }) {
     <td className="p-1 align-top sm:p-1.5">
       <div className="flex flex-col gap-1">
         <div className="rounded-control py-1.5 text-center" style={elementTintStyle(pillar.stem.element)}>
-          <p className="text-[16px] font-bold leading-none sm:text-[18px]">{pillar.stem.hanja}</p>
+          <p className="text-title-sm font-bold leading-none sm:text-title">{pillar.stem.hanja}</p>
           <p className="mt-1 truncate px-0.5 text-[9px] font-medium opacity-80 sm:text-[10px]">{pillar.stem.tenGod}</p>
         </div>
         <div
@@ -40,7 +40,7 @@ function CompactPillarCell({ pillar }: { pillar: ManseryeokPillar }) {
               공망
             </span>
           )}
-          <p className="text-[16px] font-bold leading-none sm:text-[18px]">{pillar.branch.hanja}</p>
+          <p className="text-title-sm font-bold leading-none sm:text-title">{pillar.branch.hanja}</p>
           <p className="mt-1 truncate px-0.5 text-[9px] font-medium opacity-80 sm:text-[10px]">{pillar.branch.tenGod}</p>
         </div>
       </div>
@@ -58,16 +58,16 @@ export default function FamilyManseryeokCompare({ rows }: FamilyManseryeokCompar
     <section className="relative mb-8 overflow-x-auto rounded-card border border-border bg-surface p-4 shadow-[var(--shadow-elevated)] sm:p-8">
       {/* design.md 4장 — 핵심 카드 상단 액센트 바 */}
       <div className="-mx-4 -mt-4 mb-5 h-[3px] rounded-t-card bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-8 sm:-mt-8" />
-      <h2 className="mb-1 text-[16px] font-semibold text-text-primary">세 사람의 만세력 비교</h2>
-      <p className="mb-4 text-[12px] text-text-secondary">
+      <h2 className="mb-1 text-title-sm font-semibold text-text-primary">세 사람의 만세력 비교</h2>
+      <p className="mb-4 text-caption text-text-secondary">
         같은 기둥끼리 세로로 비교해 보세요. 각자의 지장간 전체·오행 분포는 아래 상세 보기에서 확인할 수 있어요.
       </p>
       <table className="w-full table-fixed border-collapse text-center">
         <thead>
           <tr>
-            <th scope="col" className="w-10 pb-2 text-left text-[11px] font-semibold text-text-secondary sm:w-20" />
+            <th scope="col" className="w-10 pb-2 text-left text-micro font-semibold text-text-secondary sm:w-20" />
             {PILLAR_KEYS.map((key) => (
-              <th key={key} scope="col" className="pb-2 text-[11px] font-semibold text-text-secondary">
+              <th key={key} scope="col" className="pb-2 text-micro font-semibold text-text-secondary">
                 {PILLAR_LABELS[key]}
               </th>
             ))}
@@ -76,7 +76,7 @@ export default function FamilyManseryeokCompare({ rows }: FamilyManseryeokCompar
         <tbody>
           {rows.map(({ label, manseryeok }) => (
             <tr key={label} className="border-t border-border">
-              <th scope="row" className="py-2 pr-1 text-left text-[13px] font-semibold text-text-primary sm:pr-2">
+              <th scope="row" className="py-2 pr-1 text-left text-body-sm font-semibold text-text-primary sm:pr-2">
                 {label}
               </th>
               {PILLAR_KEYS.map((key) => (

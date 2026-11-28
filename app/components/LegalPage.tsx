@@ -28,14 +28,14 @@ export default function LegalPage({
 }) {
   return (
     <div className="mx-auto w-full max-w-2xl px-6 py-12 sm:py-16">
-      <h1 className="text-[24px] font-bold text-text-primary">{title}</h1>
-      <p className="mt-2 text-[13px] text-text-secondary">시행일: {effectiveDate}</p>
-      {intro && <p className="mt-6 text-[14px] leading-7 text-text-secondary">{intro}</p>}
+      <h1 className="text-title-lg font-bold text-text-primary">{title}</h1>
+      <p className="mt-2 text-body-sm text-text-secondary">시행일: {effectiveDate}</p>
+      {intro && <p className="mt-6 text-body leading-7 text-text-secondary">{intro}</p>}
       <div className="mt-8 space-y-8 border-t border-border pt-8">
         {sections.map((section) => (
           <section key={section.heading}>
-            <h2 className="text-[16px] font-semibold text-text-primary">{section.heading}</h2>
-            <div className="mt-2 space-y-2 text-[14px] leading-7 text-text-secondary">
+            <h2 className="text-title-sm font-semibold text-text-primary">{section.heading}</h2>
+            <div className="mt-2 space-y-2 text-body leading-7 text-text-secondary">
               {section.body}
             </div>
           </section>

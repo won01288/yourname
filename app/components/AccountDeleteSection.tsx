@@ -54,14 +54,14 @@ export default function AccountDeleteSection({ isPasswordAccount }: AccountDelet
   return (
     <div className="relative mt-8 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)] sm:p-8">
       <div className="-mx-6 -mt-6 mb-5 h-[3px] rounded-t-card bg-[var(--status-alert)] sm:-mx-8 sm:-mt-8" />
-      <h2 className="mb-1 text-[16px] font-semibold text-text-primary">회원 탈퇴</h2>
-      <p className="mb-4 text-[13px] leading-6 text-text-secondary">
+      <h2 className="mb-1 text-title-sm font-semibold text-text-primary">회원 탈퇴</h2>
+      <p className="mb-4 text-body-sm leading-6 text-text-secondary">
         탈퇴하면 저장된 이름 점수 확인·작명 결과가 모두 삭제되며 되돌릴 수 없습니다.
       </p>
       <button
         type="button"
         onClick={openModal}
-        className="rounded-control border border-[var(--status-alert)] px-4 py-2.5 text-[13px] font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+        className="rounded-control border border-[var(--status-alert)] px-4 py-2.5 text-body-sm font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
       >
         회원 탈퇴
       </button>
@@ -72,14 +72,14 @@ export default function AccountDeleteSection({ isPasswordAccount }: AccountDelet
             onSubmit={handleConfirm}
             className="w-full max-w-sm rounded-card border border-border bg-[var(--glass-bg)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--glass-blur)] sm:p-8"
           >
-            <h2 className="mb-2 text-[16px] font-semibold text-text-primary">정말 탈퇴하시겠어요?</h2>
-            <p className="mb-5 text-[13px] leading-6 text-text-secondary">
+            <h2 className="mb-2 text-title-sm font-semibold text-text-primary">정말 탈퇴하시겠어요?</h2>
+            <p className="mb-5 text-body-sm leading-6 text-text-secondary">
               이 작업은 되돌릴 수 없습니다. 저장된 결과가 모두 영구히 삭제됩니다.
             </p>
 
             {isPasswordAccount && (
               <div className="mb-5">
-                <label htmlFor="delete-account-password" className="mb-1.5 block text-[13px] font-medium text-text-primary">
+                <label htmlFor="delete-account-password" className="mb-1.5 block text-body-sm font-medium text-text-primary">
                   비밀번호 확인
                 </label>
                 <input
@@ -90,7 +90,7 @@ export default function AccountDeleteSection({ isPasswordAccount }: AccountDelet
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="비밀번호"
-                  className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+                  className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
                 />
               </div>
             )}
@@ -98,7 +98,7 @@ export default function AccountDeleteSection({ isPasswordAccount }: AccountDelet
             {errorMessage && (
               <p
                 role="alert"
-                className="mb-5 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-[13px] leading-5 text-[var(--status-alert)]"
+                className="mb-5 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-body-sm leading-5 text-[var(--status-alert)]"
               >
                 {errorMessage}
               </p>
@@ -109,14 +109,14 @@ export default function AccountDeleteSection({ isPasswordAccount }: AccountDelet
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={submitting}
-                className="flex-1 rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                className="flex-1 rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
               >
                 취소
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 rounded-control bg-[var(--status-alert)] px-4 py-3 text-[14px] font-medium text-white transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+                className="flex-1 rounded-control bg-[var(--status-alert)] px-4 py-3 text-body font-medium text-white transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
               >
                 {submitting ? "탈퇴 처리 중…" : "탈퇴하기"}
               </button>

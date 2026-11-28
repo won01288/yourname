@@ -81,13 +81,13 @@ export default async function AdminNameFeedbackPage() {
       />
 
       <section className="mx-auto w-full max-w-3xl px-6 pb-10">
-        <h2 className="mb-1 text-[16px] font-semibold text-text-primary">한자별 미처리 신고</h2>
-        <p className="mb-4 text-[13px] leading-6 text-text-secondary">
+        <h2 className="mb-1 text-title-sm font-semibold text-text-primary">한자별 미처리 신고</h2>
+        <p className="mb-4 text-body-sm leading-6 text-text-secondary">
           불용문자로 등록하면 그 한자가 들어간 이름은 모든 사용자에게 더 이상 추천되지 않고, 그 한자가 든 미처리
           신고는 처리 완료로 바뀝니다. 되돌리려면 DB에서 직접 수정해야 합니다.
         </p>
         {summaries.length === 0 ? (
-          <p className="rounded-card border border-border bg-surface p-6 text-center text-[13px] text-text-secondary">
+          <p className="rounded-card border border-border bg-surface p-6 text-center text-body-sm text-text-secondary">
             미처리 신고가 없습니다.
           </p>
         ) : (
@@ -102,20 +102,20 @@ export default async function AdminNameFeedbackPage() {
                 >
                   <span className="text-[28px] leading-none text-text-primary">{s.char}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-medium text-text-primary">
+                    <p className="text-body font-medium text-text-primary">
                       {label}
-                      <span className="ml-2 text-[12px] font-normal text-text-secondary">신고 {s.count}건</span>
+                      <span className="ml-2 text-caption font-normal text-text-secondary">신고 {s.count}건</span>
                     </p>
-                    <p className="mt-0.5 truncate text-[12px] text-text-secondary">이름: {[...s.names].join(", ")}</p>
+                    <p className="mt-0.5 truncate text-caption text-text-secondary">이름: {[...s.names].join(", ")}</p>
                   </div>
                   {forbidden ? (
-                    <span className="shrink-0 text-[12px] font-medium text-text-secondary">이미 불용문자</span>
+                    <span className="shrink-0 text-caption font-medium text-text-secondary">이미 불용문자</span>
                   ) : (
                     <form action={forbidHanjaAction} className="shrink-0">
                       <input type="hidden" name="char" value={s.char} />
                       <ConfirmSubmitButton
                         message={`'${s.char}'(${label})를 불용문자로 등록할까요? 이 한자가 든 이름은 모든 사용자에게 더 이상 추천되지 않습니다.`}
-                        className="rounded-control bg-[var(--status-alert)] px-3 py-2 text-[13px] font-medium text-white transition-all hover:brightness-110"
+                        className="rounded-control bg-[var(--status-alert)] px-3 py-2 text-body-sm font-medium text-white transition-all hover:brightness-110"
                       >
                         불용문자 등록
                       </ConfirmSubmitButton>
@@ -129,9 +129,9 @@ export default async function AdminNameFeedbackPage() {
       </section>
 
       <section className="mx-auto w-full max-w-3xl px-6 pb-16">
-        <h2 className="mb-4 text-[16px] font-semibold text-text-primary">전체 신고 내역</h2>
+        <h2 className="mb-4 text-title-sm font-semibold text-text-primary">전체 신고 내역</h2>
         {reports.length === 0 ? (
-          <p className="rounded-card border border-border bg-surface p-6 text-center text-[13px] text-text-secondary">
+          <p className="rounded-card border border-border bg-surface p-6 text-center text-body-sm text-text-secondary">
             신고 내역이 없습니다.
           </p>
         ) : (
@@ -144,19 +144,19 @@ export default async function AdminNameFeedbackPage() {
                 }`}
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold text-text-primary">
+                  <p className="text-body-lg font-semibold text-text-primary">
                     {r.hangul}
                     <span className="ml-2 font-normal">
                       {r.surnameHanja}
                       {r.hanja.map((h) => h.char).join("")}
                     </span>
                   </p>
-                  <p className="mt-0.5 text-[12px] text-text-secondary">
+                  <p className="mt-0.5 text-caption text-text-secondary">
                     {r.hanja
                       .map((h) => `${h.char} ${h.hun ?? ""} ${h.reading}${status.get(h.char)?.isForbidden ? " (불용)" : ""}`)
                       .join(" · ")}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-text-secondary">
+                  <p className="mt-0.5 text-micro text-text-secondary">
                     {r.userEmail ?? "(탈퇴 회원)"} · {formatDateTime(r.createdAt)}
                     {r.resolvedAt && ` · 처리 완료 ${formatDateTime(r.resolvedAt)}`}
                   </p>
@@ -166,7 +166,7 @@ export default async function AdminNameFeedbackPage() {
                     <input type="hidden" name="id" value={r.id} />
                     <button
                       type="submit"
-                      className="rounded-control border border-border bg-surface px-3 py-2 text-[12px] font-medium text-text-secondary transition-colors hover:bg-surface-muted"
+                      className="rounded-control border border-border bg-surface px-3 py-2 text-caption font-medium text-text-secondary transition-colors hover:bg-surface-muted"
                     >
                       문제없음(처리 완료)
                     </button>

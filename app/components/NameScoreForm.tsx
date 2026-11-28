@@ -89,7 +89,7 @@ export default function NameScoreForm({
           {STEP_LABELS.map((label, i) => (
             <Fragment key={label}>
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-pill text-[11px] font-bold transition-colors ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-pill text-micro font-bold transition-colors ${
                   i <= step ? "bg-brand-600 text-white" : "bg-surface-muted text-text-secondary"
                 }`}
               >
@@ -105,12 +105,12 @@ export default function NameScoreForm({
             </Fragment>
           ))}
         </div>
-        <p className="mb-6 text-[13px] font-medium text-text-secondary">{STEP_LABELS[step]}</p>
+        <p className="mb-6 text-body-sm font-medium text-text-secondary">{STEP_LABELS[step]}</p>
 
         {step === 0 && (
           <div className="flex flex-col gap-4">
             <div>
-              <label htmlFor="surname" className="mb-1.5 block text-[13px] font-medium text-text-primary">
+              <label htmlFor="surname" className="mb-1.5 block text-body-sm font-medium text-text-primary">
                 한글 성씨
               </label>
               <input
@@ -123,13 +123,13 @@ export default function NameScoreForm({
                 }}
                 placeholder="예: 김"
                 maxLength={2}
-                className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+                className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
               />
             </div>
 
             {surnameOptions && surnameOptions.length > 0 && (
               <div>
-                <label className="mb-1.5 block text-[13px] font-medium text-text-primary">
+                <label className="mb-1.5 block text-body-sm font-medium text-text-primary">
                   성씨 한자를 선택해 주세요
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -138,7 +138,7 @@ export default function NameScoreForm({
                       key={hanja}
                       type="button"
                       onClick={() => setSurnameHanja(hanja)}
-                      className={`rounded-control border px-3.5 py-3 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+                      className={`rounded-control border px-3.5 py-3 text-body-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
                         surnameHanja === hanja
                           ? "border-brand-600 bg-brand-50 text-brand-800"
                           : "border-border bg-surface text-text-primary hover:bg-surface-muted"
@@ -182,7 +182,7 @@ export default function NameScoreForm({
 
         {step === 3 && (
           <div className="flex flex-col gap-4">
-            <p className="text-[13px] leading-6 text-text-secondary">
+            <p className="text-body-sm leading-6 text-text-secondary">
               이미 지어진 이름의 한자 두 글자를 각각 찾아 선택해 주세요.
             </p>
             <HanjaSearchPicker label="이름 첫 글자" selected={given1} onSelect={setGiven1} onClear={() => setGiven1(null)} />
@@ -193,7 +193,7 @@ export default function NameScoreForm({
         {errorMessage && (
           <p
             role="alert"
-            className="mt-4 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-[13px] leading-5 text-[var(--status-alert)]"
+            className="mt-4 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5 text-body-sm leading-5 text-[var(--status-alert)]"
           >
             {errorMessage}
           </p>
@@ -206,7 +206,7 @@ export default function NameScoreForm({
             <button
               type="button"
               onClick={goBack}
-              className="rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               이전
             </button>
@@ -216,7 +216,7 @@ export default function NameScoreForm({
               type="button"
               disabled={!stepValid[step]}
               onClick={goNext}
-              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               다음
             </button>
@@ -225,7 +225,7 @@ export default function NameScoreForm({
               type="button"
               disabled={!step3Valid || submitting}
               onClick={handleSubmit}
-              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               {submitting ? "채점 중…" : "무료 이름 점수 확인"}
             </button>

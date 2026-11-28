@@ -26,7 +26,13 @@ export default function LandingHero() {
           <span className="text-brand-600">평생 불릴 이름</span>
         </>
       }
-      description="태어난 날과 시간으로 사주를 풀고, 부족한 기운을 채워줄 이름을 찾아드려요. 발음, 획수, 한자 뜻까지 하나하나 꼼꼼히 살펴봅니다."
+      description={
+        <>
+          태어난 날과 시간으로 사주를 풀고,
+          <br />
+          부족한 기운을 채워줄 이름을 찾아드려요.
+        </>
+      }
       cta={
         <>
           {/* 헤더에서 서비스별 직행 링크를 뺀 대신(2026.8.16), 히어로가 세 서비스(무료 이름 점수
@@ -34,7 +40,7 @@ export default function LandingHero() {
               직행 버튼 3개를 나란히 둔다 — 아래 ServiceCards(#services)와 서비스명·순서를 통일. */}
           <Link
             href="/score"
-            className="flex min-h-11 items-center rounded-pill border border-border px-6 text-[14.5px] font-semibold text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+            className="flex min-h-12 items-center rounded-pill border border-border px-7 text-body-lg font-semibold text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             무료 이름 점수 확인
           </Link>
@@ -42,7 +48,7 @@ export default function LandingHero() {
               아웃라인 보조 버튼으로 바꿨다(사용자 요청). */}
           <Link
             href="/naming"
-            className="flex min-h-11 items-center gap-1.5 rounded-pill bg-brand-600 px-6 text-[14.5px] font-semibold text-white shadow-[var(--shadow-card)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+            className="flex min-h-12 items-center gap-1.5 rounded-pill bg-brand-600 px-7 text-body-lg font-semibold text-white shadow-[var(--shadow-card)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             스마트 작명 시작하기
             <span aria-hidden="true">→</span>
@@ -50,7 +56,7 @@ export default function LandingHero() {
           {FAMILY_NAMING_ENABLED && (
           <Link
             href="/family-naming"
-            className="flex min-h-11 items-center gap-1.5 rounded-pill border border-border px-6 text-[14.5px] font-semibold text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+            className="flex min-h-12 items-center gap-1.5 rounded-pill border border-border px-7 text-body-lg font-semibold text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             가족 조화 프리미엄 작명
             <span aria-hidden="true">→</span>

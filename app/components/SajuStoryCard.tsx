@@ -15,22 +15,22 @@ export default function SajuStoryCard({ title, body }: SajuStoryCardProps) {
 
   return (
     <section className="mb-8 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
-      <h2 className="mb-4 text-[16px] font-semibold text-text-primary">사주풀이</h2>
+      <h2 className="mb-4 text-title-sm font-semibold text-text-primary">사주풀이</h2>
 
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
         className="flex w-full items-start justify-between gap-3 text-left"
       >
-        <span className="flex items-start gap-1.5 text-[15px] font-semibold leading-6 text-text-primary">
+        <span className="flex items-start gap-1.5 text-body-lg font-semibold leading-6 text-text-primary">
           <span aria-hidden>✨</span>
           {title}
         </span>
-        <span className="shrink-0 text-[13px] font-medium text-brand-600">{expanded ? "접기" : "펼치기"}</span>
+        <span className="shrink-0 text-body-sm font-medium text-brand-600">{expanded ? "접기" : "펼치기"}</span>
       </button>
 
       {expanded && (
-        <div className="animate-accordion-in mt-4 flex flex-col gap-3 border-t border-border pt-4 text-[14px] leading-7 text-text-primary">
+        <div className="animate-accordion-in mt-4 flex flex-col gap-3 border-t border-border pt-4 text-body leading-7 text-text-primary">
           <NarrativeBlocks text={body} />
         </div>
       )}

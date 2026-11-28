@@ -58,9 +58,9 @@ export default function ElementDistributionChart({ distribution, dayStem }: Elem
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[13px] font-semibold text-text-secondary">오행 (생/극)</h3>
+        <h3 className="text-body-sm font-semibold text-text-secondary">오행 (생/극)</h3>
         {dayMasterElement && dayStem && (
-          <p className="text-[12px] text-text-secondary">
+          <p className="text-caption text-text-secondary">
             일간: <span className="font-semibold text-text-primary">{dayStem}</span>{" "}
             <span>({ELEMENT_READING[dayMasterElement]})</span>
           </p>
@@ -174,7 +174,7 @@ export default function ElementDistributionChart({ distribution, dayStem }: Elem
                   y={pos.y - 3}
                   textAnchor="middle"
                   fill="var(--text-primary)"
-                  className="text-[14px] font-medium"
+                  className="text-body font-medium"
                 >
                   {ELEMENT_READING[el]}
                 </text>
@@ -183,7 +183,7 @@ export default function ElementDistributionChart({ distribution, dayStem }: Elem
                   y={pos.y + 15}
                   textAnchor="middle"
                   fill="var(--text-primary)"
-                  className="text-[11.5px] font-normal tabular-nums"
+                  className="text-micro font-normal tabular-nums"
                 >
                   {pct}%
                 </text>
@@ -193,7 +193,7 @@ export default function ElementDistributionChart({ distribution, dayStem }: Elem
         </svg>
       </div>
 
-      <div className="flex items-center justify-center gap-5 text-[12px] text-text-secondary">
+      <div className="flex items-center justify-center gap-5 text-caption text-text-secondary">
         <span className="flex items-center gap-1.5">
           <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden="true">
             <line x1="0" y1="4" x2="20" y2="4" stroke="var(--text-secondary)" strokeOpacity={0.8} strokeWidth={2} />

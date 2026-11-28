@@ -22,18 +22,17 @@ export default function TrustSection() {
     <section className="border-y border-border bg-surface-muted">
       <div className="mx-auto w-full max-w-3xl px-6 py-16 sm:py-24">
         <div className="mx-auto max-w-xl text-center sm:text-left">
-          <p className="flex items-center justify-center gap-2 text-[12.5px] font-bold tracking-wide text-brand-600 sm:justify-start">
+          <p className="flex items-center justify-center gap-2 text-caption font-bold tracking-wide text-brand-600 sm:justify-start">
             <span aria-hidden="true" className="h-[2px] w-[18px] bg-brand-600" />
             정통 작명법
           </p>
-          <h2 className="mt-3 text-[28px] font-extrabold leading-tight tracking-tight text-text-primary sm:text-[36px]">
+          <h2 className="mt-3 text-display-sm font-extrabold leading-tight tracking-tight text-text-primary sm:text-display">
             작명의 원칙,
             <br />
             하나도 빠짐없이
           </h2>
-          <p className="mt-4 text-[15px] leading-7 text-text-secondary">
-            좋은 이름에는 이유가 있어야 합니다. 유어네임은 전통 작명학의 다섯 가지 기준을 모든 이름
-            후보에 빠짐없이 적용해, 사주에 꼭 맞는 이름만 골라냅니다.
+          <p className="mt-4 text-body-lg leading-7 text-text-secondary">
+            모든 이름 후보에 전통 작명의 다섯 가지 기준을 빠짐없이 적용합니다.
           </p>
         </div>
 
@@ -46,13 +45,13 @@ export default function TrustSection() {
               >
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 text-[11.5px] font-bold text-brand-600"
+                  className="mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-50 text-micro font-bold text-brand-600"
                 >
                   {i + 1}
                 </span>
                 <div>
-                  <p className="text-[14px] font-semibold text-text-primary">{m.name}</p>
-                  <p className="mt-0.5 text-[13px] leading-6 text-text-secondary">{m.body}</p>
+                  <p className="text-body font-semibold text-text-primary">{m.name}</p>
+                  <p className="mt-0.5 text-body-sm leading-6 text-text-secondary">{m.body}</p>
                 </div>
               </li>
             ))}
@@ -61,8 +60,8 @@ export default function TrustSection() {
           <div className="relative overflow-hidden rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-elevated)] sm:p-6">
             <div className="-mx-5 -mt-5 mb-5 h-[3px] bg-gradient-to-r from-brand-400 to-brand-600 sm:-mx-6 sm:-mt-6" />
             <div className="mb-1 flex items-center justify-between gap-2">
-              <h3 className="text-[14px] font-bold text-text-primary">사주 요약 · 예시</h3>
-              <span className="inline-flex items-center gap-1.5 rounded-control border border-dashed border-brand-600 px-2.5 py-1 text-[11px] font-bold text-brand-600">
+              <h3 className="text-body font-bold text-text-primary">사주 요약 · 예시</h3>
+              <span className="inline-flex items-center gap-1.5 rounded-control border border-dashed border-brand-600 px-2.5 py-1 text-micro font-bold text-brand-600">
                 오행 분석
               </span>
             </div>
@@ -73,21 +72,21 @@ export default function TrustSection() {
         <div className="mt-4">
           <ManseryeokTable manseryeok={SAMPLE_MANSERYEOK} />
         </div>
-        <p className="-mt-4 text-center text-[12px] text-text-secondary">
-          * 실제 사용자의 사주가 아닌 예시 화면입니다 — 실제 리포트와 같은 화면 그대로입니다.
+        <p className="-mt-4 text-center text-caption text-text-secondary">
+          * 예시 사주로 만든 실제 레포트 화면입니다.
         </p>
 
         {/* 스토리라인의 두 번째 축 — 작명법이 확정한 결과를 AI가 이야기로 풀어 가치를 더한다. */}
         <div className="mt-10 rounded-card border border-border bg-surface p-6 text-center shadow-[var(--shadow-card)] sm:p-8 sm:text-left">
-          <p className="text-[12.5px] font-bold tracking-wide text-brand-600">그리고, AI가 더합니다</p>
-          <h3 className="mt-2 text-[20px] font-extrabold leading-snug text-text-primary sm:text-[24px]">
+          <p className="text-caption font-bold tracking-wide text-brand-600">그리고, AI가 더합니다</p>
+          <h3 className="mt-2 text-title font-extrabold leading-snug text-text-primary sm:text-title-lg">
             숫자와 한자 속 의미를,
             <br />
             한 편의 이야기로
           </h3>
-          <p className="mt-3 text-[14.5px] leading-7 text-text-secondary">
-            작명법으로 확인된 근거를 바탕으로, AI가 사주풀이와 이름마다의 한자 뜻, 사주와 어울리는 이유를
-            누구나 이해하기 쉽게 풀어드려요. 판단은 작명법이, 설명은 AI가 맡습니다.
+          <p className="mt-3 text-body leading-7 text-text-secondary">
+            판단은 작명법이, 설명은 AI가 맡습니다. 사주풀이와 한자 뜻, 이름이 어울리는 이유를 쉽게
+            풀어드려요.
           </p>
         </div>
       </div>

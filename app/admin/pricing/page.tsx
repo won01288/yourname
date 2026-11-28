@@ -67,12 +67,12 @@ export default async function AdminPricingPage() {
           action={updatePricesAction}
           className="flex flex-col gap-4 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)]"
         >
-          <h2 className="text-[15px] font-semibold text-text-primary">AI 사주풀이 작명 가격</h2>
-          <p className="text-[12px] leading-5 text-text-secondary">
+          <h2 className="text-body-lg font-semibold text-text-primary">AI 사주풀이 작명 가격</h2>
+          <p className="text-caption leading-5 text-text-secondary">
             무료 추천 목록에서 고른 이름 수 × 이름당 가격으로 결제됩니다(한 번에 최대 10개).
           </p>
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="naming_unit_price" className="text-[14px] font-medium text-text-primary">
+            <label htmlFor="naming_unit_price" className="text-body font-medium text-text-primary">
               이름당 가격
             </label>
             <div className="flex items-center gap-1.5">
@@ -83,15 +83,15 @@ export default async function AdminPricingPage() {
                 min={1000}
                 step={100}
                 defaultValue={namingUnitPrice ?? ""}
-                className="w-28 rounded-control border border-border bg-surface px-3 py-2 text-right text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                className="w-28 rounded-control border border-border bg-surface px-3 py-2 text-right text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
               />
-              <span className="text-[13px] text-text-secondary">원</span>
+              <span className="text-body-sm text-text-secondary">원</span>
             </div>
           </div>
 
           <button
             type="submit"
-            className="mt-2 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="mt-2 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             저장
           </button>
@@ -102,10 +102,10 @@ export default async function AdminPricingPage() {
           action={updateFamilyPricesAction}
           className="mt-8 flex flex-col gap-4 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)]"
         >
-          <h2 className="text-[15px] font-semibold text-text-primary">가족 조화 프리미엄 작명 가격</h2>
+          <h2 className="text-body-lg font-semibold text-text-primary">가족 조화 프리미엄 작명 가격</h2>
           {CANDIDATE_COUNT_OPTIONS.map((count) => (
             <div key={count} className="flex items-center justify-between gap-3">
-              <label htmlFor={`family_price_${count}`} className="text-[14px] font-medium text-text-primary">
+              <label htmlFor={`family_price_${count}`} className="text-body font-medium text-text-primary">
                 {count}개 추천
               </label>
               <div className="flex items-center gap-1.5">
@@ -116,16 +116,16 @@ export default async function AdminPricingPage() {
                   min={1000}
                   step={100}
                   defaultValue={familyPriceByCount.get(count)?.price ?? ""}
-                  className="w-28 rounded-control border border-border bg-surface px-3 py-2 text-right text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+                  className="w-28 rounded-control border border-border bg-surface px-3 py-2 text-right text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
                 />
-                <span className="text-[13px] text-text-secondary">원</span>
+                <span className="text-body-sm text-text-secondary">원</span>
               </div>
             </div>
           ))}
 
           <button
             type="submit"
-            className="mt-2 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="mt-2 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             저장
           </button>

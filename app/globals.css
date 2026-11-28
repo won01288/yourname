@@ -100,6 +100,21 @@
      Tailwind 기본값(sm=640px)보다 좁은 지점이 필요해 추가했다. */
   --breakpoint-xs: 23rem;
 
+  /* 타입 스케일(design.md "타이포그래피 스케일", 2026.11.28) — 화면마다 제각각이던 px 값(11~92px)을
+     아래 단계로 통일했다. 본문 최소 13px, 제목 최대 30px(랜딩 히어로만 예외). 행간은 각 요소의
+     leading-* 클래스로 따로 준다. 7~10px(차트 라벨)과 한자·점수 같은 표시용 대형 글자는 예외. */
+  --text-micro: 12px;
+  --text-caption: 13px;
+  --text-body-sm: 14px;
+  --text-body: 15px;
+  --text-body-lg: 16px;
+  --text-title-sm: 17px;
+  --text-lead: 18px;
+  --text-title: 20px;
+  --text-title-lg: 22px;
+  --text-display-sm: 26px;
+  --text-display: 30px;
+
   --color-page: var(--bg-page);
   --color-surface: var(--bg-surface);
   --color-surface-muted: var(--bg-surface-muted);
@@ -143,6 +158,19 @@ body {
      글자 중간이 끊기는 것을 방지. */
   word-break: keep-all;
   overflow-wrap: break-word;
+}
+
+/* 2026.11.28 — 제목은 줄 길이를 고르게(balance), 본문은 마지막 줄에 한 단어만 남는 것을 피한다
+   (pretty). "레포트를 / 받으세요."처럼 한두 단어만 다음 줄로 떨어지는 배치를 줄인다. 미지원
+   브라우저에서는 그냥 무시된다. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
 }
 
 * {

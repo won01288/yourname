@@ -14,7 +14,7 @@ export default function HighlightBadges({ strengths, limit = 2 }: HighlightBadge
   return (
     <div className="flex flex-wrap gap-1.5">
       {shown.map((s, i) => (
-        <span key={i} className="rounded-pill bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-800">
+        <span key={i} className="rounded-pill bg-brand-50 px-2 py-0.5 text-micro font-medium text-brand-800">
           {s}
         </span>
       ))}

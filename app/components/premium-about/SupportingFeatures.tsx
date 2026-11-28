@@ -27,8 +27,8 @@ export default function SupportingFeatures() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {FEATURES.map((feature) => (
             <div key={feature.title} className="rounded-card border border-border bg-surface p-5 shadow-[var(--shadow-card)]">
-              <p className="text-[14px] font-semibold text-text-primary">{feature.title}</p>
-              <p className="mt-2 text-[13px] leading-6 text-text-secondary">{feature.description}</p>
+              <p className="text-body font-semibold text-text-primary">{feature.title}</p>
+              <p className="mt-2 text-body-sm leading-6 text-text-secondary">{feature.description}</p>
             </div>
           ))}
         </div>

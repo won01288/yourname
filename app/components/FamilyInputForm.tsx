@@ -73,10 +73,10 @@ function RecapStrip({ items }: { items: RecapItem[] }) {
   if (items.length === 0) return null;
   return (
     <div className="mb-5 flex flex-col gap-1.5 rounded-control border border-border bg-surface-muted px-3.5 py-3">
-      <p className="text-[11px] font-medium text-text-secondary">앞서 입력한 정보</p>
+      <p className="text-micro font-medium text-text-secondary">앞서 입력한 정보</p>
       {items.map((item) => (
-        <div key={item.label} className="flex items-start gap-2 text-[12px] text-text-secondary">
-          <span className="mt-0.5 shrink-0 rounded-pill bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-800">
+        <div key={item.label} className="flex items-start gap-2 text-caption text-text-secondary">
+          <span className="mt-0.5 shrink-0 rounded-pill bg-brand-50 px-2 py-0.5 text-micro font-semibold text-brand-800">
             {item.label}
           </span>
           <span className="pt-0.5 leading-4">{item.detail}</span>
@@ -272,7 +272,7 @@ export default function FamilyInputForm({
           {STEP_LABELS.map((label, i) => (
             <Fragment key={label}>
               <div
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-pill text-[11px] font-bold transition-colors ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-pill text-micro font-bold transition-colors ${
                   i <= step ? "bg-brand-600 text-white" : "bg-surface-muted text-text-secondary"
                 }`}
               >
@@ -287,8 +287,8 @@ export default function FamilyInputForm({
         <div className="mb-5 flex items-start gap-3">
           <StepIcon step={step} />
           <div>
-            <p className="text-[16px] font-bold text-text-primary">{STEP_LABELS[step]}</p>
-            <p className="mt-0.5 text-[12.5px] leading-5 text-text-secondary">{STEP_DESCRIPTIONS[step]}</p>
+            <p className="text-title-sm font-bold text-text-primary">{STEP_LABELS[step]}</p>
+            <p className="mt-0.5 text-caption leading-5 text-text-secondary">{STEP_DESCRIPTIONS[step]}</p>
           </div>
         </div>
 
@@ -298,14 +298,14 @@ export default function FamilyInputForm({
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-4">
               <div>
-                <label className="mb-1.5 block text-[13px] font-medium text-text-primary">자녀 성별</label>
+                <label className="mb-1.5 block text-body-sm font-medium text-text-primary">자녀 성별</label>
                 <div className="flex gap-2">
                   {(["F", "M"] as const).map((g) => (
                     <button
                       key={g}
                       type="button"
                       onClick={() => setGender(g)}
-                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-control border px-3.5 py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-control border px-3.5 py-3 text-body font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
                         gender === g
                           ? "border-brand-600 bg-brand-50 text-brand-800"
                           : "border-border bg-surface text-text-secondary hover:bg-surface-muted"
@@ -319,7 +319,7 @@ export default function FamilyInputForm({
               </div>
 
               <div>
-                <label htmlFor="family-surname" className="mb-1.5 block text-[13px] font-medium text-text-primary">
+                <label htmlFor="family-surname" className="mb-1.5 block text-body-sm font-medium text-text-primary">
                   자녀 한글 성씨
                 </label>
                 <input
@@ -332,34 +332,34 @@ export default function FamilyInputForm({
                   }}
                   placeholder="예: 김"
                   maxLength={2}
-                  className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text-primary outline-none transition-colors focus:border-brand-400"
+                  className="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-body-lg text-text-primary outline-none transition-colors focus:border-brand-400"
                 />
-                {surnameCheckStatus === "checking" && <p className="mt-1.5 text-[12px] text-text-secondary">확인 중…</p>}
+                {surnameCheckStatus === "checking" && <p className="mt-1.5 text-caption text-text-secondary">확인 중…</p>}
                 {surnameCheckStatus === "invalid" && (
-                  <p role="alert" className="mt-1.5 text-[12px] text-[var(--status-alert)]">
+                  <p role="alert" className="mt-1.5 text-caption text-[var(--status-alert)]">
                     등록되지 않은 성씨입니다. 다른 성씨를 입력해 주세요.
                   </p>
                 )}
                 {surnameCheckStatus === "error" && (
-                  <p role="alert" className="mt-1.5 text-[12px] text-[var(--status-alert)]">
+                  <p role="alert" className="mt-1.5 text-caption text-[var(--status-alert)]">
                     성씨 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.
                   </p>
                 )}
                 {surnameCheckStatus === "valid" && hanjaOptions && hanjaOptions.length <= 1 && (
-                  <p className="mt-1.5 text-[12px] text-brand-600">사용 가능한 성씨입니다.</p>
+                  <p className="mt-1.5 text-caption text-brand-600">사용 가능한 성씨입니다.</p>
                 )}
               </div>
 
               {hanjaOptions && hanjaOptions.length > 1 && (
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-medium text-text-primary">성씨 한자를 선택해 주세요</label>
+                  <label className="mb-1.5 block text-body-sm font-medium text-text-primary">성씨 한자를 선택해 주세요</label>
                   <div className="flex flex-wrap gap-2">
                     {hanjaOptions.map((hanja) => (
                       <button
                         key={hanja}
                         type="button"
                         onClick={() => setSurnameHanja(hanja)}
-                        className={`rounded-control border px-3.5 py-3 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+                        className={`rounded-control border px-3.5 py-3 text-body-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
                           surnameHanja === hanja
                             ? "border-brand-600 bg-brand-50 text-brand-800"
                             : "border-border bg-surface text-text-primary hover:bg-surface-muted"
@@ -374,7 +374,7 @@ export default function FamilyInputForm({
             </div>
 
             <div className="flex flex-col gap-4 border-t border-border pt-5">
-              <p className="text-[13px] font-medium text-text-primary">자녀 생년월일시</p>
+              <p className="text-body-sm font-medium text-text-primary">자녀 생년월일시</p>
               <BirthDateFields
                 isLunar={child.isLunar}
                 onIsLunarChange={child.setIsLunar}
@@ -464,7 +464,7 @@ export default function FamilyInputForm({
               />
             ) : (
               <>
-            <p className="mb-1 text-[13px] leading-6 text-text-secondary">
+            <p className="mb-1 text-body-sm leading-6 text-text-secondary">
               순위 없이 모든 후보를 각자의 강점과 함께 보여드립니다. 원하는 개수를 선택해 주세요.
             </p>
             {CANDIDATE_COUNT_OPTIONS.map((count) => (
@@ -479,23 +479,23 @@ export default function FamilyInputForm({
                 <span>
                   <span className="flex items-baseline gap-2">
                     <span
-                      className={`block text-[16px] font-semibold ${
+                      className={`block text-title-sm font-semibold ${
                         candidateCount === count ? "text-brand-800" : "text-text-primary"
                       }`}
                     >
                       {count}개 추천받기
                     </span>
                     {isAdmin && count === ADMIN_FREE_TIER_CANDIDATE_COUNT ? (
-                      <span className="text-[13px] font-medium text-brand-600">무료(관리자 테스트)</span>
+                      <span className="text-body-sm font-medium text-brand-600">무료(관리자 테스트)</span>
                     ) : (
                       priceByCount?.[count] !== undefined && (
-                        <span className="text-[13px] font-medium text-text-secondary">
+                        <span className="text-body-sm font-medium text-text-secondary">
                           {priceByCount[count]!.toLocaleString("ko-KR")}원
                         </span>
                       )
                     )}
                   </span>
-                  <span className="mt-0.5 block text-[12px] text-text-secondary">{CANDIDATE_COUNT_DESCRIPTIONS[count]}</span>
+                  <span className="mt-0.5 block text-caption text-text-secondary">{CANDIDATE_COUNT_DESCRIPTIONS[count]}</span>
                 </span>
                 {candidateCount === count && (
                   <span aria-hidden="true" className="text-brand-600">
@@ -511,13 +511,13 @@ export default function FamilyInputForm({
 
         {errorMessage && (
           <div className="mt-4 flex flex-col gap-2 rounded-control bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] px-3.5 py-2.5">
-            <p role="alert" className="text-[13px] leading-5 text-[var(--status-alert)]">
+            <p role="alert" className="text-body-sm leading-5 text-[var(--status-alert)]">
               {errorMessage}
             </p>
             <button
               type="button"
               onClick={handleSubmit}
-              className="self-start rounded-control border border-[var(--status-alert)] px-3 py-1.5 text-[12px] font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_18%,transparent)]"
+              className="self-start rounded-control border border-[var(--status-alert)] px-3 py-1.5 text-caption font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_18%,transparent)]"
             >
               다시 시도
             </button>
@@ -530,7 +530,7 @@ export default function FamilyInputForm({
             <button
               type="button"
               onClick={goBack}
-              className="rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               이전
             </button>
@@ -540,7 +540,7 @@ export default function FamilyInputForm({
               type="button"
               disabled={step === 0 ? !step1Valid : step === 1 ? !step2Valid : !step3Valid}
               onClick={goNext}
-              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               다음
             </button>
@@ -549,7 +549,7 @@ export default function FamilyInputForm({
               type="button"
               disabled={!step4Valid || submitting}
               onClick={handleSubmit}
-              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
               {submitting ? "분석 중…" : "가족 조화 프리미엄 작명 시작"}
             </button>

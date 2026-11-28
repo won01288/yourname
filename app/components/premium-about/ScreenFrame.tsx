@@ -10,7 +10,7 @@ export default function ScreenFrame({ children }: { children: ReactNode }) {
         <span className="h-2 w-2 rounded-full bg-border" aria-hidden="true" />
         <span className="h-2 w-2 rounded-full bg-border" aria-hidden="true" />
         <span className="h-2 w-2 rounded-full bg-border" aria-hidden="true" />
-        <span className="ml-2 text-[11px] font-medium text-text-secondary">샘플 리포트 화면</span>
+        <span className="ml-2 text-micro font-medium text-text-secondary">샘플 리포트 화면</span>
       </div>
       <div className="p-4 sm:p-5">{children}</div>
     </div>

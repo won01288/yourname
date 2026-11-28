@@ -44,7 +44,7 @@ export default function SavedScoreList({ items: initialItems }: SavedScoreListPr
 
   if (items.length === 0) {
     return (
-      <p className="rounded-control border border-border bg-surface-muted p-4 text-[13px] text-text-secondary">
+      <p className="rounded-control border border-border bg-surface-muted p-4 text-body-sm text-text-secondary">
         저장된 무료 이름 점수 확인 결과가 없습니다.
       </p>
     );
@@ -53,7 +53,7 @@ export default function SavedScoreList({ items: initialItems }: SavedScoreListPr
   return (
     <div className="flex flex-col gap-2">
       {errorMessage && (
-        <p role="alert" className="text-[13px] text-[var(--status-alert)]">
+        <p role="alert" className="text-body-sm text-[var(--status-alert)]">
           {errorMessage}
         </p>
       )}
@@ -63,11 +63,11 @@ export default function SavedScoreList({ items: initialItems }: SavedScoreListPr
           className="flex items-center justify-between gap-3 rounded-control border border-border bg-surface-muted px-4 py-3"
         >
           <Link href={`/mypage/score/${item.id}`} className="flex-1 min-w-0">
-            <p className="truncate text-[14px] font-medium text-text-primary">
+            <p className="truncate text-body font-medium text-text-primary">
               {item.nameLabel} · {item.totalScore}점 ({item.grade})
             </p>
-            <p className="text-[12px] text-text-secondary">생년월일시: {item.birthLabel}</p>
-            <p className="text-[12px] text-text-secondary">
+            <p className="text-caption text-text-secondary">생년월일시: {item.birthLabel}</p>
+            <p className="text-caption text-text-secondary">
               검색일시: {formatShortDateTimeFromSql(item.createdAt)}
             </p>
           </Link>
@@ -75,7 +75,7 @@ export default function SavedScoreList({ items: initialItems }: SavedScoreListPr
             type="button"
             onClick={() => handleDelete(item.id)}
             disabled={deletingId === item.id}
-            className="shrink-0 rounded-control px-2.5 py-2 text-[12px] font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+            className="shrink-0 rounded-control px-2.5 py-2 text-caption font-medium text-[var(--status-alert)] transition-colors hover:bg-[color-mix(in_srgb,var(--status-alert)_12%,transparent)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
           >
             {deletingId === item.id ? "삭제 중…" : "삭제"}
           </button>

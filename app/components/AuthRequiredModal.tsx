@@ -14,22 +14,22 @@ export default function AuthRequiredModal({ onClose, loginHref }: AuthRequiredMo
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true">
       <div className="w-full max-w-sm rounded-card border border-border bg-[var(--glass-bg)] p-6 shadow-[var(--shadow-elevated)] backdrop-blur-[var(--glass-blur)] sm:p-8">
-        <h2 className="mb-2 text-[16px] font-semibold text-text-primary">로그인이 필요한 서비스입니다</h2>
-        <p className="mb-6 text-[13px] leading-6 text-text-secondary">
-          작명 결과를 생성하고 30일간 다시 확인하려면 먼저 로그인해 주세요. 지금까지 입력한 내용은
-          로그인 후에도 그대로 유지됩니다.
+        <h2 className="mb-2 text-title-sm font-semibold text-text-primary">로그인이 필요한 서비스입니다</h2>
+        <p className="mb-6 text-body-sm leading-6 text-text-secondary">
+          로그인하면 결과를 30일간 다시 볼 수 있어요.
+          <br /> 입력한 내용은 그대로 유지됩니다.
         </p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-control border border-border bg-surface px-4 py-3 text-[14px] font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="flex-1 rounded-control border border-border bg-surface px-4 py-3 text-body font-medium text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             취소
           </button>
           <Link
             href={loginHref}
-            className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-center text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-center text-body font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
           >
             로그인하기
           </Link>
