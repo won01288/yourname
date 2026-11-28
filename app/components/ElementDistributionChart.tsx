@@ -162,20 +162,19 @@ export default function ElementDistributionChart({ distribution, dayStem }: Elem
                     width={fillR * 2}
                     height={fillHeight}
                     fill={elementColor(el)}
-                    opacity={0.9}
+                    opacity={0.5}
                     clipPath={`url(#${uid}-clip-${i})`}
                   />
                 )}
+                {/* 2026.11.28 — 라벨에 두르던 3px 배경색 외곽선(paintOrder stroke)이 모바일에서
+                    글자를 굵고 번져 보이게 해 제거했다. 대신 위 채우기 불투명도를 0.9→0.5로 낮춰
+                    외곽선 없이도 라이트(먹색 글자)·다크(흰 글자) 양쪽에서 대비가 유지되게 한다. */}
                 <text
                   x={pos.x}
                   y={pos.y - 3}
                   textAnchor="middle"
                   fill="var(--text-primary)"
-                  paintOrder="stroke"
-                  stroke="var(--bg-surface-muted)"
-                  strokeWidth={3}
-                  strokeLinejoin="round"
-                  className="text-[15px] font-semibold"
+                  className="text-[14px] font-medium"
                 >
                   {ELEMENT_READING[el]}
                 </text>
@@ -184,11 +183,7 @@ export default function ElementDistributionChart({ distribution, dayStem }: Elem
                   y={pos.y + 15}
                   textAnchor="middle"
                   fill="var(--text-primary)"
-                  paintOrder="stroke"
-                  stroke="var(--bg-surface-muted)"
-                  strokeWidth={3}
-                  strokeLinejoin="round"
-                  className="text-[12px] font-medium tabular-nums"
+                  className="text-[11.5px] font-normal tabular-nums"
                 >
                   {pct}%
                 </text>

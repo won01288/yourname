@@ -204,6 +204,26 @@ body {
 .ambient-glow--compact {
   height: 220px;
 }
+/* 2026.11.28 — 랜딩 히어로 "차분·귀여움" 개편. 같은 인주/금박 색을 쓰되 채도를 낮춰 은은하게만 깐다. */
+.ambient-glow--soft {
+  background:
+    radial-gradient(closest-side at 14% 12%, color-mix(in srgb, var(--brand-400) 22%, transparent), transparent 76%),
+    radial-gradient(closest-side at 92% 30%, color-mix(in srgb, var(--glow-amber) 20%, transparent), transparent 78%);
+}
+
+/* 랜딩 히어로 오행 조약돌 — 아주 느리게 위아래로 살짝 떠다닌다. prefers-reduced-motion에서는
+   아래 전역 규칙으로 정지된다. */
+@keyframes pebble-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.animate-pebble {
+  animation: pebble-float 5s ease-in-out infinite;
+}
 .ambient-grain {
   position: absolute;
   inset: 0;

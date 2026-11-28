@@ -1,8 +1,8 @@
 const STEPS = [
-  { n: "01", title: "생년월일시 입력", body: "태어난 시각과 성씨만 입력하면 시작됩니다." },
-  { n: "02", title: "사주 계산", body: "팔자를 세우고 오행 분포·신강신약·용신을 도출합니다." },
-  { n: "03", title: "이름 후보 대조", body: "발음오행·수리사격·자원오행 조건을 모두 확인합니다." },
-  { n: "04", title: "리포트 확인", body: "근거와 함께 후보 이름을 감정서 형태로 받아봅니다." },
+  { n: "01", title: "생년월일시 입력", body: "태어난 날과 시간, 성씨만 알려주시면 시작됩니다." },
+  { n: "02", title: "사주 분석", body: "사주팔자를 세우고 오행의 균형과 부족한 기운(용신)을 찾습니다." },
+  { n: "03", title: "작명법 대조", body: "발음오행, 수리사격, 자원오행, 인명용 한자를 하나하나 확인합니다." },
+  { n: "04", title: "AI 해설 리포트", body: "확인된 근거를 AI가 사주풀이와 이름 해설로 쉽게 풀어드립니다." },
 ];
 
 // design.md 3.9 — 실제 파이프라인 순서를 그대로 보여주는 4단계. 번호가 장식이 아니라
@@ -23,10 +23,10 @@ export default function HowItWorksSection() {
       <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-4">
         {STEPS.map((step) => (
           <div key={step.n} className="flex flex-col gap-2.5 bg-surface p-6">
+            {/* 2026.11.28 — 외곽선 대형 숫자 대신 인주색 연한 원형 배지로(랜딩 "차분·귀여움" 개편). */}
             <span
               aria-hidden="true"
-              className="text-[34px] font-extrabold leading-none text-transparent"
-              style={{ WebkitTextStroke: "1.4px var(--brand-400)" }}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-[13px] font-bold text-brand-600"
             >
               {step.n}
             </span>

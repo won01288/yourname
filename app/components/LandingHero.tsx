@@ -4,9 +4,9 @@ import PageHero from "./PageHero";
 // design.md 2장/3.9 — 키네틱 타이포그래피는 랜딩 히어로 진입 애니메이션에만. Hero.tsx(구 카피)는
 // 유료 /naming 전용 소개로 이동했고, 이 컴포넌트는 세 서비스(무료 이름 점수 확인·AI 사주풀이 작명·
 // 가족 조화 프리미엄 작명)를 아우르는 중립 카피를 쓴다.
-// 2026.8.8 — 파격 리디자인 시안(색 조화 재검토 라운드)의 히어로를 그대로 복원: "이름을, 추측"은
-// 아웃라인(스트로크) 처리, "하지 않습니다."는 인주색 강조로 CLAUDE.md 2장의 핵심 차별점(결정적
-// 계산 vs LLM 추측)을 타이포 자체로 보여준다.
+// 2026.11.28 — 히어로 카피를 "이름을, 추측하지 않습니다"(결정적 계산 vs LLM 추측 대비)에서
+// "내 아이를 위한, 평생 불릴 이름"(사용자 가치 중심)으로 교체했다. 계산/AI 경계 이야기는 아래
+// TrustSection이 "정통 작명법 → AI가 이야기로 더한다" 흐름으로 맡는다.
 // 2026.8.17 — CTA를 2개(무료 점수 + 서비스 목록 앵커)에서 세 서비스 직행 버튼 3개로 교체했다:
 // 헤더의 서비스별 링크를 뺀 뒤(2026.8.16) 첫 화면만으로도 세 서비스를 모두 고를 수 있어야 한다는
 // 요청에 따른 것이다.
@@ -17,18 +17,15 @@ export default function LandingHero() {
       eyebrow="정통 사주 기반 작명 서비스"
       title={
         <>
-          이름을,
+          {/* 2026.11.28 — "이름을, 추측하지 않습니다"(AI/코드 대비를 앞세운 방어적 카피)에서 사용자가
+              얻는 가치를 먼저 말하는 감성 카피로 교체(사용자 결정). 한 줄 한글 8자 이내로 맞춰 360px
+              모바일에서도 두 줄로 떨어진다. */}
+          내 아이를 위한,
           <br />
-          <span
-            className="font-bold text-transparent"
-            style={{ WebkitTextStroke: "1.8px var(--text-primary)" }}
-          >
-            추측
-          </span>
-          <span className="text-brand-600">하지 않습니다.</span>
+          <span className="text-brand-600">평생 불릴 이름</span>
         </>
       }
-      description="생년월일시로 사주를 세우고, 오행·용신·수리사격·인명용 한자까지 코드가 하나하나 대조합니다. AI는 이미 확정된 사실을 설명할 뿐, 새로운 판정을 만들지 않습니다."
+      description="태어난 날과 시간으로 사주를 풀고, 부족한 기운을 채워줄 이름을 찾아드려요. 발음, 획수, 한자 뜻까지 하나하나 꼼꼼히 살펴봅니다."
       cta={
         <>
           {/* 헤더에서 서비스별 직행 링크를 뺀 대신(2026.8.16), 히어로가 세 서비스(무료 이름 점수
@@ -36,7 +33,7 @@ export default function LandingHero() {
               직행 버튼 3개를 나란히 둔다 — 아래 ServiceCards(#services)와 서비스명·순서를 통일. */}
           <Link
             href="/score"
-            className="flex min-h-11 items-center rounded-pill bg-brand-600 px-6 text-[14.5px] font-semibold text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+            className="flex min-h-11 items-center rounded-pill bg-brand-600 px-6 text-[14.5px] font-semibold text-white shadow-[var(--shadow-card)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             무료 이름 점수 확인
           </Link>

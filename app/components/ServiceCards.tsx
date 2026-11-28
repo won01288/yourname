@@ -137,7 +137,7 @@ export default function ServiceCards() {
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(60% 55% at 20% 15%, color-mix(in srgb, var(--brand-600) 16%, transparent), transparent 72%), radial-gradient(50% 50% at 85% 85%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 74%)",
+            "radial-gradient(60% 55% at 20% 15%, color-mix(in srgb, var(--brand-600) 8%, transparent), transparent 72%), radial-gradient(50% 50% at 85% 85%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 74%)",
         }}
       />
       <div className="mx-auto w-full max-w-3xl px-6 text-center sm:text-left">
