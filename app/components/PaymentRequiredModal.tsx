@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type { NameRequestPayload } from "@/app/lib/name-client";
+import type { NamingSelectionPayload } from "@/app/lib/name-client";
 import type { FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import type { CandidateCount } from "@/lib/naming/config";
 import PaymentCheckoutButton from "./PaymentCheckoutButton";
@@ -11,15 +11,16 @@ interface PaymentRequiredModalProps {
   amount: number | null;
   /** PaymentCheckoutButton에 그대로 전달 — 체크아웃 시점에 서버(payment_order.pending_payload)에
    * 스냅샷으로 저장돼 모바일 풀리다이렉트 복귀 시 복원에 쓰인다(2026.8.5). */
-  payload: NameRequestPayload | FamilyNameRequestPayload;
+  payload: NamingSelectionPayload | FamilyNameRequestPayload;
   /** 안내 문구(CLAUDE.md 0.7) — 이전엔 payload.parentNamingResultId 유무로 이 컴포넌트가 직접
    * 문구를 계산했지만, payload 타입이 서비스마다 달라질 수 있어(가족 조화 작명은 이 필드가 아예
    * 없음) 호출부가 계산해 넘기도록 바꿨다. 이 컴포넌트는 어느 서비스인지 몰라도 된다. */
   descriptionText: string;
   /** 체크아웃 API 엔드포인트. PaymentCheckoutButton에 그대로 전달(기본값은 그쪽과 동일). */
   checkoutEndpoint?: string;
-  /** 할인코드 검증 API 호출 시 함께 보낼 "더 추천받기" 세션 루트 id — 프리미엄 작명(0.6)용. */
-  parentNamingResultId?: number;
+  /** 프리미엄 작명(0.8) — 할인코드 미리보기 시 서버가 원가(선택 개수 × 이름당 정액)를 다시
+   * 계산할 수 있도록 미리보기 선택을 그대로 보낸다. */
+  namingSelection?: NamingSelectionPayload;
   /** 위와 동일한 목적의 가족 조화 작명 버전(Phase 22). 두 필드는 동시에 값을 갖지 않는다. */
   parentFamilyNamingResultId?: number;
   /** 최초 결제(위 두 parent 필드가 모두 없을 때) 할인코드 미리보기가 조회할 가격표를 구분한다 —
@@ -61,7 +62,7 @@ export default function PaymentRequiredModal({
   payload,
   descriptionText,
   checkoutEndpoint,
-  parentNamingResultId,
+  namingSelection,
   parentFamilyNamingResultId,
   productType,
   onClose,
@@ -82,7 +83,7 @@ export default function PaymentRequiredModal({
       const res = await fetch("/api/payment/discount-code/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: trimmed, candidateCount, parentNamingResultId, parentFamilyNamingResultId, productType }),
+        body: JSON.stringify({ code: trimmed, candidateCount, namingSelection, parentFamilyNamingResultId, productType }),
       });
       const data = (await res.json().catch(() => ({}))) as Partial<ValidateResponse>;
       if (!res.ok || !data.valid || data.discountPercent === undefined || data.discountedAmount === undefined) {
@@ -101,7 +102,7 @@ export default function PaymentRequiredModal({
     } finally {
       setChecking(false);
     }
-  }, [codeInput, candidateCount, parentNamingResultId, parentFamilyNamingResultId, productType]);
+  }, [codeInput, candidateCount, namingSelection, parentFamilyNamingResultId, productType]);
 
   const handleRemoveApplied = useCallback(() => {
     setApplied(null);

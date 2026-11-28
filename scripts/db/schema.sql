@@ -237,3 +237,29 @@ CREATE TABLE IF NOT EXISTS inquiry (
 );
 
 CREATE INDEX IF NOT EXISTS idx_inquiry_user_id ON inquiry(user_id);
+
+-- 프리미엄 작명 미리보기 세션(CLAUDE.md 0.8, Phase 23). 무료로 보여준 후보(Candidate[])를 그대로
+-- 저장해, 레포트 단계에서 재생성하지 않고 이 저장본에서 선택한 이름만 골라 쓴다(후보 생성이
+-- 무작위 선택을 포함하므로 재생성하면 다른 이름이 나올 수 있다, 3.6.5).
+CREATE TABLE IF NOT EXISTS naming_preview (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  request_payload TEXT NOT NULL,       -- 생년월일시·성씨·성별 JSON. 레포트 단계는 이 값으로 사주를 재계산한다.
+  candidates TEXT NOT NULL,            -- 지금까지 보여준 Candidate[] JSON (더보기마다 이어붙임)
+  reported_hangul TEXT NOT NULL DEFAULT '[]', -- 이미 레포트를 받은 이름(hangul) JSON 배열
+  has_more INTEGER NOT NULL DEFAULT 1, -- 더보기로 더 받을 수 있는 이름이 남았는지(마지막 생성 시점 기준)
+  root_naming_result_id INTEGER,       -- 이 미리보기 세션의 naming_result 루트 id (첫 레포트 또는 과거 세션 루트)
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at TEXT NOT NULL             -- INSERT 시 datetime('now','+30 days')
+);
+
+CREATE INDEX IF NOT EXISTS idx_naming_preview_user_id ON naming_preview(user_id);
+
+-- 프리미엄 작명 이름 1개당 정액(CLAUDE.md 0.8). price_tier의 CHECK(3,5,10) 제약 때문에 별도
+-- 단일 행 테이블로 둔다. 관리자가 /admin/pricing에서 수정한다.
+CREATE TABLE IF NOT EXISTS naming_unit_price (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  price INTEGER NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+INSERT OR IGNORE INTO naming_unit_price (id, price) VALUES (1, 1300);

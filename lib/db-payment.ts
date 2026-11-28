@@ -100,6 +100,27 @@ export async function updatePriceTier(candidateCount: CandidateCount, price: num
   });
 }
 
+// naming_unit_price 테이블 -------------------------------------------------
+// 프리미엄 작명 이름 1개당 정액(CLAUDE.md 0.8, Phase 23). 단일 행(id=1). price_tier의
+// CHECK(3,5,10) 제약 때문에 별도 테이블로 분리했다.
+
+export async function getNamingUnitPrice(): Promise<number | null> {
+  const client = getDbClient();
+  const result = await client.execute("SELECT price FROM naming_unit_price WHERE id = 1");
+  if (result.rows.length === 0) return null;
+  return (result.rows[0] as unknown as Record<string, unknown>).price as number;
+}
+
+// 관리자 전용 — 호출부(app/admin/pricing)가 isAdminUser를 이미 확인했다고 가정한다.
+export async function updateNamingUnitPrice(price: number): Promise<void> {
+  const client = getDbClient();
+  await client.execute({
+    sql: `INSERT INTO naming_unit_price (id, price) VALUES (1, ?)
+          ON CONFLICT(id) DO UPDATE SET price = excluded.price, updated_at = CURRENT_TIMESTAMP`,
+    args: [price],
+  });
+}
+
 // payment_order 테이블 ---------------------------------------------------
 
 export async function createPaymentOrder(

@@ -1,271 +1,332 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Hero from "@/app/components/Hero";
 import InputForm, { NAMING_WIZARD_LAST_STEP } from "@/app/components/InputForm";
 import LoadingStages from "@/app/components/LoadingStages";
 import ResultsDashboard from "@/app/components/ResultsDashboard";
+import NamePreviewSelector from "@/app/components/NamePreviewSelector";
 import AuthRequiredModal from "@/app/components/AuthRequiredModal";
 import PaymentRequiredModal from "@/app/components/PaymentRequiredModal";
-import { submitNaming, type NameApiResult, type NameRequestPayload } from "@/app/lib/name-client";
+import {
+  loadMoreNamePreview,
+  startNamePreview,
+  submitNaming,
+  type NameApiResult,
+  type NamePreviewResult,
+  type NameReportRequest,
+  type NamingInputPayload,
+  type NamingSelectionPayload,
+} from "@/app/lib/name-client";
 import type { CandidateCount } from "@/lib/naming/config";
-import { computeMorePrice } from "@/lib/payment/config";
+import type { PaymentStatus } from "@/lib/payment/types";
+import { computeNamingPrice, isAdminFreeNamingSelection, NAMING_SELECTION_MAX } from "@/lib/payment/config";
 
-type Stage = "form" | "loading" | "result";
+// Phase 23(CLAUDE.md 0.8) — form(입력) → previewLoading → select(무료 미리보기에서 이름 고르기)
+// → (결제 모달) → loading(LLM 레포트 생성) → result.
+type Stage = "form" | "previewLoading" | "select" | "loading" | "result";
 
 // 로그인 베타 — 로그인 안내 모달로 이어질 때 지금까지 입력한 값을 임시 보관하는 키.
 // /naming?resume=1로 돌아왔을 때 이 값을 읽어 폼을 다시 채운다(위저드 처음부터 반복 방지).
 const PENDING_NAMING_KEY = "yourname_pending_naming";
 
-// 결제(CLAUDE.md 0.4) — 결제 모달로 이어질 때 지금까지 입력한 값을 임시 보관하는 키. 모바일
-// 풀리다이렉트로 결제창에 갔다가 /naming?paymentReturn=1&orderId=N으로 돌아왔을 때 이 값을
-// 읽어 폼을 복원한다. PENDING_NAMING_KEY와 동일한 목적, 결제 단계 전용으로 분리했다.
-const PENDING_PAYMENT_KEY = "yourname_pending_payment";
-
-// 2026.8.5 — 백그라운드 생성 복구 폴링 주기·타임아웃. LLM 해설 생성이 최대 3분 가까이 걸릴 수
-// 있어(LoadingStages의 estimateWaitLabel 참고) 결제 폴링(1.5초)보다 느슨하게, 타임아웃은 넉넉하게 둔다.
+// 2026.8.5 — 백그라운드 생성 복구 폴링 주기·타임아웃. LLM 해설 생성이 최대 3분 가까이 걸릴 수 있다.
 const IN_PROGRESS_POLL_INTERVAL_MS = 3000;
 const IN_PROGRESS_POLL_TIMEOUT_MS = 5 * 60 * 1000;
+
+// 결제 복귀 시 웹훅이 아직 도착하지 않았으면(status='pending') 잠시 기다렸다가 자동 제출한다 —
+// 그냥 선택 화면에 두면 사용자가 다시 "생성"을 눌러 두 번 결제하는 사고가 날 수 있다.
+const PAYMENT_RETURN_POLL_INTERVAL_MS = 2000;
+const PAYMENT_RETURN_POLL_ATTEMPTS = 15;
 
 interface InProgressOrder {
   orderId: number;
   candidateCount: CandidateCount;
 }
 
-// "같은 사주로 더 추천받기"(CLAUDE.md 0.6) — app/naming/page.tsx가 이미 세션 루트를 확인하고
-// 남은 개수(0 초과)까지 검증해 내려주는 값.
-export interface MoreModeInfo {
-  parentNamingResultId: number;
-  moreAvailableCount: number;
-  prefillPayload: NameRequestPayload;
+/** app/naming/page.tsx가 ?orderId=N으로 복원한 주문(결제 복귀 또는 생성 실패 후 재시도). */
+export interface RestoredOrder {
+  id: number;
+  status: PaymentStatus;
+  candidateCount: CandidateCount;
+  /** 결제창에서 막 돌아온 경우(paymentReturn=1)면 paid 확인 즉시 자동으로 레포트를 생성한다. */
+  autoSubmit: boolean;
 }
 
 interface NamingWizardClientProps {
   isLoggedIn: boolean;
-  /** 서버(app/naming/page.tsx)가 getCurrentUser() 직후 isAdminUser()로 판단한 값(CLAUDE.md 0.4).
-   * ADMIN_FREE_TIER_CANDIDATE_COUNT 무료 티어 표시·제출 분기(InputForm)에 그대로 전달한다 — 관리자
-   * 전용 게이트가 제거된 뒤에도 이 화면엔 일반 사용자가 도달하므로, "도달했으면 항상 관리자"라고
-   * 가정하지 않고 실제 값을 확인한다. */
+  /** 서버가 isAdminUser()로 판단한 값 — 관리자 무료 테스트(3개 이하, 0.8) 표시·제출 분기에 쓴다. */
   isAdmin: boolean;
-  /** 서버(app/naming/page.tsx)가 이미 판단한 "결제는 끝났지만 아직 결과가 안 나온" 진행 중 주문
-   * (2026.8.5). 있으면 위저드를 그릴 필요 없이 곧바로 로딩 화면만 보여준다 — 카카오페이 승인 앱
-   * 전환 등으로 클라이언트 상태(로딩 화면)가 유실된 채 /naming을 새로고침해도, 사용자가 "처음
-   * 화면으로 돌아갔다"고 오인하지 않도록 한다. */
+  /** 서버가 이미 판단한 "결제는 끝났지만 아직 결과가 안 나온" 진행 중 주문(2026.8.5). */
   inProgressOrder: InProgressOrder | null;
-  /** "같은 사주로 더 추천받기"(CLAUDE.md 0.6) — /naming?more=1&parentId=N으로 진입했을 때만 값이
-   * 있다. 있으면 위저드를 처음부터 채우지 않고 추천 개수 선택 단계(마지막 단계)부터 시작한다. */
-  moreMode: MoreModeInfo | null;
+  /** 서버가 복원한 미리보기(?preview= 또는 ?orderId=). 있으면 선택 화면부터 시작한다. */
+  initialPreview: NamePreviewResult | null;
+  initialSelection: string[];
+  restoredOrder: RestoredOrder | null;
 }
 
-export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrder, moreMode }: NamingWizardClientProps) {
-  const [stage, setStage] = useState<Stage>(inProgressOrder ? "loading" : "form");
-  // 2026.8.5 — 서버가 최초 페이지 로드 시점에 판단한 inProgressOrder(prop, 불변)와 별개로, 탭이
-  // 다시 보이는 시점마다 클라이언트가 새로 알아낸 값을 담는 state. 아래 visibilitychange 기반
-  // effect가 갱신한다 — 이 state를 진짜 소스로 쓴다(prop은 초기값일 뿐).
+export default function NamingWizardClient({
+  isLoggedIn,
+  isAdmin,
+  inProgressOrder,
+  initialPreview,
+  initialSelection,
+  restoredOrder,
+}: NamingWizardClientProps) {
+  const [stage, setStage] = useState<Stage>(inProgressOrder ? "loading" : initialPreview ? "select" : "form");
+  // 2026.8.5 — 서버 prop(초기값)과 별개로, 탭이 다시 보이는 시점마다 클라이언트가 새로 알아낸 값.
   const [activeInProgressOrder, setActiveInProgressOrder] = useState<InProgressOrder | null>(inProgressOrder);
-  const [submitting, setSubmitting] = useState(false);
   const [requestDone, setRequestDone] = useState(false);
-  // 로그인 후 /naming?resume=1로 돌아온 경우, 모달을 띄우기 직전 sessionStorage에 저장해둔
-  // 입력값을 복원하고, 마지막으로 있던 단계(4단계, 제출 버튼이 있던 화면)로 바로 이동시킨다 —
-  // 4단계 위저드를 처음부터 다시 채우거나 다시 넘기게 하지 않기 위함이다.
-  // 2026.7.30 — 두 state 모두 SSR과 동일한 기본값(null/false)으로 시작해야 한다. lazy
-  // initializer로 마운트 시점에 곧바로 window/sessionStorage를 읽어 복원했더니, 서버는 항상
-  // 0단계로 그리는데 클라이언트 첫 렌더는 이미 마지막 단계로 그려 트리 구조 자체가 달라지고
-  // React가 "Hydration failed"로 전체 트리를 재생성하는 문제가 있었다(콘솔에서 실제 확인).
-  // 대신 아래 useEffect에서만 복원한다 — 마운트 후(hydration 완료 후) 실행되므로 하이드레이션과
-  // 무관한 평범한 state 갱신이 된다. 이 effect는 데이터를 찾았을 때만 setState하므로, Strict
-  // Mode가 진단 목적으로 두 번 호출해도 안전하다(두 번째 호출은 이미 지워진 값을 읽어 아무것도
-  // 하지 않을 뿐, 첫 번째 호출이 예약한 state 갱신을 되돌리지 않는다).
-  const [lastPayload, setLastPayload] = useState<NameRequestPayload | null>(null);
+
+  // 입력 폼 상태(로그인 후 재개·성씨 한자 재선택 시 복원용). SSR과 같은 기본값으로 시작하고
+  // 복원은 마운트 후 effect에서만 한다(2026.7.30 하이드레이션 불일치 수정 참고).
+  const [lastInput, setLastInput] = useState<NamingInputPayload | null>(null);
   const [resumeToLastStep, setResumeToLastStep] = useState(false);
+  const [surnameOptions, setSurnameOptions] = useState<string[] | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  // 미리보기·선택 상태
+  const [preview, setPreview] = useState<NamePreviewResult | null>(initialPreview);
+  const [selected, setSelected] = useState<string[]>(initialSelection);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [selectError, setSelectError] = useState<string | null>(null);
+
+  const [result, setResult] = useState<NameApiResult | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authNextPath, setAuthNextPath] = useState("/naming?resume=1");
+  // 결제를 마쳤지만 아직 소비되지 않은 주문. 같은 개수의 선택으로 재시도하면 재결제 없이 쓴다
+  // (생성 실패 후 revertPaymentOrderToPaid로 paid로 되돌아온 경우 포함).
+  const [paidOrder, setPaidOrder] = useState<{ id: number; candidateCount: number } | null>(
+    restoredOrder && restoredOrder.status === "paid"
+      ? { id: restoredOrder.id, candidateCount: restoredOrder.candidateCount }
+      : null
+  );
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [unitPrice, setUnitPrice] = useState<number | null>(null);
+  const pendingResult = useRef<NameApiResult | null>(null);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("resume") !== "1") return;
     const raw = sessionStorage.getItem(PENDING_NAMING_KEY);
     sessionStorage.removeItem(PENDING_NAMING_KEY);
     if (!raw) return;
-    let payload: NameRequestPayload;
+    let payload: NamingInputPayload;
     try {
-      payload = JSON.parse(raw) as NameRequestPayload;
+      payload = JSON.parse(raw) as NamingInputPayload;
     } catch {
       return; // 파싱 실패 시 복원하지 않고 빈 폼으로 진행한다.
     }
-    // sessionStorage(외부 시스템)를 마운트 시 1회 동기화하는 것이라 setState가 effect 본문에
-    // 있을 수밖에 없다 — 페이지 로드 이후 이 값이 바뀌는 걸 감지할 이벤트가 없어(같은 탭 안
-    // 리다이렉트로만 채워짐) 구독형 패턴으로 바꿀 수 없다.
+    // sessionStorage(외부 시스템)를 마운트 시 1회 동기화하는 것이라 setState가 effect 본문에 있다.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLastPayload(payload);
+    setLastInput(payload);
     setResumeToLastStep(true);
   }, []);
 
-  // "같은 사주로 더 추천받기"(CLAUDE.md 0.6) — 서버(app/naming/page.tsx)가 이미 세션을 검증해
-  // 내려준 moreMode가 있으면, 원본 생년월일시·성별·성씨를 그대로 채우고 추천 개수 선택 단계로
-  // 바로 이동한다. resume 이펙트와 동일한 스타일(마운트 시 1회, 데이터가 있을 때만 setState).
-  useEffect(() => {
-    if (!moreMode) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLastPayload({ ...moreMode.prefillPayload, parentNamingResultId: moreMode.parentNamingResultId });
-    setResumeToLastStep(true);
-  }, [moreMode]);
-
-  const [surnameOptions, setSurnameOptions] = useState<string[] | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [result, setResult] = useState<NameApiResult | null>(null);
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  // 결제(CLAUDE.md 0.4) — 이번 세션에서 결제를 마친 주문. candidateCount를 함께 들고 있어야
-  // 사용자가 개수를 바꾸면(이전 결제는 무효) 다시 결제를 요구할 수 있다.
-  const [paidOrder, setPaidOrder] = useState<{ id: number; candidateCount: CandidateCount } | null>(null);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [priceByCount, setPriceByCount] = useState<Partial<Record<CandidateCount, number>>>({});
-  const pendingResult = useRef<NameApiResult | null>(null);
-
-  // 결제 모달에 미리 가격을 보여주기 위한 공개 가격 조회(app/api/payment/price-tiers, 인증 불필요).
+  // 이름당 정액(공개 조회, 인증 불필요). 표시용일 뿐 실제 청구액은 체크아웃 API가 다시 계산한다.
   useEffect(() => {
     let cancelled = false;
     fetch("/api/payment/price-tiers")
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { tiers?: { candidateCount: CandidateCount; price: number }[] } | null) => {
-        if (cancelled || !data?.tiers) return;
-        const map: Partial<Record<CandidateCount, number>> = {};
-        for (const tier of data.tiers) map[tier.candidateCount] = tier.price;
-        setPriceByCount(map);
+      .then((data: { namingUnitPrice?: number | null } | null) => {
+        if (cancelled || typeof data?.namingUnitPrice !== "number") return;
+        setUnitPrice(data.namingUnitPrice);
       })
       .catch(() => {
-        // 가격 표시만 실패할 뿐 결제 자체(checkout API)는 별도로 가격을 다시 조회하므로 무시한다.
+        // 가격 표시만 실패할 뿐 결제 자체는 서버가 다시 계산하므로 무시한다.
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const doSubmit = useCallback(async (payload: NameRequestPayload) => {
-    setLastPayload(payload);
+  // 미리보기 ------------------------------------------------------------------
+
+  const handleStartPreview = useCallback(async (input: NamingInputPayload) => {
+    setLastInput(input);
     setResumeToLastStep(false);
-    setErrorMessage(null);
-    setSubmitting(true);
-    setRequestDone(false);
-    setStage("loading");
+    setFormError(null);
+    setStage("previewLoading");
 
-    const outcome = await submitNaming(payload);
-    setSubmitting(false);
-
+    const outcome = await startNamePreview(input);
     if (!outcome.ok) {
       setStage("form");
-      // 세션이 제출 도중 만료된 것처럼 드문 경우에도, 일반 에러 배너 대신 로그인 모달로
-      // 수렴시켜 클라이언트 사전 체크와 같은 UX를 준다.
+      setResumeToLastStep(true);
       if (outcome.authRequired) {
-        sessionStorage.setItem(PENDING_NAMING_KEY, JSON.stringify(payload));
+        sessionStorage.setItem(PENDING_NAMING_KEY, JSON.stringify(input));
+        setAuthNextPath("/naming?resume=1");
         setShowAuthModal(true);
         return;
       }
-      // 결제(CLAUDE.md 0.4) — 서버가 402를 준 드문 경우(주문이 다른 이유로 무효화된 등)에도
-      // 결제 모달로 되돌려 다시 결제를 시도할 수 있게 한다. 무효화된 주문을 잊는다.
-      if (outcome.paymentRequired) {
-        setPaidOrder(null);
-        sessionStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(payload));
-        setShowPaymentModal(true);
-        return;
-      }
-      setErrorMessage(outcome.error);
+      setFormError(outcome.error);
       setSurnameOptions(outcome.surnameOptions ?? null);
       return;
     }
 
     setSurnameOptions(null);
+    setPreview(outcome.data);
+    setSelected([]);
+    setPaidOrder(null);
+    setSelectError(null);
+    setStage("select");
+    // 새로고침해도 같은 목록으로 돌아오도록 URL에 미리보기 id를 남긴다(서버가 ?preview=로 복원).
+    window.history.replaceState(null, "", `/naming?preview=${outcome.data.previewId}`);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const handleLoginRequired = useCallback((input: NamingInputPayload) => {
+    sessionStorage.setItem(PENDING_NAMING_KEY, JSON.stringify(input));
+    setLastInput(input);
+    setAuthNextPath("/naming?resume=1");
+    setShowAuthModal(true);
+  }, []);
+
+  const handleLoadMore = useCallback(async () => {
+    if (!preview) return;
+    setLoadingMore(true);
+    setSelectError(null);
+    const outcome = await loadMoreNamePreview(preview.previewId);
+    setLoadingMore(false);
+    if (!outcome.ok) {
+      if (outcome.authRequired) {
+        setAuthNextPath(`/naming?preview=${preview.previewId}`);
+        setShowAuthModal(true);
+        return;
+      }
+      setSelectError(outcome.error);
+      return;
+    }
+    setPreview(outcome.data);
+  }, [preview]);
+
+  const handleToggle = useCallback((hangul: string) => {
+    setSelectError(null);
+    setSelected((current) => {
+      if (current.includes(hangul)) return current.filter((h) => h !== hangul);
+      if (current.length >= NAMING_SELECTION_MAX) return current;
+      return [...current, hangul];
+    });
+  }, []);
+
+  // 레포트 생성 -----------------------------------------------------------------
+
+  const doReport = useCallback(async (request: NameReportRequest) => {
+    setSelectError(null);
+    setRequestDone(false);
+    setStage("loading");
+
+    const outcome = await submitNaming(request);
+    if (!outcome.ok) {
+      setStage("select");
+      if (outcome.authRequired) {
+        setAuthNextPath(`/naming?preview=${request.previewId}`);
+        setShowAuthModal(true);
+        return;
+      }
+      // 서버가 402를 준 드문 경우(주문이 다른 이유로 무효화된 등) — 무효화된 주문을 잊고 결제 모달로.
+      if (outcome.paymentRequired) {
+        setPaidOrder(null);
+        setShowPaymentModal(true);
+        return;
+      }
+      setSelectError(outcome.error);
+      return;
+    }
+
     pendingResult.current = outcome.data;
     setRequestDone(true);
   }, []);
 
-  const handleLoginRequired = useCallback((payload: NameRequestPayload) => {
-    sessionStorage.setItem(PENDING_NAMING_KEY, JSON.stringify(payload));
-    setLastPayload(payload);
-    setShowAuthModal(true);
-  }, []);
+  const selectionPayload = useMemo<NamingSelectionPayload | null>(
+    () => (preview ? { previewId: preview.previewId, selectedHangul: selected } : null),
+    [preview, selected]
+  );
 
-  const handlePaymentRequired = useCallback((payload: NameRequestPayload) => {
-    sessionStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify(payload));
-    setLastPayload(payload);
+  const handleSubmitSelection = useCallback(() => {
+    if (!selectionPayload || selectionPayload.selectedHangul.length === 0) return;
+    if (!isLoggedIn) {
+      setAuthNextPath(`/naming?preview=${selectionPayload.previewId}`);
+      setShowAuthModal(true);
+      return;
+    }
+    // 관리자 무료 테스트(0.8) — 서버(app/api/name)도 같은 함수로 판단해 결제 소비를 건너뛴다.
+    if (isAdminFreeNamingSelection(isAdmin, selectionPayload.selectedHangul.length)) {
+      void doReport(selectionPayload);
+      return;
+    }
+    if (paidOrder && paidOrder.candidateCount === selectionPayload.selectedHangul.length) {
+      void doReport({ ...selectionPayload, orderId: paidOrder.id });
+      return;
+    }
     setShowPaymentModal(true);
-  }, []);
+  }, [selectionPayload, isLoggedIn, isAdmin, paidOrder, doReport]);
 
   const handlePaymentPaid = useCallback(
     (orderId: number) => {
       setShowPaymentModal(false);
-      sessionStorage.removeItem(PENDING_PAYMENT_KEY);
-      setLastPayload((current) => {
-        if (!current) return current;
-        setPaidOrder({ id: orderId, candidateCount: current.candidateCount });
-        void doSubmit({ ...current, orderId });
-        return current;
-      });
+      if (!selectionPayload) return;
+      setPaidOrder({ id: orderId, candidateCount: selectionPayload.selectedHangul.length });
+      void doReport({ ...selectionPayload, orderId });
     },
-    [doSubmit]
+    [selectionPayload, doReport]
   );
 
-  // 결제(CLAUDE.md 0.4) — 모바일 등 풀리다이렉트 결제 흐름에서 결제창을 마치고 돌아온 경우.
-  // returnUrl(app/api/payment/checkout)이 /naming?paymentReturn=1&orderId=N 형태로 넘겨준다.
-  //
-  // 2026.8.5 — sessionStorage(PENDING_PAYMENT_KEY)를 진짜 소스로 쓰지 않는다. 카카오페이/네이버페이
-  // 승인처럼 앱 전환이 끼는 결제는, 카카오톡 인앱브라우저를 벗어나 Safari 등 정상 브라우저에서
-  // 진행해도 승인 앱(카카오톡 등)을 왕복하는 과정에서 실제로 다른 탭/브라우저 컨텍스트로 돌아오는
-  // 경우가 있어 원래 탭의 sessionStorage가 비어 있을 수 있다 — 그 결과 입력값을 복원하지 못하고
-  // 위저드 첫 화면으로 되돌아가 버렸다(실사용 확인). 진짜 소스는 이제 서버에 저장해둔
-  // payment_order.pending_payload다(app/api/payment/checkout이 결제 시작 시점에 저장) — orderId만
-  // URL에 있으면 어느 탭/브라우저에서 열어도 복원할 수 있다. sessionStorage는 같은 탭이 유지되는
-  // 흔한 경우를 위한 보조 폴백으로만 남겨둔다.
+  // 결제 복귀(모바일 풀리다이렉트) — 서버(page.tsx)가 주문의 pending_payload로 미리보기·선택을 이미
+  // 복원해 내려준다. paid면 바로 자동 제출하고, 아직 pending(웹훅 지연)이면 잠시 폴링한다.
+  const autoSubmitDone = useRef(false);
   useEffect(() => {
-    // inProgressOrder가 있으면 이미 로딩 화면 + 아래 전용 폴링 effect가 복구를 맡고 있다 — 이
-    // effect가 끼어들 필요가 없다(둘 다 같은 orderId를 다른 목적으로 조회하는 중복도 피한다).
-    if (inProgressOrder) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("paymentReturn") !== "1") return;
-    const orderId = Number(params.get("orderId"));
-    if (!Number.isInteger(orderId)) return;
+    if (!restoredOrder?.autoSubmit || !initialPreview || inProgressOrder || autoSubmitDone.current) return;
+    if (initialSelection.length === 0) return;
+    autoSubmitDone.current = true;
+    const request: NameReportRequest = {
+      previewId: initialPreview.previewId,
+      selectedHangul: initialSelection,
+      orderId: restoredOrder.id,
+    };
+    // 주소창에서 paymentReturn을 지워, 이후 새로고침이 자동 제출을 다시 시도하지 않게 한다.
+    window.history.replaceState(null, "", `/naming?preview=${initialPreview.previewId}`);
 
-    const raw = sessionStorage.getItem(PENDING_PAYMENT_KEY);
-    sessionStorage.removeItem(PENDING_PAYMENT_KEY);
-    const fallbackPayload = ((): NameRequestPayload | null => {
-      if (!raw) return null;
-      try {
-        return JSON.parse(raw) as NameRequestPayload;
-      } catch {
-        return null;
-      }
-    })();
+    if (restoredOrder.status === "paid") {
+      // 서버가 복원한 주문(외부 상태)에 맞춰 마운트 시 1회 레포트 생성을 시작하는 동기화라 effect
+      // 본문에서 호출한다(autoSubmitDone ref로 Strict Mode 이중 호출에도 한 번만 실행된다).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void doReport(request);
+      return;
+    }
+    if (restoredOrder.status !== "pending") return; // 취소·실패·이미 소비된 주문 — 선택 화면에 둔다.
 
-    fetch(`/api/payment/orders/${orderId}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { status?: string; payload?: NameRequestPayload | null } | null) => {
-        const payload = data?.payload ?? fallbackPayload;
-        if (!payload) return; // 복원할 입력값이 없으면 위저드 첫 화면에 그대로 둔다.
+    let cancelled = false;
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      fetch(`/api/payment/orders/${restoredOrder.id}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { status?: PaymentStatus } | null) => {
+          if (cancelled) return;
+          if (data?.status === "paid") {
+            clearInterval(timer);
+            setPaidOrder({ id: restoredOrder.id, candidateCount: restoredOrder.candidateCount });
+            void doReport(request);
+          } else if ((data?.status && data.status !== "pending") || attempts >= PAYMENT_RETURN_POLL_ATTEMPTS) {
+            clearInterval(timer);
+            if (data?.status === "pending") {
+              setSelectError("결제 확인이 지연되고 있어요. 잠시 후 이 화면을 새로고침해 주세요.");
+            }
+          }
+        })
+        .catch(() => {
+          // 네트워크 일시 오류 — 다음 폴링에서 재시도
+        });
+    }, PAYMENT_RETURN_POLL_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [restoredOrder, initialPreview, initialSelection, inProgressOrder, doReport]);
 
-        setLastPayload(payload);
-        setResumeToLastStep(true);
-
-        if (data?.status === "paid") {
-          setPaidOrder({ id: orderId, candidateCount: payload.candidateCount });
-          void doSubmit({ ...payload, orderId });
-        }
-        // paid가 아니면(취소·아직 웹훅 미도착 등) 위저드 마지막 단계로만 복원해 두고, 사용자가
-        // 다시 제출을 누르면 InputForm이 paidOrder 없음을 감지해 결제 모달을 다시 띄운다.
-      })
-      .catch(() => {
-        // 조회 자체가 실패해도 세션스토리지 폴백이 있으면 최소한 마지막 단계 복원은 시도한다.
-        if (!fallbackPayload) return;
-        setLastPayload(fallbackPayload);
-        setResumeToLastStep(true);
-      });
-  }, [doSubmit, inProgressOrder]);
-
-  // 2026.8.5 — 결제 앱(카카오톡 등)에서 돌아올 때 브라우저가 항상 페이지를 완전히 새로고침하는
-  // 건 아니다(백그라운드로 보냈던 탭을 그대로 복원하는 bfcache 방식이 흔하다) — 이 경우 서버
-  // 컴포넌트가 다시 실행되지 않아 최초 렌더의 inProgressOrder prop이 최신 상태를 반영하지 못하고,
-  // 사용자가 수동으로 새로고침해야만 로딩 화면이 나타났다(실사용 확인). 탭이 다시 보이는 시점
-  // (pageshow/visibilitychange/focus)마다 클라이언트가 직접 /api/payment/in-progress로 재확인해,
-  // 새로고침 없이도 1~3초 내로 로딩 화면으로 전환되게 한다. URL 쿼리·sessionStorage 어느 쪽에도
-  // 의존하지 않는다 — 로그인한 사용자 기준으로 서버가 직접 조회한 값이라 어느 경로로 돌아왔든 같다.
+  // 2026.8.5 — 결제 앱에서 돌아올 때 bfcache로 탭이 복원되면 서버 컴포넌트가 다시 실행되지 않는다.
+  // 탭이 다시 보이는 시점마다 직접 /api/payment/in-progress로 재확인한다.
   useEffect(() => {
-    if (stage !== "form" || activeInProgressOrder) return;
+    if ((stage !== "form" && stage !== "select") || activeInProgressOrder) return;
 
     const checkInProgress = () => {
       if (document.visibilityState === "hidden") return;
@@ -273,20 +334,17 @@ export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrde
         .then((res) => (res.ok ? res.json() : null))
         .then((data: InProgressOrder | null) => {
           if (!data) return;
-          // bfcache(뒤로/앞으로가기 캐시)로 페이지가 복원되면 결제 앱으로 떠나기 직전 열려
-          // 있던 결제 모달의 showPaymentModal=true가 그대로 남아 있을 수 있다 — 이미 결제가
-          // 끝나 로딩 화면으로 전환하는 것이므로 모달도 함께 닫아 로딩 화면 위에 결제 모달이
-          // 겹쳐 보이지 않게 한다.
+          // bfcache로 결제 모달이 열린 채 복원됐을 수 있다 — 로딩 화면 위에 겹치지 않게 닫는다.
           setShowPaymentModal(false);
           setActiveInProgressOrder(data);
           setStage("loading");
         })
         .catch(() => {
-          // 네트워크 일시 오류 — 다음 pageshow/visibilitychange/focus에서 재시도
+          // 네트워크 일시 오류 — 다음 이벤트에서 재시도
         });
     };
 
-    checkInProgress(); // 마운트 시 1회 — 하이드레이션 사이 상태가 바뀐 경우 대비
+    checkInProgress();
     document.addEventListener("visibilitychange", checkInProgress);
     window.addEventListener("pageshow", checkInProgress);
     window.addEventListener("focus", checkInProgress);
@@ -297,13 +355,10 @@ export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrde
     };
   }, [stage, activeInProgressOrder]);
 
-  // activeInProgressOrder가 확인되면(서버 prop 또는 위 visibilitychange 재확인) 완료될 때까지
-  // 주기적으로 상태를 조회한다. inProgressOrder는 서버(app/naming/page.tsx)가 이미 "결제 소비됐고
-  // 결과 없음"으로 판단한 값이라, 카카오페이 승인 앱 전환으로 브라우저 컨텍스트가 바뀌어
-  // 새로고침됐어도 그대로 복구된다.
+  // 진행 중 주문이 확인되면 완료될 때까지 폴링한다(서버 prop 또는 위 재확인).
   useEffect(() => {
     if (!activeInProgressOrder) return;
-    const { orderId, candidateCount } = activeInProgressOrder;
+    const { orderId } = activeInProgressOrder;
 
     let cancelled = false;
     const deadline = Date.now() + IN_PROGRESS_POLL_TIMEOUT_MS;
@@ -312,43 +367,32 @@ export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrde
       if (cancelled) return;
       if (Date.now() > deadline) {
         clearInterval(timer);
+        setActiveInProgressOrder(null);
         setStage("form");
-        setErrorMessage("결과 생성이 예상보다 오래 걸리고 있어요. 마이페이지에서 완료 여부를 확인해 주세요.");
+        setFormError("결과 생성이 예상보다 오래 걸리고 있어요. 마이페이지에서 완료 여부를 확인해 주세요.");
         return;
       }
 
       fetch(`/api/payment/orders/${orderId}`)
         .then((res) => (res.ok ? res.json() : null))
-        .then(
-          (
-            data: { status?: string; namingResultId?: number | null; payload?: NameRequestPayload | null } | null
-          ) => {
-            if (cancelled || !data) return;
+        .then((data: { status?: string; namingResultId?: number | null } | null) => {
+          if (cancelled || !data) return;
 
-            if (data.namingResultId) {
-              // 생성이 이미 끝나 결과가 저장돼 있다 — 마이페이지 상세(기존 화면 재사용)로 이동한다.
-              clearInterval(timer);
-              window.location.href = `/mypage/naming/${data.namingResultId}`;
-              return;
-            }
-
-            if (data.status !== "consumed") {
-              // 더 이상 생성 중이 아닌데 결과도 없다 — LLM 실패 등으로 status가 'paid'로 되돌아간
-              // 경우(0.4의 revertPaymentOrderToPaid)다. 같은 주문으로 재시도할 수 있게 위저드
-              // 마지막 단계로 복원한다(결제를 다시 하지 않아도 되도록 paidOrder도 함께 채운다).
-              clearInterval(timer);
-              setStage("form");
-              setErrorMessage("이전 생성 요청이 실패했습니다. 다시 시도해 주세요.");
-              setActiveInProgressOrder(null);
-              if (data.payload) {
-                setLastPayload(data.payload);
-                setResumeToLastStep(true);
-                setPaidOrder({ id: orderId, candidateCount });
-              }
-            }
-            // status === 'consumed' && namingResultId 없음 — 여전히 생성 중, 다음 폴링에서 재확인.
+          if (data.namingResultId) {
+            // 생성이 끝나 결과가 저장돼 있다 — 마이페이지 상세(기존 화면 재사용)로 이동한다.
+            clearInterval(timer);
+            window.location.href = `/mypage/naming/${data.namingResultId}`;
+            return;
           }
-        )
+
+          if (data.status !== "consumed") {
+            // 생성 중이 아닌데 결과도 없다 — LLM 실패로 paid로 되돌아간 경우(revertPaymentOrderToPaid).
+            // 서버(page.tsx)가 이 주문의 선택을 복원하도록 ?orderId=로 다시 연다(재결제 없이 재시도).
+            clearInterval(timer);
+            window.location.href = `/naming?orderId=${orderId}`;
+          }
+          // status === 'consumed' && namingResultId 없음 — 여전히 생성 중.
+        })
         .catch(() => {
           // 네트워크 일시 오류 — 다음 폴링에서 재시도
         });
@@ -364,20 +408,28 @@ export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrde
     if (pendingResult.current) {
       setResult(pendingResult.current);
       setStage("result");
+      window.scrollTo({ top: 0 });
     }
   }, []);
 
   const handleRestart = useCallback(() => {
     setResult(null);
     setSurnameOptions(null);
-    setErrorMessage(null);
-    setLastPayload(null);
+    setFormError(null);
+    setLastInput(null);
     setResumeToLastStep(false);
     setRequestDone(false);
     setPaidOrder(null);
+    setPreview(null);
+    setSelected([]);
+    setSelectError(null);
     pendingResult.current = null;
     setStage("form");
+    window.history.replaceState(null, "", "/naming");
   }, []);
+
+  const paymentAmount =
+    unitPrice !== null && selectionPayload ? computeNamingPrice(selectionPayload.selectedHangul.length, unitPrice) : null;
 
   return (
     <main className="flex flex-1 flex-col">
@@ -385,26 +437,46 @@ export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrde
         <>
           <Hero />
           <InputForm
-            // resume 복원이 마운트 이후(effect)에 끝나므로, 복원이 막 끝난 그 순간 key를 바꿔
-            // InputForm을 한 번 새로 마운트시킨다 — useState 초기값은 최초 렌더에만 쓰이므로, 이미
-            // 마운트된 인스턴스는 나중에 바뀐 initialValues/initialStep prop을 반영하지 못한다.
-            // 이 리마운트는 하이드레이션이 끝난 뒤 일어나는 순수 클라이언트 갱신이라 안전하다.
+            // 재개 복원이 마운트 이후(effect)에 끝나므로, 그 순간 key를 바꿔 새로 마운트시킨다
+            // (useState 초기값은 최초 렌더에만 쓰인다). 하이드레이션 이후의 순수 클라이언트 갱신이라 안전하다.
             key={resumeToLastStep ? "resumed" : "fresh"}
-            onSubmit={doSubmit}
-            submitting={submitting}
+            onSubmit={handleStartPreview}
+            submitting={false}
             surnameOptions={surnameOptions}
-            errorMessage={errorMessage}
-            initialValues={lastPayload}
+            errorMessage={formError}
+            initialValues={lastInput}
             isLoggedIn={isLoggedIn}
-            isAdmin={isAdmin}
             onLoginRequired={handleLoginRequired}
-            onPaymentRequired={handlePaymentRequired}
-            paidOrder={paidOrder}
             initialStep={resumeToLastStep ? NAMING_WIZARD_LAST_STEP : undefined}
-            priceByCount={priceByCount}
-            moreAvailableCount={moreMode?.moreAvailableCount}
           />
         </>
+      )}
+
+      {stage === "previewLoading" && (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-24 text-center">
+          <div
+            className="h-8 w-8 animate-spin rounded-full border-2 border-brand-400 border-t-transparent"
+            aria-hidden="true"
+          />
+          <p className="text-[15px] font-medium text-text-primary">사주를 분석해 어울리는 이름을 찾고 있어요</p>
+          <p className="text-[13px] text-text-secondary">보통 몇 초면 끝나요.</p>
+        </div>
+      )}
+
+      {stage === "select" && preview && (
+        <NamePreviewSelector
+          preview={preview}
+          unitPrice={unitPrice}
+          isAdmin={isAdmin}
+          selected={selected}
+          onToggle={handleToggle}
+          onLoadMore={handleLoadMore}
+          loadingMore={loadingMore}
+          onSubmit={handleSubmitSelection}
+          submitting={false}
+          errorMessage={selectError}
+          onRestart={handleRestart}
+        />
       )}
 
       {stage === "loading" && (
@@ -412,39 +484,30 @@ export default function NamingWizardClient({ isLoggedIn, isAdmin, inProgressOrde
           isDone={requestDone}
           onComplete={handleLoadingComplete}
           longFinalStage
-          candidateCount={lastPayload?.candidateCount ?? activeInProgressOrder?.candidateCount}
+          candidateCount={selected.length || activeInProgressOrder?.candidateCount}
         />
       )}
 
       {stage === "result" && result && (
-        <ResultsDashboard data={result} onRestart={handleRestart} searchPayload={lastPayload} />
+        <ResultsDashboard data={result} onRestart={handleRestart} searchPayload={lastInput} />
       )}
 
       {showAuthModal && (
         <AuthRequiredModal
           onClose={() => setShowAuthModal(false)}
-          loginHref={`/login?next=${encodeURIComponent("/naming?resume=1")}`}
+          loginHref={`/login?next=${encodeURIComponent(authNextPath)}`}
         />
       )}
 
-      {showPaymentModal && lastPayload && (
+      {showPaymentModal && selectionPayload && selectionPayload.selectedHangul.length > 0 && (
         <PaymentRequiredModal
-          candidateCount={lastPayload.candidateCount}
-          // "같은 사주로 더 추천받기"(CLAUDE.md 0.6, Phase 20) — parentNamingResultId가 있는 요청은
-          // price_tier(3/5/10 세트)가 아니라 이름당 정액(1,100원)이라 priceByCount 조회 대상이
-          // 아니다. 서버(app/api/payment/checkout)가 최종 금액을 다시 계산하므로 여기서는 표시용으로만 쓴다.
-          amount={
-            lastPayload.parentNamingResultId !== undefined
-              ? computeMorePrice(lastPayload.candidateCount)
-              : (priceByCount[lastPayload.candidateCount] ?? null)
-          }
-          payload={lastPayload}
-          descriptionText={
-            lastPayload.parentNamingResultId !== undefined
-              ? `이름 1개당 1,100원, 총 ${lastPayload.candidateCount}개를 더 추천받으려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`
-              : `${lastPayload.candidateCount}개 추천 결과를 생성하려면 결제가 필요합니다. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`
-          }
-          parentNamingResultId={lastPayload.parentNamingResultId}
+          candidateCount={selectionPayload.selectedHangul.length as CandidateCount}
+          amount={paymentAmount}
+          payload={selectionPayload}
+          namingSelection={selectionPayload}
+          descriptionText={`선택한 이름 ${selectionPayload.selectedHangul.length}개(${selectionPayload.selectedHangul.join(", ")})의 작명 레포트를 생성하려면 결제가 필요합니다${
+            unitPrice !== null ? ` (이름당 ${unitPrice.toLocaleString("ko-KR")}원)` : ""
+          }. 카드·애플페이·페이코·가상계좌·휴대폰결제로 결제할 수 있습니다.`}
           onClose={() => setShowPaymentModal(false)}
           onPaid={handlePaymentPaid}
         />

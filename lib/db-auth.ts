@@ -241,6 +241,7 @@ export async function deleteUserAccount(userId: number): Promise<void> {
       { sql: `DELETE FROM oauth_account WHERE user_id = ?`, args: [userId] },
       { sql: `DELETE FROM score_result WHERE user_id = ?`, args: [userId] },
       { sql: `DELETE FROM naming_result WHERE user_id = ?`, args: [userId] },
+      { sql: `DELETE FROM naming_preview WHERE user_id = ?`, args: [userId] },
       { sql: `DELETE FROM inquiry WHERE user_id = ?`, args: [userId] },
       { sql: `DELETE FROM user WHERE id = ?`, args: [userId] },
     ],
@@ -514,6 +515,105 @@ export async function deleteNamingResult(id: number, userId: number): Promise<bo
     args: [id, userId],
   });
   return result.rowsAffected > 0;
+}
+
+// naming_preview 테이블 -----------------------------------------------------
+// 프리미엄 작명 미리보기 세션(CLAUDE.md 0.8, Phase 23). 무료로 보여준 후보 전체를 그대로 저장해
+// 레포트 단계에서 재생성 없이 이 저장본에서 고른다. naming_result와 동일하게 30일 만료·FK 없음.
+// candidates/requestPayload는 JSON 문자열 그대로 다룬다 — 이 파일은 도메인 타입(Candidate 등)을
+// 모르는 얇은 DB 계층이라, 파싱·타입 부여는 호출부(app/api/name/*)가 맡는다(naming_result와 동일).
+
+export interface NamingPreviewRow {
+  id: number;
+  requestPayload: string;
+  candidates: string;
+  reportedHangul: string[];
+  /** 더보기로 더 받을 수 있는 이름이 남았는지(마지막 생성 시점 기준). 복원 시 재계산하지 않기 위해 저장한다. */
+  hasMore: boolean;
+  rootNamingResultId: number | null;
+  createdAt: string;
+  expiresAt: string;
+}
+
+function rowToNamingPreview(row: Record<string, unknown>): NamingPreviewRow {
+  let reportedHangul: string[] = [];
+  try {
+    const parsed = JSON.parse((row.reported_hangul as string | null) ?? "[]");
+    if (Array.isArray(parsed)) reportedHangul = parsed.filter((v): v is string => typeof v === "string");
+  } catch {
+    // 손상된 값이면 빈 배열로 취급한다(선택 비활성화 표시만 빠질 뿐 결제/생성 안전성과 무관).
+  }
+  return {
+    id: row.id as number,
+    requestPayload: row.request_payload as string,
+    candidates: row.candidates as string,
+    reportedHangul,
+    hasMore: (row.has_more as number | null) !== 0,
+    rootNamingResultId: (row.root_naming_result_id as number | null) ?? null,
+    createdAt: row.created_at as string,
+    expiresAt: row.expires_at as string,
+  };
+}
+
+export async function createNamingPreview(
+  userId: number,
+  requestPayload: unknown,
+  candidates: unknown[],
+  hasMore: boolean,
+  rootNamingResultId: number | null = null
+): Promise<number> {
+  const client = getDbClient();
+  const inserted = await client.execute({
+    sql: `INSERT INTO naming_preview (user_id, request_payload, candidates, has_more, root_naming_result_id, expires_at)
+          VALUES (?, ?, ?, ?, ?, datetime('now', '+30 days'))`,
+    args: [userId, JSON.stringify(requestPayload), JSON.stringify(candidates), hasMore ? 1 : 0, rootNamingResultId],
+  });
+  return Number(inserted.lastInsertRowid);
+}
+
+export async function getNamingPreview(id: number, userId: number): Promise<NamingPreviewRow | null> {
+  const client = getDbClient();
+  const result = await client.execute({
+    sql: `SELECT id, request_payload, candidates, reported_hangul, has_more, root_naming_result_id, created_at, expires_at
+          FROM naming_preview
+          WHERE id = ? AND user_id = ? AND expires_at > CURRENT_TIMESTAMP`,
+    args: [id, userId],
+  });
+  if (result.rows.length === 0) return null;
+  return rowToNamingPreview(result.rows[0] as unknown as Record<string, unknown>);
+}
+
+// 더보기 — 호출부가 이미 [기존 + 신규]로 합친 전체 배열을 넘긴다(JSON 배열을 SQL에서 이어붙이지
+// 않고 통째로 덮어쓴다). 같은 미리보기에 더보기를 동시에 두 번 누르는 드문 경우 나중 요청이 앞
+// 요청 결과를 덮어쓸 수 있지만, 덮어써진 후보는 아직 아무도 결제하지 않은 무료 미리보기라 손실이
+// 없다(결제는 저장된 후보 안에 있는지 매번 다시 검증한다).
+export async function updateNamingPreviewCandidates(
+  id: number,
+  userId: number,
+  candidates: unknown[],
+  hasMore: boolean
+): Promise<void> {
+  const client = getDbClient();
+  await client.execute({
+    sql: `UPDATE naming_preview SET candidates = ?, has_more = ? WHERE id = ? AND user_id = ?`,
+    args: [JSON.stringify(candidates), hasMore ? 1 : 0, id, userId],
+  });
+}
+
+// 레포트 생성 후 — 받은 이름을 기록하고, 첫 레포트면 세션 루트로 지정한다(root가 이미 있으면 유지).
+export async function recordNamingPreviewReport(
+  id: number,
+  userId: number,
+  reportedHangul: string[],
+  namingResultId: number
+): Promise<void> {
+  const client = getDbClient();
+  await client.execute({
+    sql: `UPDATE naming_preview
+          SET reported_hangul = ?, root_naming_result_id = COALESCE(root_naming_result_id, ?)
+          WHERE id = ? AND user_id = ?`,
+    args: [JSON.stringify(reportedHangul), namingResultId, id, userId],
+  });
 }
 
 // inquiry 테이블 ------------------------------------------------------------

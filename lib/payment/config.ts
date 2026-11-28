@@ -10,6 +10,21 @@ import type { CandidateCount } from "../naming/config";
 // route.ts(서버, 실제 강제)와 InputForm.tsx(클라이언트, 결제 모달 스킵용 UX)가 값을 공유한다.
 export const ADMIN_FREE_TIER_CANDIDATE_COUNT: CandidateCount = 3;
 
+// 프리미엄 작명 "먼저 둘러보고, 고른 만큼 결제"(CLAUDE.md 0.8, Phase 23) — 미리보기에서 한 번에
+// 레포트로 받을 수 있는 최대 이름 수, 그리고 관리자 무료 테스트 조건. 가족 조화 작명은 여전히
+// 위 ADMIN_FREE_TIER_CANDIDATE_COUNT("정확히 3개")를 그대로 쓴다 — 이 함수는 /naming 전용이다.
+export const NAMING_SELECTION_MAX = 10;
+
+export function isAdminFreeNamingSelection(isAdmin: boolean, selectedCount: number): boolean {
+  return isAdmin && selectedCount >= 1 && selectedCount <= ADMIN_FREE_TIER_CANDIDATE_COUNT;
+}
+
+// 선택 개수 × 이름당 정액(naming_unit_price). 체크아웃·할인코드 미리보기·결제 모달 표시가 모두
+// 이 함수로 계산해 서로 어긋나지 않게 한다(실제 청구는 서버가 DB 단가로 다시 계산).
+export function computeNamingPrice(selectedCount: number, unitPrice: number): number {
+  return selectedCount * unitPrice;
+}
+
 // feedbackurl/returnurl은 페이앱이 우리 서버로 다시 호출/리다이렉트하는 절대경로라 반드시
 // https://도메인 형태여야 한다. APP_BASE_URL을 명시적으로 준 경우 그걸 쓰고, 없으면 Vercel이
 // 자동으로 채워주는 VERCEL_URL로 배포 도메인을 추정하며, 그마저 없으면(로컬 개발) localhost로

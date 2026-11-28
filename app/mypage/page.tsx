@@ -139,6 +139,8 @@ export default async function MyPage() {
       candidateNames: result.candidates.map((c) => c.hangul),
       birthLabel: formatBirthLabel(payload),
       moreAvailableCount: latestResult.moreAvailableCount ?? 0,
+      // Phase 23(0.8) — 최신 라운드가 무료 추천 목록에서 만들어진 레포트면 그 목록으로 돌아가는 링크를 준다.
+      previewId: latestResult.previewId ?? null,
       additionalRounds: additionalRounds.map((row) => {
         const roundResult = JSON.parse(row.result) as NameApiResult;
         return {

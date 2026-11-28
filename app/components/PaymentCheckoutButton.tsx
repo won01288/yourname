@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { NameRequestPayload } from "@/app/lib/name-client";
+import type { NamingSelectionPayload } from "@/app/lib/name-client";
 import type { FamilyNameRequestPayload } from "@/app/lib/family-name-client";
 import type { CandidateCount } from "@/lib/naming/config";
 
 // CLAUDE.md 0.7 — 가족 조화 작명(family-checkout)도 이 컴포넌트를 그대로 재사용한다. 결제 상태
 // 머신(폴링/취소/할인코드) 자체는 어떤 서비스의 payload인지 몰라도 되므로, 여기서는 JSON으로
 // 그대로 직렬화해 서버에 보내는 불투명 값으로만 다룬다.
-type PaymentPayload = NameRequestPayload | FamilyNameRequestPayload;
+// 프리미엄 작명(0.8)은 { previewId, selectedHangul }만 보낸다.
+type PaymentPayload = NamingSelectionPayload | FamilyNameRequestPayload;
 
 // 결제(CLAUDE.md 0.4) — 페이앱 JS SDK(lite.js) 결제창을 여는 버튼. 결제 성사 여부의 유일한 신뢰
 // 소스는 서버 웹훅(app/api/payment/webhook)이므로, 이 컴포넌트는 결제창을 띄운 뒤 주문 상태를

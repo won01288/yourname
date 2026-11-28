@@ -144,8 +144,12 @@ export default function ResultsDashboard({ data, onRestart, restartLabel, search
         </>
       )}
 
-      {data.namingResultId != null && (
-        <MoreCandidatesSection namingResultId={data.namingResultId} moreAvailableCount={data.moreAvailableCount ?? 0} />
+      {data.previewId != null ? (
+        <BackToPreviewSection previewId={data.previewId} />
+      ) : (
+        data.namingResultId != null && (
+          <MoreCandidatesSection namingResultId={data.namingResultId} moreAvailableCount={data.moreAvailableCount ?? 0} />
+        )
       )}
 
       <div className="-mx-6 mt-8">
@@ -155,6 +159,26 @@ export default function ResultsDashboard({ data, onRestart, restartLabel, search
   );
 }
 
+// Phase 23(CLAUDE.md 0.8) — 이 레포트를 만든 무료 추천 목록으로 돌아가 다른 이름을 골라 추가
+// 레포트를 받는다(같은 세션의 추가 라운드). 이미 받은 이름은 목록에서 "레포트 받음"으로 비활성화된다.
+function BackToPreviewSection({ previewId }: { previewId: number }) {
+  return (
+    <section className="mt-8 rounded-card border border-border bg-surface-muted p-5 text-center">
+      <p className="mb-3 text-[13px] leading-6 text-text-secondary">
+        추천 목록에서 다른 이름도 골라 레포트를 받아볼 수 있어요.
+      </p>
+      <Link
+        href={`/naming?preview=${previewId}`}
+        className="inline-flex min-h-11 w-fit items-center gap-1 rounded-control border border-brand-600 px-4 text-[14px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+      >
+        추천 목록으로 돌아가기
+      </Link>
+    </section>
+  );
+}
+
+// 레거시(Phase 23 이전 결과) — "같은 사주로 더 추천받기". 링크 대상(/naming?more=1&parentId=N)은
+// 이제 app/naming/page.tsx가 그 결과의 입력값으로 새 무료 추천 목록을 만들어 ?preview=로 이동시킨다(0.8).
 // "같은 사주로 더 추천받기"(CLAUDE.md 0.6, Phase 20) — 이 사주로 아직 받을 수 있는 이름이
 // 남아있는지 안내하고, 있으면 /naming을 "더 추천받기 모드"로 여는 아웃라인 CTA를 보여준다.
 // 이름당 정액(1,100원, 1~10개 자유 선택)이라 최소 구매 단위는 1개뿐이므로, 잔여 개수가

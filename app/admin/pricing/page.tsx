@@ -1,26 +1,27 @@
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser, isAdminUser } from "@/lib/auth";
-import { getPriceTiers, updatePriceTier } from "@/lib/db-payment";
+import { getNamingUnitPrice, updateNamingUnitPrice } from "@/lib/db-payment";
 import { getFamilyPriceTiers, updateFamilyPriceTier } from "@/lib/db-family";
 import { CANDIDATE_COUNT_OPTIONS, type CandidateCount } from "@/lib/naming/config";
 import PageHero from "@/app/components/PageHero";
 
-// 결제(CLAUDE.md 0.4) — 프리미엄 작명 가격(candidateCount별)을 관리자가 직접 바꾸는 화면.
+// 결제(CLAUDE.md 0.4) — 프리미엄 작명 가격을 관리자가 직접 바꾸는 화면. Phase 23(0.8)부터
+// 프리미엄 작명은 3/5/10 세트가(price_tier)가 아니라 이름당 정액(naming_unit_price)이다.
 // app/admin/users/page.tsx와 동일하게 ADMIN_EMAILS 게이트를 쓴다. 별도 API 라우트 없이 Server
 // Action으로 처리한다(CLAUDE.md 8.3 — 클라이언트 인터랙션이 실제로 필요한 것만 API로 둔다는
 // 원칙, app/components/SocialLoginButtons.tsx의 Server Action 선례를 따름).
 async function updatePricesAction(formData: FormData) {
   "use server";
 
-  for (const candidateCount of CANDIDATE_COUNT_OPTIONS) {
-    const raw = formData.get(`price_${candidateCount}`);
-    const price = Number(raw);
-    if (!Number.isInteger(price) || price < 1000) {
-      // 페이앱 최소 결제금액(1,000원) 기준 — 이보다 낮으면 저장하지 않고 조용히 건너뛴다.
-      continue;
-    }
-    await updatePriceTier(candidateCount as CandidateCount, price);
+  // Server Action은 공개 엔드포인트처럼 직접 호출될 수 있으므로 페이지 렌더와 별개로 다시 확인한다.
+  if (!isAdminUser(await getCurrentUser())) return;
+
+  const price = Number(formData.get("naming_unit_price"));
+  // 페이앱 최소 결제금액(1,000원) 기준 — 1개만 선택해도 결제가 성립해야 하므로 단가 자체가
+  // 1,000원 이상이어야 한다. 이보다 낮으면 저장하지 않는다.
+  if (Number.isInteger(price) && price >= 1000) {
+    await updateNamingUnitPrice(price);
   }
 
   revalidatePath("/admin/pricing");
@@ -49,8 +50,7 @@ export default async function AdminPricingPage() {
     notFound();
   }
 
-  const [tiers, familyTiers] = await Promise.all([getPriceTiers(), getFamilyPriceTiers()]);
-  const priceByCount = new Map(tiers.map((t) => [t.candidateCount, t]));
+  const [namingUnitPrice, familyTiers] = await Promise.all([getNamingUnitPrice(), getFamilyPriceTiers()]);
   const familyPriceByCount = new Map(familyTiers.map((t) => [t.candidateCount, t]));
 
   return (
@@ -58,7 +58,7 @@ export default async function AdminPricingPage() {
       <PageHero
         eyebrow="관리자"
         title="가격 관리"
-        description="추천 개수별 AI 사주풀이 작명·가족 조화 프리미엄 작명 가격입니다. 저장하면 이후 결제부터 바로 반영됩니다(이미 만들어진 주문의 금액은 바뀌지 않습니다)."
+        description="AI 사주풀이 작명(이름당 정액)·가족 조화 프리미엄 작명(추천 개수별) 가격입니다. 저장하면 이후 결제부터 바로 반영됩니다(이미 만들어진 주문의 금액은 바뀌지 않습니다)."
       />
 
       <section className="mx-auto w-full max-w-md px-6 pb-16">
@@ -67,25 +67,26 @@ export default async function AdminPricingPage() {
           className="flex flex-col gap-4 rounded-card border border-border bg-surface p-6 shadow-[var(--shadow-elevated)]"
         >
           <h2 className="text-[15px] font-semibold text-text-primary">AI 사주풀이 작명 가격</h2>
-          {CANDIDATE_COUNT_OPTIONS.map((count) => (
-            <div key={count} className="flex items-center justify-between gap-3">
-              <label htmlFor={`price_${count}`} className="text-[14px] font-medium text-text-primary">
-                {count}개 추천
-              </label>
-              <div className="flex items-center gap-1.5">
-                <input
-                  id={`price_${count}`}
-                  name={`price_${count}`}
-                  type="number"
-                  min={1000}
-                  step={100}
-                  defaultValue={priceByCount.get(count)?.price ?? ""}
-                  className="w-28 rounded-control border border-border bg-surface px-3 py-2 text-right text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
-                />
-                <span className="text-[13px] text-text-secondary">원</span>
-              </div>
+          <p className="text-[12px] leading-5 text-text-secondary">
+            무료 추천 목록에서 고른 이름 수 × 이름당 가격으로 결제됩니다(한 번에 최대 10개).
+          </p>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="naming_unit_price" className="text-[14px] font-medium text-text-primary">
+              이름당 가격
+            </label>
+            <div className="flex items-center gap-1.5">
+              <input
+                id="naming_unit_price"
+                name="naming_unit_price"
+                type="number"
+                min={1000}
+                step={100}
+                defaultValue={namingUnitPrice ?? ""}
+                className="w-28 rounded-control border border-border bg-surface px-3 py-2 text-right text-[14px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)]"
+              />
+              <span className="text-[13px] text-text-secondary">원</span>
             </div>
-          ))}
+          </div>
 
           <button
             type="submit"

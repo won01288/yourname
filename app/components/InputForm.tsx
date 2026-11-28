@@ -1,63 +1,39 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import type { NameRequestPayload } from "@/app/lib/name-client";
+import type { NamingInputPayload } from "@/app/lib/name-client";
 import type { Gender } from "@/lib/naming/types";
-import { CANDIDATE_COUNT_OPTIONS, DEFAULT_CANDIDATE_COUNT, type CandidateCount } from "@/lib/naming/config";
+import type { CandidateCount } from "@/lib/naming/config";
 import {
   ADMIN_FREE_TIER_CANDIDATE_COUNT,
-  MORE_CANDIDATE_COUNT_MAX,
   MORE_CANDIDATE_COUNT_MIN,
   MORE_CANDIDATE_PRICE_PER_NAME,
 } from "@/lib/payment/config";
 import { BirthDateFields, BirthTimeFields, daysInMonth } from "./BirthDateTimeFields";
 
 interface InputFormProps {
-  onSubmit: (payload: NameRequestPayload) => void;
+  /** Phase 23(CLAUDE.md 0.8) — 마지막 단계 버튼은 결제가 아니라 무료 미리보기 시작이다. */
+  onSubmit: (payload: NamingInputPayload) => void;
   submitting: boolean;
   /** 성씨 한자가 여럿이라 API가 특정을 요구할 때 사용자가 채워준다. */
   surnameOptions: string[] | null;
   errorMessage: string | null;
-  /** 성씨 한자 재선택 등으로 폼이 재마운트될 때 이전에 입력했던 값을 복원한다. */
-  initialValues?: NameRequestPayload | null;
-  /** 로그인 베타 — 프리미엄 작명은 로그인이 필요하다. 서버(app/api/name/route.ts)의 401이
-   * 실제 보안 경계이고, 이 prop은 UX 목적(제출 자체를 막고 안내)일 뿐이다. */
+  /** 성씨 한자 재선택·로그인 후 재개 등으로 폼이 재마운트될 때 이전에 입력했던 값을 복원한다. */
+  initialValues?: NamingInputPayload | null;
+  /** 로그인 베타 — 미리보기도 로그인이 필요하다(0.8). 서버(app/api/name/preview)의 401이 실제
+   * 보안 경계이고, 이 prop은 UX 목적(제출 자체를 막고 안내)일 뿐이다. */
   isLoggedIn: boolean;
-  /** 서버(app/naming/page.tsx)가 isAdminUser()로 판단한 값. ADMIN_FREE_TIER_CANDIDATE_COUNT
-   * 무료 티어는 관리자에게만 적용해야 한다 — 관리자 전용 게이트가 제거된 뒤에는 이 화면에
-   * 일반 사용자도 도달하므로, "도달했으면 항상 관리자"라고 가정하면 안 된다(2026.8.6 회귀 수정). */
-  isAdmin: boolean;
   /** isLoggedIn이 false일 때 최종 제출 대신 호출된다. 지금까지 입력한 값을 그대로 넘겨,
    * 로그인 후 이어서 제출할 수 있게 한다(부모가 sessionStorage에 보관). */
-  onLoginRequired: (payload: NameRequestPayload) => void;
-  /** 결제(CLAUDE.md 0.4) — 로그인은 통과했지만 이번 candidateCount에 대한 유효 결제(paidOrderId)가
-   * 없을 때 최종 제출 대신 호출된다. onLoginRequired와 동일한 목적으로 payload를 그대로 넘긴다. */
-  onPaymentRequired: (payload: NameRequestPayload) => void;
-  /** 결제(CLAUDE.md 0.4) — 이미 결제를 마친 주문. candidateCount가 이 주문의 것과 다르면(개수를
-   * 바꾸면 이전 결제는 무효) 다시 결제가 필요하다고 판단한다. */
-  paidOrder: { id: number; candidateCount: CandidateCount } | null;
+  onLoginRequired: (payload: NamingInputPayload) => void;
   /** 로그인 후 이어서 제출하는 흐름(resume)에서만 마지막 단계로 바로 이동시키기 위해 쓴다.
-   * 생략하면 항상 0단계(기본 정보)부터 시작한다 — 성씨 한자 재선택처럼 처음부터 다시 확인해야
-   * 하는 경우와 구분하기 위함(2026.7.30). */
+   * 생략하면 항상 0단계(기본 정보)부터 시작한다(2026.7.30). */
   initialStep?: number;
-  /** 결제(CLAUDE.md 0.4) — 추천 개수 선택 화면에 개수별 가격을 함께 보여주기 위해 부모
-   * (NamingWizardClient)가 이미 조회해둔 값을 그대로 받는다. 조회 실패/로딩 중이면 빈 객체이며,
-   * 그 경우 해당 개수의 가격 표시만 생략한다(다른 기능에는 영향 없음). */
-  priceByCount?: Partial<Record<CandidateCount, number>>;
-  /** "같은 사주로 더 추천받기"(CLAUDE.md 0.6) — 더 추천받기 모드일 때만 값이 있다. 이 개수를
-   * 넘는 티어는 결제해도 그만큼 못 받으므로 선택지에서 비활성화한다. */
-  moreAvailableCount?: number;
 }
 
-const STEP_LABELS = ["기본 정보", "생년월일", "태어난 시각", "추천 개수"];
+const STEP_LABELS = ["기본 정보", "생년월일", "태어난 시각", "입력 확인"];
 export const NAMING_WIZARD_LAST_STEP = STEP_LABELS.length - 1;
 const CURRENT_YEAR = new Date().getFullYear();
-
-const CANDIDATE_COUNT_DESCRIPTIONS: Record<(typeof CANDIDATE_COUNT_OPTIONS)[number], string> = {
-  3: "가장 빠르게 핵심만 훑어보고 싶다면",
-  5: "균형 잡힌 개수로 비교하고 싶다면",
-  10: "폭넓게 비교하며 직접 고르고 싶다면",
-};
 
 export default function InputForm({
   onSubmit,
@@ -66,13 +42,8 @@ export default function InputForm({
   errorMessage,
   initialValues,
   isLoggedIn,
-  isAdmin,
   onLoginRequired,
-  onPaymentRequired,
-  paidOrder,
   initialStep,
-  priceByCount,
-  moreAvailableCount,
 }: InputFormProps) {
   const [step, setStep] = useState(initialStep ?? 0);
 
@@ -113,17 +84,6 @@ export default function InputForm({
     return () => clearTimeout(timer);
   }, [surnameHangul]);
 
-  // "같은 사주로 더 추천받기"(CLAUDE.md 0.6, Phase 20) — 더 추천받기 모드는 1~10개 자유 선택이라
-  // initialValues(원본 세션의 candidateCount, 3/5/10 중 하나)가 이번에 남은 개수보다 크면(예: 원래
-  // 10개를 받았는데 이번엔 7개만 남음) 남은 개수 이하로 그대로 클램프한다 — 더 이상 3/5/10 타일
-  // 중에서 고를 필요가 없다.
-  const [candidateCount, setCandidateCount] = useState<CandidateCount>(() => {
-    const preferred = initialValues?.candidateCount ?? DEFAULT_CANDIDATE_COUNT;
-    if (moreAvailableCount === undefined) return preferred;
-    const maxSelectable = Math.min(MORE_CANDIDATE_COUNT_MAX, moreAvailableCount);
-    return Math.min(preferred, maxSelectable) as CandidateCount;
-  });
-
   const [isLunar, setIsLunar] = useState(initialValues?.isLunar ?? false);
   const [isLeapMonth, setIsLeapMonth] = useState(initialValues?.isLeapMonth ?? false);
   const [year, setYear] = useState(initialValues?.year ?? CURRENT_YEAR - 1);
@@ -157,7 +117,6 @@ export default function InputForm({
     (!hanjaOptions || hanjaOptions.length <= 1 || surnameHanja.length > 0);
   const step2Valid = year > 0 && month >= 1 && month <= 12;
   const step3Valid = true;
-  const step4Valid = candidateCount !== null;
 
   function goNext() {
     setStep((s) => Math.min(s + 1, STEP_LABELS.length - 1));
@@ -167,13 +126,12 @@ export default function InputForm({
     setStep((s) => Math.max(s - 1, 0));
   }
 
-  function handleSubmit() {
-    if (!gender) return; // step1Valid가 이전 단계에서 이미 강제하므로 도달하지 않는다.
-    const payload: NameRequestPayload = {
+  function buildPayload(): NamingInputPayload | null {
+    if (!gender) return null; // step1Valid가 이전 단계에서 이미 강제하므로 도달하지 않는다.
+    return {
       gender,
       surnameHangul: surnameHangul.trim(),
       surnameHanja: surnameHanja || undefined,
-      candidateCount,
       isLunar,
       isLeapMonth: isLunar ? isLeapMonth : undefined,
       year,
@@ -181,33 +139,22 @@ export default function InputForm({
       day: effectiveDay,
       hour: timeUnknown ? 12 : hour,
       minute: timeUnknown ? 0 : minute,
-      // "같은 사주로 더 추천받기"(CLAUDE.md 0.6) — initialValues를 통해 그대로 흘러가는 제어
-      // 값이라 별도 로컬 state 없이 여기서 직접 읽는다.
-      ...(initialValues?.parentNamingResultId ? { parentNamingResultId: initialValues.parentNamingResultId } : {}),
     };
-    // 로그인 베타 — 비로그인 상태면 API를 호출하지 않고(비용 방지) 로그인 안내로 대신한다.
-    // 서버도 독립적으로 401을 강제하므로 이 체크는 UX용 사전 차단일 뿐이다.
+  }
+
+  function handleSubmit() {
+    const payload = buildPayload();
+    if (!payload) return;
+    // 로그인 베타 — 비로그인 상태면 API를 호출하지 않고 로그인 안내로 대신한다. 서버도
+    // 독립적으로 401을 강제하므로 이 체크는 UX용 사전 차단일 뿐이다.
     if (!isLoggedIn) {
       onLoginRequired(payload);
       return;
     }
-    // 관리자 테스트 편의(lib/payment/config.ts ADMIN_FREE_TIER_CANDIDATE_COUNT) — 관리자 전용
-    // 게이트가 제거된 뒤에는 이 화면에 일반 사용자도 도달하므로, isAdmin(서버가 판단한 실제 값)을
-    // 함께 확인한다. 관리자가 최소 티어를 선택했을 때만 결제 모달 없이 바로 제출한다 — 서버
-    // (app/api/name/route.ts)도 같은 조건(isAdminUser && candidateCount===...)일 때만 결제 소비를
-    // 건너뛰므로, 여기서 조건이 어긋나면 서버가 orderId를 요구해 실패한다.
-    if (isAdmin && candidateCount === ADMIN_FREE_TIER_CANDIDATE_COUNT) {
-      onSubmit(payload);
-      return;
-    }
-    // 결제(CLAUDE.md 0.4) — 이번 candidateCount에 대해 결제를 마친 주문이 없으면 결제 안내로
-    // 대신한다. 서버도 orderId 검증을 독립적으로 강제하므로 이 체크는 UX용 사전 차단일 뿐이다.
-    if (!paidOrder || paidOrder.candidateCount !== candidateCount) {
-      onPaymentRequired(payload);
-      return;
-    }
-    onSubmit({ ...payload, orderId: paidOrder.id });
+    onSubmit(payload);
   }
+
+  const summaryPayload = step === STEP_LABELS.length - 1 ? buildPayload() : null;
 
   return (
     <section className="mx-auto w-full max-w-md px-6 pb-28">
@@ -355,66 +302,38 @@ export default function InputForm({
           />
         )}
 
-        {step === 3 && (
-          <div className="flex flex-col gap-2">
-            {moreAvailableCount !== undefined ? (
-              <MoreCandidateCountPicker
-                candidateCount={candidateCount}
-                onChange={setCandidateCount}
-                maxSelectable={Math.min(MORE_CANDIDATE_COUNT_MAX, moreAvailableCount)}
-                isAdmin={isAdmin}
-              />
-            ) : (
-              <>
-                <p className="mb-1 text-[13px] leading-6 text-text-secondary">
-                  순위 없이 모든 후보를 각자의 강점과 함께 보여드립니다. 원하는 개수를 선택해 주세요.
-                </p>
-                {CANDIDATE_COUNT_OPTIONS.map((count) => (
-                  <button
-                    key={count}
-                    type="button"
-                    onClick={() => setCandidateCount(count)}
-                    className={`flex items-center justify-between rounded-control border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
-                      candidateCount === count
-                        ? "border-brand-600 bg-brand-50"
-                        : "border-border bg-surface hover:bg-surface-muted"
-                    }`}
-                  >
-                    <span>
-                      <span className="flex items-baseline gap-2">
-                        <span
-                          className={`block text-[16px] font-semibold ${
-                            candidateCount === count ? "text-brand-800" : "text-text-primary"
-                          }`}
-                        >
-                          {count}개 추천받기
-                        </span>
-                        {isAdmin && count === ADMIN_FREE_TIER_CANDIDATE_COUNT ? (
-                          <span className="text-[13px] font-medium text-brand-600">무료(관리자 테스트)</span>
-                        ) : (
-                          priceByCount?.[count] !== undefined && (
-                            <span className="text-[13px] font-medium text-text-secondary">
-                              {priceByCount[count]!.toLocaleString("ko-KR")}원
-                              <span className="ml-1 text-[11px] font-normal text-text-secondary opacity-80">
-                                (이름당 {Math.round(priceByCount[count]! / count).toLocaleString("ko-KR")}원)
-                              </span>
-                            </span>
-                          )
-                        )}
-                      </span>
-                      <span className="mt-0.5 block text-[12px] text-text-secondary">
-                        {CANDIDATE_COUNT_DESCRIPTIONS[count]}
-                      </span>
-                    </span>
-                    {candidateCount === count && (
-                      <span aria-hidden="true" className="text-brand-600">
-                        ✓
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </>
-            )}
+        {step === 3 && summaryPayload && (
+          <div className="flex flex-col gap-4">
+            <dl className="flex flex-col gap-2 rounded-control border border-border bg-surface-muted px-4 py-3.5 text-[14px]">
+              <div className="flex justify-between gap-3">
+                <dt className="text-text-secondary">성씨 · 성별</dt>
+                <dd className="font-medium text-text-primary">
+                  {summaryPayload.surnameHangul}
+                  {summaryPayload.surnameHanja ? `(${summaryPayload.surnameHanja})` : ""} ·{" "}
+                  {summaryPayload.gender === "F" ? "여자" : "남자"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-text-secondary">생년월일</dt>
+                <dd className="font-medium text-text-primary">
+                  {summaryPayload.isLunar ? "음력 " : "양력 "}
+                  {summaryPayload.year}.{summaryPayload.month}.{summaryPayload.day}
+                  {summaryPayload.isLeapMonth ? " (윤달)" : ""}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-text-secondary">태어난 시각</dt>
+                <dd className="font-medium text-text-primary">
+                  {timeUnknown
+                    ? "모름"
+                    : `${String(summaryPayload.hour).padStart(2, "0")}:${String(summaryPayload.minute).padStart(2, "0")}`}
+                </dd>
+              </div>
+            </dl>
+            <p className="text-[13px] leading-6 text-text-secondary">
+              사주에 맞는 이름 20개를 먼저 무료로 보여드려요. 마음에 드는 이름만 골라 작명 레포트를 받을 수
+              있고, 레포트는 고른 이름 수만큼만 결제됩니다.
+            </p>
           </div>
         )}
 
@@ -459,11 +378,11 @@ export default function InputForm({
           ) : (
             <button
               type="button"
-              disabled={!step4Valid || submitting}
+              disabled={submitting}
               onClick={handleSubmit}
               className="flex-1 rounded-control bg-gradient-to-r from-brand-400 to-brand-600 px-4 py-3 text-[14px] font-medium text-white shadow-[var(--shadow-brand-glow)] transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
             >
-              {submitting ? "분석 중…" : "AI 사주풀이 작명 시작"}
+              {submitting ? "이름 찾는 중…" : "무료로 이름 추천 시작"}
             </button>
           )}
         </div>
@@ -478,6 +397,8 @@ export default function InputForm({
 // 값으로 이미 계산해 넘겨준다. pricePerName은 서비스별 정액(프리미엄 작명 1,100원, 가족 조화
 // 작명 1,900원 — 3인분 계산이 들어가는 원가 구조 반영)이 달라 호출부가 넘긴다(Phase 22,
 // FamilyInputForm.tsx가 이 컴포넌트를 그대로 재사용한다).
+// Phase 23(0.8) 이후 프리미엄 작명(/naming)은 미리보기 선택 방식으로 바뀌어 이 컴포넌트를 쓰지
+// 않는다 — 현재 호출부는 가족 조화 작명(FamilyInputForm.tsx)뿐이다.
 export function MoreCandidateCountPicker({
   candidateCount,
   onChange,

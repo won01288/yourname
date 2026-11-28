@@ -26,6 +26,9 @@ export interface SavedNamingItem {
   /** 세션의 최신 라운드(추가 라운드가 있으면 그중 최신, 없으면 이 항목 자신) 기준
    * "더 추천받기" 잔여 개수. */
   moreAvailableCount: number;
+  /** Phase 23(0.8) — 세션 최신 레포트를 만든 무료 추천 목록 id. 있으면 "더 추천받기" 대신
+   * 그 목록으로 돌아가는 링크를 보여준다. 레거시 결과면 null. */
+  previewId: number | null;
   /** 이 세션에서 이미 받은 추가 라운드들, 오래된 순(위에서 아래로 누적). 없으면 빈 배열. */
   additionalRounds: SavedNamingAdditionalRound[];
 }
@@ -102,7 +105,14 @@ export default function SavedNamingList({ items: initialItems }: SavedNamingList
           </div>
           {/* "같은 사주로 더 추천받기"(CLAUDE.md 0.6) — 항상 루트 항목 바로 밑에 위치한다(1차
               추천 결과 밑). 잔여 개수는 세션의 최신 라운드 기준. */}
-          {item.moreAvailableCount >= MORE_CANDIDATE_COUNT_MIN && (
+          {item.previewId !== null ? (
+            <Link
+              href={`/naming?preview=${item.previewId}`}
+              className="inline-flex min-h-11 w-fit items-center gap-1 self-start rounded-control border border-brand-600 px-4 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"
+            >
+              추천 목록에서 이름 더 고르기
+            </Link>
+          ) : item.moreAvailableCount >= MORE_CANDIDATE_COUNT_MIN && (
             <Link
               href={`/naming?more=1&parentId=${item.id}`}
               className="inline-flex min-h-11 w-fit items-center gap-1 self-start rounded-control border border-brand-600 px-4 text-[13px] font-semibold text-brand-600 transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-400)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface-muted)]"

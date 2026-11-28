@@ -158,6 +158,26 @@
 - **코드 위치**: `lib/naming/familyYongsin.ts`(가족 공통 용신), `lib/naming/config.ts`(`FAMILY_YONGSIN_WEIGHTS`), `lib/llm/explainFamily.ts`, `lib/db-family.ts`(family_price_tier/family_naming_result CRUD), `lib/db-payment.ts`(`ProductType`/`productType` 파라미터 확장), `app/api/family-name/route.ts`, `app/api/payment/family-checkout/route.ts`, `app/api/payment/family-price-tiers/route.ts`, `app/api/payment/in-progress/route.ts`(`?productType=` 분기), `app/api/payment/orders/[id]/route.ts`(`familyNamingResultId` 필드 추가), `app/api/history/family-naming/[id]/route.ts`, `app/lib/family-name-client.ts`, `app/family-naming/{page,FamilyNamingWizardClient}.tsx`, `app/components/{FamilyInputForm,FamilyResultsDashboard,SavedFamilyNamingList}.tsx`, `app/mypage/family-naming/[id]/{page,FamilyNamingDetailClient}.tsx`, `app/admin/pricing/page.tsx`(두 번째 Server Action), `scripts/db/migrate-add-family-service.js`, `scripts/debug/repro-family-candidates.ts`(진단용, 결제 우회 스모크 테스트).
 - **남은 갭**: 실제 브라우저에서 결제창(페이앱)을 열어 카드/애플페이 등으로 실결제까지 완주하는 수동 QA는 아직 하지 않았다 — `/naming`과 결제 상태 머신을 100% 공유하므로 위험은 낮다고 보지만, 오픈 전 최소 1회는 실사용 확인이 필요하다(0.4의 기존 갭과 동일한 성격). `/admin/users`(회원별 결제 내역)에는 아직 가족 조화 작명 결과가 표시되지 않는다(`listAllFamilyNamingResultsForAdmin`은 `lib/db-family.ts`에 이미 있지만 화면에 배선하지 않음). 가족 공통 용신 가중치(50%/25%/25%)는 실사용 검증 없는 초기값이다(6장 참고).
 
+### 0.8 프리미엄 작명 — "먼저 둘러보고, 고른 만큼 결제" (Phase 23 확정, 2026.11.28)
+
+기존 `/naming`은 위저드 마지막 단계에서 3/5/10개 세트(`price_tier`)를 고르고 **결제한 뒤에야** 이름을 볼 수 있었다 — 어떤 이름이 나올지 모른 채 돈을 내는 구조라, 다음과 같이 바꿨다.
+
+1. **무료 미리보기**: 위저드 마지막 단계 버튼이 "무료로 이름 추천 시작"이 된다. 로그인한 사용자에 한해 후보 20개를 보여주고(이름·한자·글자별 "훈 음"만, **LLM 미호출**), "더보기"로 20개씩 더 받는다(게이트 통과 풀이 소진될 때까지).
+2. **선택**: 마음에 드는 이름을 최대 10개(`NAMING_SELECTION_MAX`) 고른다.
+3. **결제 + 레포트**: "선택한 이름 작명 레포트 생성" → **선택 개수 × 이름당 정액**을 결제하고, 고른 이름에 대해서만 기존 `explainCandidates()`로 LLM 레포트를 만든다.
+
+- **미리보기 세션은 서버에 저장한다 — `naming_preview` 테이블(4.11)**: `buildCandidatesDetailed`는 상위 비율 내 무작위 선택을 한다(3.6.5) — 미리보기 때 보여준 후보를 레포트 단계에서 다시 생성하면 다른 이름·다른 한자가 나올 수 있다. 그래서 보여준 `Candidate[]`를 그대로 저장하고, 레포트는 그 저장본에서 선택한 이름만 골라 LLM에 넘긴다(후보 생성 엔진 `candidates.ts`·LLM `explain.ts`는 무수정). 미리보기는 생년월일시·성씨·성별(`request_payload`)도 함께 저장하며, 레포트 단계(`/api/name`)는 **클라이언트가 보낸 입력이 아니라 이 저장값으로 사주를 다시 계산**한다 — 결제·입력·후보가 하나의 미리보기 id에 묶이므로 기존 "pending_payload 미검증" 갭도 함께 닫힌다.
+- **더보기**: 저장된 후보 전부를 `excludeHangul`(3.6.7)로 넘겨 20개를 더 생성해 이어붙인다. `hasMore = poolSize > 0`(exclude 적용 후 남은 게이트 통과 풀 기준).
+- **가격 — 이름당 정액, 관리자 수정 가능**: `naming_unit_price`(단일 행 테이블, 4.11)에 둔다. 처음엔 `price_tier`에 `candidate_count=1` 행을 쓰려 했으나, 운영 DB의 `price_tier`에 `CHECK (candidate_count IN (3,5,10))` 제약이 있고 SQLite는 CHECK를 테이블 재작성 없이 못 바꿔(0.3 구글 제거 때와 같은 제약) 별도 테이블로 분리했다. 기본값 1,300원(마이그레이션 시딩), `/admin/pricing`에서 수정. 금액은 체크아웃·할인코드 미리보기 라우트가 **서버에서** `computeNamingPrice(선택 개수, 단가)`로 계산한다(클라이언트 금액 불신 원칙 유지). `price_tier`(3/5/10)는 `/naming`에서 더 이상 쓰지 않지만 과거 주문 기록 참조를 위해 테이블은 남겨둔다.
+- **결제 검증 흐름**: 체크아웃(`app/api/payment/checkout`)은 `payload = {previewId, selectedHangul}`를 받아 미리보기 소유권·만료·선택 유효성(1~10개·중복 없음·전부 저장된 후보 안에 있음·이미 레포트 받은 이름 아님)을 검증한 뒤 주문을 만든다. `/api/name`도 같은 검증을 독립적으로 다시 한 뒤 `claimPaymentOrder(orderId, userId, 선택 개수)`로 결제를 소비한다 — claim은 개수 일치만 확인하므로, 같은 개수의 다른 이름으로 바꿔치기하는 것은 막지 않는다(정액제라 금액이 같아 실익이 없음, 의도적 허용).
+- **관리자 무료 테스트**: 관리자가 **3개 이하**(`isAdminFreeNamingSelection`, `lib/payment/config.ts`)를 선택하면 결제 없이 생성한다. 기존 "정확히 3개" 조건(`ADMIN_FREE_TIER_CANDIDATE_COUNT`)은 가족 조화 작명(0.7)에서 그대로 쓴다.
+- **"같은 사주로 더 추천받기"(0.6) 흡수**: 레포트 화면의 CTA는 이제 "추천 목록으로 돌아가 다른 이름도 레포트 받기"(`/naming?preview=<id>`)다 — 같은 미리보기 안에서 다시 고르면 그 레포트가 같은 세션의 추가 라운드가 된다(`naming_preview.root_naming_result_id` → 이후 레포트의 `parent_naming_result_id`, star topology 그대로, `isAdditionalRound`로 summary·sajuStory 생략도 그대로). 이미 레포트를 받은 이름은 `naming_preview.reported_hangul`에 기록돼 선택 화면에서 비활성화된다. **과거 결과(previewId가 없는 naming_result)**의 "더 추천받기"(`/naming?more=1&parentId=N`)는 그 결과의 입력값으로 새 미리보기를 만들고(세션에서 이미 나온 이름은 exclude, `root_naming_result_id`는 기존 세션 루트) `?preview=`로 이동한다. 0.6의 1~10개 스테퍼·이름당 1,100원 정액(`MORE_CANDIDATE_PRICE_PER_NAME`)은 `/naming`에서 더 이상 쓰지 않는다(`MoreCandidateCountPicker`는 가족 조화 작명이 계속 사용).
+- **복원 경로 — 전부 서버(`app/naming/page.tsx`)가 판단**: `?preview=<id>`로 진입하면 미리보기를 조회해 바로 선택 화면으로 시작한다(새로고침·레포트에서 돌아오기, 미리보기 생성 직후 클라이언트가 `history.replaceState`로 이 URL을 남긴다). `?orderId=N`이면 주문의 `pending_payload`(`{previewId, selectedHangul}`)로 선택 화면과 선택 상태를 복원하고, `paymentReturn=1`(결제창에서 막 복귀)이면 `paid`일 때 자동 제출한다 — 웹훅이 아직 안 와 `pending`이면 최대 30초 폴링 후 자동 제출해, 사용자가 다시 "생성"을 눌러 이중 결제하는 일을 막는다. 생성 실패로 주문이 `paid`로 되돌아간 경우(in-progress 폴링이 감지)는 `?orderId=N`으로 다시 열어 재결제 없이 재시도하게 한다. 같은 경로 안에서 쿼리만 바뀌는 이동은 App Router가 클라이언트 state를 유지하므로, 복원 대상이 바뀌면 `key`로 위저드를 새로 마운트한다. 백그라운드 생성 복구(in-progress 폴링·bfcache 재확인, 0.4)는 `payment_order` 상태만 보므로 그대로 동작한다.
+- **범위**: `/naming`만 바꿨다. 가족 조화 작명(`/family-naming`)은 기존 3/5/10 세트가 흐름을 유지한다.
+- **코드 위치**: `app/api/name/preview/route.ts`(신규), `app/api/name/_pipeline.ts`(사주 계산 + 후보 생성 공통 헬퍼, `/api/name`과 미리보기가 공유 — 8.3 트리거), `app/api/name/route.ts`, `app/lib/naming-selection.ts`(선택 검증 순수 함수 + 테스트), `lib/db-auth.ts`(`naming_preview` CRUD), `lib/db-payment.ts`(`naming_unit_price`), `lib/payment/config.ts`(`computeNamingPrice`/`NAMING_SELECTION_MAX`/`isAdminFreeNamingSelection`), `app/api/payment/{checkout,discount-code/validate,price-tiers}/route.ts`, `app/naming/{page,NamingWizardClient}.tsx`, `app/components/{InputForm,NamePreviewSelector,ResultsDashboard,SavedNamingList}.tsx`, `app/admin/pricing/page.tsx`, `scripts/db/{schema.sql,migrate-add-naming-preview.js}`.
+- **DB 마이그레이션 필요**: `scripts/db/migrate-add-naming-preview.js`(멱등)를 **배포 전에** 실제 Turso DB에 실행해야 한다 — 새 코드가 `naming_preview`·`naming_unit_price`를 참조하므로 마이그레이션 전에 배포되면 미리보기·결제가 실패한다.
+- **남은 갭**: 미리보기 생성 자체엔 rate limit이 없다(DB 조회·계산 비용만 들고 LLM 비용은 없음 — 문제가 생기면 그때 Vercel WAF 등으로 대응, 8.3). 마이페이지에 "레포트를 아직 안 받은 미리보기 목록"은 없다 — 레포트를 받은 뒤 그 결과 화면의 CTA로만 미리보기에 다시 들어갈 수 있다(30일 만료).
+
 ---
 
 ## 1. 기술 스택 (확정)
@@ -548,6 +568,15 @@ FK 제약 없음, `idx_inquiry_user_id` 인덱스만 둔다. 영구 보관(자�
 
 마이그레이션: `scripts/db/migrate-add-family-service.js`(신규 테이블 CREATE + `payment_order` 컬럼 추가 + `family_price_tier` 기본가 시딩, 전부 멱등). `schema.sql`(신규 설치용)도 함께 갱신했다.
 
+### 4.11 naming_preview / naming_unit_price (프리미엄 작명 미리보기·이름당 정액, Phase 23 확정, 2026.11.28)
+
+| 테이블 | 컬럼 | 설명 |
+|---|---|---|
+| `naming_preview` | id, user_id, request_payload(JSON), candidates(JSON), reported_hangul(JSON), has_more, root_naming_result_id, created_at, expires_at | 0.8 참고. `candidates`는 지금까지 보여준 `Candidate[]` 전체(더보기마다 이어붙임) — 레포트는 재생성 없이 이 저장본에서 고른다. `reported_hangul`은 이미 레포트를 받은 이름(선택 화면 비활성화용). `has_more`는 마지막 생성 시점에 게이트 통과 풀이 남았는지 — 복원(`?preview=`) 시 후보를 재생성하지 않고 "더보기" 노출 여부를 알기 위해 저장한다. `root_naming_result_id`는 이 미리보기로 만든 첫 레포트(또는 과거 세션에서 이어진 경우 그 세션 루트) — 이후 레포트의 `parent_naming_result_id`. `expires_at`은 `naming_result`와 같은 30일. FK 없음, 소유권은 `WHERE user_id = ?`. |
+| `naming_unit_price` | id(PK, CHECK id=1), price, updated_at | 프리미엄 작명 이름 1개당 정액(단일 행). 관리자가 `/admin/pricing`에서 수정. |
+
+마이그레이션: `scripts/db/migrate-add-naming-preview.js`(두 테이블 CREATE + `naming_unit_price` 기본값 1,300원 시딩, 멱등). `schema.sql`도 함께 갱신했다.
+
 ---
 
 ## 5. 개발 로드맵
@@ -584,6 +613,8 @@ FK 제약 없음, `idx_inquiry_user_id` 인덱스만 둔다. 영구 보관(자�
   - **DB 마이그레이션 필요**: `scripts/db/migrate-add-family-naming-result-parent.js`(멱등 `ALTER TABLE` + 인덱스)를 실제 Turso DB에 실행해야 한다 — `naming_result`의 `migrate-add-naming-result-parent.js`와 동일한 패턴. `schema.sql`도 함께 갱신(신규 설치용).
   - **코드 위치**: `lib/db-family.ts`(`resolveFamilySessionRootId`/`getFamilySessionResults`, `saveFamilyNamingResult` 4번째 인자), `lib/naming/candidates.ts`(무수정), `lib/llm/explainFamily.ts`(`isAdditionalRound`), `app/api/family-name/route.ts`, `app/api/payment/{family-checkout,discount-code/validate}/route.ts`, `lib/payment/config.ts`(`FAMILY_MORE_CANDIDATE_PRICE_PER_NAME`/`computeFamilyMorePrice`), `app/family-naming/{page,FamilyNamingWizardClient}.tsx`(`moreMode`), `app/components/{InputForm(MoreCandidateCountPicker export),FamilyInputForm,FamilyResultsDashboard,SavedFamilyNamingList,PaymentRequiredModal}.tsx`, `app/mypage/page.tsx`(`computeFamilyNamingDisplayGroups`), `app/family-naming/about/page.tsx`, `app/components/family-about/{family-sample-data,FamilyCandidateShowcase}.tsx`, `app/components/ServiceCards.tsx`, `scripts/db/{schema.sql,migrate-add-family-naming-result-parent.js}`. tsc·eslint(기존 스크립트 require-import 오류 외 신규 오류 없음)·전체 vitest(109개)·`next build` 통과 확인.
   - **남은 갭**: 실 결제창(더 추천받기 정액제 경로)으로 완주하는 수동 QA는 아직 하지 않았다 — Phase 21의 기존 갭과 같은 성격. 상품 안내 페이지의 이름 후보·해설·가족 이야기 예시는 실제 LLM 응답이 아니라 손으로 쓴 예시 텍스트다(사주·오행분포·용신 부분만 실제 계산값).
+
+- [x] **Phase 23 — 프리미엄 작명 "먼저 둘러보고, 고른 만큼 결제" (2026.11.28)**: 0.8·4.11 참고. 위저드 마지막 단계의 3/5/10 세트 선택을 없애고, 무료 미리보기(20개씩 + 더보기, LLM 미호출) → 최대 10개 선택 → 선택 개수 × 이름당 정액 결제 → 선택한 이름만 LLM 레포트로 바꿨다. 보여준 후보는 `naming_preview`에 저장해 레포트 단계에서 재생성하지 않는다(3.6.5 무작위 선택 때문에 재생성하면 다른 이름이 나올 수 있음). "같은 사주로 더 추천받기"(0.6)는 미리보기 목록으로 흡수했다. `candidates.ts`·`explain.ts`는 무수정.
 
 ---
 
